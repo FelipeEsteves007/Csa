@@ -27,7 +27,7 @@
 
 ## Fase 1 — Fundação
 
-- [ ] **T010 [P] Design tokens (paleta A2) e estilos globais**
+- [x] **T010 [P] Design tokens (paleta A2) e estilos globais**
   - Dep.: T001
   - Arquivos: `src/styles/tokens.css`, `src/styles/global.css`
   - Pronto quando: todos os tokens de design.md §1.2 existem como variáveis CSS; reset/base aplicados; contraste conforme DA-15 (texto marrom sobre laranja; branco só sobre marrom) coberto por teste que calcula a razão a partir de `tokens.css`.

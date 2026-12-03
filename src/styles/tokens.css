@@ -1,0 +1,28 @@
+/*
+ * Design tokens — paleta A2 "laranja dominante" (specs/design.md §1.2).
+ * ÚNICO lugar do projeto com literais de cor.
+ * Cores provisórias (DA-6): ajustar quando chegar o logo oficial.
+ * Contraste (DA-15): sobre laranja o texto é sempre marrom; branco só sobre marrom.
+ */
+:root {
+  /* Cores */
+  --cm-creme: #F7F0E6;
+  --cm-pessego: #FCE3CB;
+  --cm-laranja-claro: #F59A4A;
+  --cm-laranja: #E8741A;
+  --cm-laranja-queimado: #C85A0C;
+  --cm-marrom: #3A2318;
+  --cm-branco: #FFFFFF;
+
+  /* Forma e espaço */
+  --cm-raio-pilula: 999px;
+  --cm-raio-card: 1rem;
+  --cm-espaco-1: 0.5rem;
+  --cm-espaco-2: 1rem;
+  --cm-espaco-3: 1.5rem;
+  --cm-espaco-4: 2rem;
+  --cm-espaco-6: 3rem;
+  --cm-espaco-8: 4rem;
+  --cm-largura-max: 72rem;
+  --cm-largura-texto: 65ch;
+}
