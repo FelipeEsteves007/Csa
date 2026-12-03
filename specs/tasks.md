@@ -60,7 +60,7 @@
   - Pronto quando: três lojas; Instagram de Avaré = `casamoveisecolchoesavare`; demais campos conhecidos preenchidos, o resto `PENDENTE:` (DA-2, DA-5, DA-12).
   - CA: CA02
 
-- [ ] **T016 [P] Imagens provisórias**
+- [x] **T016 [P] Imagens provisórias**
   - Dep.: T001
   - Arquivos: `src/assets/provisorio/*`
   - Pronto quando: logo, fachadas e alguns produtos tirados dos Instagrams da empresa, nomeados com prefixo `provisorio-` (DA-6).
