@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { WHATSAPP_REGEX } from './scripts/whatsapp';
 
 // Schemas de conteúdo — modelo em specs/design.md §4. Todos em modo .strict().
 // Dado desconhecido = "PENDENTE: <o que falta>" (Constitution, Art. VI).
@@ -22,7 +23,7 @@ export function lojaSchema<I extends z.ZodType>(image: ImageFn<I>) {
       endereco: texto,
       horario: z.array(texto),
       // formato internacional, só dígitos: 55 + DDD + número (12–13 dígitos)
-      whatsapp: z.union([z.string().regex(/^55\d{10,11}$/), pendente]),
+      whatsapp: z.union([z.string().regex(WHATSAPP_REGEX), pendente]),
       // handle sem @
       instagram: z.union([z.string().regex(/^[A-Za-z0-9._]{1,30}$/), pendente]),
       fotoFachada: image(),

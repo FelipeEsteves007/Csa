@@ -21,9 +21,16 @@ export const servicos: readonly string[] = ['Entrega', 'Montagem'];
 /** Dados mínimos da loja de que a mensagem precisa. */
 export type LojaMensagem = { nome: string; cidade: string };
 
-/** Mensagem inicial do WhatsApp para a loja escolhida. Texto provisório (DA-7 aberta). */
-export function whatsappMensagem(loja: LojaMensagem): string {
-  return `PENDENTE (DA-7): Olá! Vim pelo site e gostaria de falar com a loja de ${loja.cidade}.`;
+/** Contexto opcional da mensagem (ex.: produto que originou o clique). */
+export type ContextoMensagem = { produto?: string };
+
+/**
+ * Mensagem inicial do WhatsApp para a loja escolhida. Texto provisório (DA-7 aberta:
+ * texto final e se cita o produto ainda não decididos).
+ */
+export function whatsappMensagem(loja: LojaMensagem, contexto?: ContextoMensagem): string {
+  const base = `PENDENTE (DA-7): Olá! Vim pelo site e gostaria de falar com a loja de ${loja.cidade}.`;
+  return contexto?.produto ? `${base} Tenho interesse em: ${contexto.produto}.` : base;
 }
 
 /** Linktree da empresa (observado na entrevista). */

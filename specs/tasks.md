@@ -67,7 +67,7 @@
 
 ## Fase 2 — Contato
 
-- [ ] **T020 Utilitário de link do WhatsApp**
+- [x] **T020 Utilitário de link do WhatsApp**
   - Dep.: T014
   - Arquivos: `src/scripts/whatsapp.ts`
   - Pronto quando: `buildWhatsAppUrl(loja, contexto?)` retorna `https://wa.me/<digitos>?text=<encoded>`; valida que o número tem só dígitos; mensagem vem de `site.whatsappMensagem`.
