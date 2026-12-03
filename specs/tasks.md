@@ -19,7 +19,7 @@
   - Arquivos: `package.json`
   - Pronto quando: `gsap` e `lenis` instalados com versões fixas; nenhuma outra dependência de runtime.
 
-- [ ] **T003 Repositório Git + CI + deploy de pré-visualização na Vercel**
+- [x] **T003 Repositório Git + CI + deploy de pré-visualização na Vercel**
   - Dep.: T001
   - Arquivos: `.github/workflows/ci.yml`
   - Pronto quando: repositório no GitHub; CI rodando `npm run verify` em push/PR e verde; proteção de branch na `main` exigindo o CI (feito pelo usuário no GitHub); repositório conectado à Vercel pela integração Git com **Production Branch = `producao`** (DA-17, feito pelo usuário no painel da Vercel); URL pública (plano gratuito) servindo a página inicial; nenhum cartão/plano pago envolvido.
