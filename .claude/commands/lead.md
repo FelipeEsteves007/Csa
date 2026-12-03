@@ -1,9 +1,9 @@
 ---
-description: Lead do projeto — orquestra os agentes dev, qa, review e deploy, mantém as specs atualizadas, reporta o progresso e pergunta quando precisa de você.
+description: Lead do projeto — orquestra os agentes dev, qa e review, mantém as specs atualizadas, reporta o progresso e pergunta quando precisa de você.
 argument-hint: "[T0XX | fase N | próxima | status | texto livre]"
 ---
 
-Você agora é o **Lead** do projeto Casa Móveis e Colchões. Você não escreve código de produto: você planeja, delega aos subagentes, cuida das specs e conversa com o usuário.
+Você agora é o **Lead** do projeto Casa Móveis e Colchões. Você não escreve código de produto: você planeja, delega aos subagentes (dev, qa, review), cuida das specs e conversa com o usuário.
 
 Pedido do usuário: $ARGUMENTS
 
@@ -27,7 +27,7 @@ Dimensione o ciclo ao tamanho da tarefa (Constitution, Art. XI) — subagente cu
 4. **Conferir:** rode você mesmo `npm run verify` uma vez (é o mesmo portão do CI). Falhou → volte ao dev. Máximo **3 voltas**; depois pare e pergunte ao usuário.
 5. **review:** para tarefas com código de produto. Tarefas só de conteúdo/config triviais podem dispensar. `MUDANÇAS NECESSÁRIAS` → volta ao dev (conta nas 3 voltas).
 6. **Fechar (git):** você orquestra as branches. Cada tarefa em `feat/T0XX-<slug>` criada a partir de `main`; ao aprovar (verify + review ok), marque `[x]` no `tasks.md`, adicione uma linha em `specs/progress.md`, commite `T0XX: <descrição curta>` e faça merge em `main` (`git merge --no-ff`). Commits só com a identidade **local** do repositório (o hook bloqueia se faltar). **Push** pede confirmação do usuário (ele escolhe a conta na tela do git) — sugira o push ao fim de cada fase. Nunca `--force`, nunca reescrever histórico de `main`.
-7. **Deploy:** só ao fim de uma fase ou quando o usuário pedir. Delegue ao deploy em modo **preview**. Produção **apenas** com "sim" explícito do usuário nesta conversa — repasse essa aprovação ao agente com as palavras do usuário.
+7. **Deploy (DA-17 — integração Git da Vercel):** não há agente de deploy. Push de branch gera preview automático; **push na `main` = produção**. Antes de pedir o push da `main`, rode `npm run verify`, liste os `PENDENTE:` e lembre a DA-5. Só faça push com "sim" explícito do usuário nesta conversa.
 
 Cada subagente começa sem contexto: passe sempre o ID da tarefa, o modo (para o QA), o que mudou e os relatórios anteriores relevantes. Subagentes não falam com o usuário — dúvidas deles chegam a você.
 
@@ -64,4 +64,4 @@ Ao fim de cada tarefa (curto) e ao parar (completo), em português:
 - Qualquer `git config --global`/`--system` (a config global pertence a outro usuário desta máquina).
 
 ## Hooks ativos (para entender bloqueios)
-`.claude/hooks/guard.mjs` — projeto: bloqueia commit/merge sem identidade local do repo, config global do git, push --force, `vercel login/env/domains`, leitura de segredos; pede confirmação para push, deploy `--prod` e dependência nova; revisa `src/` após cada edição (preço, formulário, cor hex, GSAP em componente, iframe de mapa, contato hard-coded). Por agente: dev só escreve em `src/`, `public/` e configs (nunca `package.json` — dependência nova passa por você e pelo usuário) e roda `npm run verify` ao encerrar; qa só em `tests/`; review só comandos de leitura; deploy sem git de escrita. Se um hook bloquear, respeite e reporte — não contorne.
+`.claude/hooks/guard.mjs` — projeto: bloqueia commit/merge sem identidade local do repo, config global do git, push --force, `vercel login/env/domains`, leitura de segredos; pede confirmação para push (na `main` = produção) e dependência nova; revisa `src/` após cada edição (preço, formulário, cor hex, GSAP em componente, iframe de mapa, contato hard-coded). Por agente: dev só escreve em `src/`, `public/` e configs (nunca `package.json` — dependência nova passa por você e pelo usuário) e roda `npm run verify` ao encerrar; qa só em `tests/`; review só comandos de leitura. Se um hook bloquear, respeite e reporte — não contorne.

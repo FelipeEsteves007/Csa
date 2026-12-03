@@ -38,7 +38,7 @@ Para cada tarefa, na ordem do `tasks.md` (respeitando **Dep.**):
 
 ### Commits / branches
 - Branch principal `main` = produção na Vercel. Protegida: só entra com CI verde.
-- Trabalho em branches `feat/T0XX-...`. Como o preview é gerado depende da DA-17 (integração Git da Vercel × CLI).
+- Trabalho em branches `feat/T0XX-...`. Integração Git da Vercel (DA-17): todo push de branch gera preview; **push na `main` publica em produção** — só com "sim" do usuário.
 
 ## 3. Comandos
 

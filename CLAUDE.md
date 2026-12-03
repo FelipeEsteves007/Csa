@@ -60,7 +60,9 @@ npm run verify    # check → build → test  (obrigatório antes de concluir ta
 ## Nunca fazer
 
 - Preço em qualquer lugar (página ou dados). Formulário de contato. Serviço pago ou backend.
-- Iframe do Google Maps na abertura da página.
+- Carregar o Google Maps sem clique do visitante (DA-16).
+- Texto branco sobre laranja — sobre laranja o texto é marrom (DA-15).
+- Push na `main` sem "sim" do usuário: `main` = produção na Vercel (DA-17).
 - Inventar dado da loja — use `PENDENTE: <o que falta>`.
 - Alterar a config **global** do git (pertence a outra pessoa desta máquina). Commits usam a identidade local do repo.
 - Rotas ou arquivos fora do SPEC (Constitution, Art. XI).
