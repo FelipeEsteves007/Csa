@@ -1,0 +1,41 @@
+# Decisões em aberto
+
+> Pontos que ficaram ambíguos ou sem resposta na entrevista. **Nada aqui deve ser inventado na implementação**; enquanto aberto, usar `PENDENTE:` ou o comportamento provisório indicado.
+> **Fonte única das decisões.** Ao decidir: preencher **Decisão** e **Data** aqui; só edite SPEC/Design/Tasks se a decisão mudar um requisito, critério ou tarefa (os outros documentos apenas apontam para cá).
+
+| ID | Tema | Contexto | Provisório até decidir | Bloqueia | Decisão | Data |
+|---|---|---|---|---|---|---|
+| **DA-1** | Origem dos depoimentos | Seção entra no escopo, mas não foi definido se vêm do Google, de comentários do Instagram ou de textos da loja. | Seção oculta se não houver depoimentos reais. | T036 | | |
+| **DA-2** | Instagram de Itaí | Usuário ainda não tem o perfil; post de inauguração marca `@casamoveisecolchoes.itai` ("provavelmente deve ser"). | `PENDENTE: confirmar @casamoveisecolchoes.itai` | T015, T038 | | |
+| **DA-3** | Feed automático do Instagram | "Podemos ver." A API do Instagram exige conta profissional e token; precisa respeitar custo zero e leveza. | Fora da página; investigar em T070. | T070–T071 | | |
+| **DA-4** | Montagem em camadas (X01) | "Gostei da ideia, podemos testar." Falta decidir: aprova após protótipo? Tema: colchão (molas, espuma, pillow top, tecido) ou quarto (cama, colchão, criado-mudo…)? | Protótipo atrás de flag desligada. | T050–T052 | | |
+| **DA-5** | Dados das lojas | Endereço, horário de funcionamento e número de WhatsApp das três lojas não foram fornecidos. | `PENDENTE:` em cada campo. | **Deploy de produção** | | |
+| **DA-6** | Assets oficiais | Logo em arquivo (ideal SVG), fotos de produtos, fachadas e logos de parceiros serão enviados ao longo do processo. | Imagens do Instagram com prefixo `provisorio-`; cores aproximadas da paleta A2. | Ajuste final de cores (T010) | | |
+| **DA-7** | Mensagem pré-preenchida do WhatsApp | Texto exato não definido (ex. sugerido na entrevista: "Olá, vim pelo site…"). Também: citar o produto quando o clique vem de um card de produto? | `PENDENTE:` texto genérico marcado. | T020 | | |
+| **DA-8** | Domínio próprio | "Deixar o domínio se eles quiserem comprar." Empresa ainda não decidiu. | Subdomínio gratuito da Vercel. | T065 (só instruções) | | |
+| **DA-9** | Meta numérica de desempenho | Requisito declarado: "leve e moderno, bom pra qualquer celular". Meta Lighthouse ≥ 90 é **proposta**. | Usar ≥ 90 mobile como referência. | T062 | **Lighthouse mobile ≥ 90 — aprovado.** | 2026-12-03 |
+| **DA-10** | Parceiros e produtos em destaque | Quais marcas parceiras e quais produtos aparecem não foi definido. | Itens de exemplo marcados `PENDENTE:`. | T033, T034 | | |
+| **DA-11** | Textos institucionais | Texto da seção Sobre/história e detalhes de pagamento (cartão, crediário — bio do Instagram está truncada), entrega e montagem. | `PENDENTE:` | T032, T035 | | |
+| **DA-12** | Perfil principal do Instagram | `@casamoveisecolchoes` é o perfil geral da empresa ou o da loja de Cerqueira César? | Tratar como perfil geral; botão da loja de Cerqueira César `PENDENTE:`. | T015 | | |
+| **DA-13** | Propostas técnicas a validar | Itens marcados **(proposta)** nos documentos: tipografia Fraunces + Inter, ordem das seções, comportamento com "reduzir movimento", dados estruturados de SEO. | Seguir a proposta. | — | Parcial: tipografia e ordem das seções ficam **em teste** — validar visualmente durante as Fases 1 e 3 e ajustar conforme o resultado. Demais itens seguem como proposta. | 2026-12-03 |
+| **DA-14** | Cobertura mínima de testes | CLAUDE.md dizia "a definir"; nunca virou decisão. | Todo CA testável tem teste; sem meta numérica. | — | | |
+| **DA-15** | Contraste da cor principal | Branco sobre `#E8741A` = 3,0:1 e sobre `#C85A0C` = 3,7:1 — ambos abaixo de WCAG AA (4,5:1) para texto normal. Afeta o botão de WhatsApp (Art. IV). Opções: escurecer o laranja dos botões; texto marrom sobre laranja; ou só texto grande sobre laranja. | Texto sobre laranja só grande/negrito. | T010, CA21 | | |
+| **DA-16** | Quando o mapa carrega | SPEC aceita "clique **ou** seção visível". Carregar por visibilidade instala cookies do Google sem ação do visitante (LGPD) e gasta dados no celular. | Só no clique. | T037 | | |
+| **DA-17** | Como gerar o deploy | Integração Git da Vercel (preview automático por branch/PR, produção ao entrar na `main`) **ou** CLI `npx vercel deploy` pelo agente. | — | T003 | | |
+
+## Decididas na entrevista (registro)
+
+| Tema | Decisão |
+|---|---|
+| Hospedagem | Custo zero, Vercel ou similar. |
+| Stack | Astro + TypeScript + GSAP/ScrollTrigger + Lenis. |
+| Paleta | A2 — laranja dominante. |
+| Contato | Botão com escolha da loja → WhatsApp. **Sem formulário.** |
+| Produtos | Apenas destaques, **sem preço**. |
+| Parceiros | Logo + alguns produtos. |
+| Mapa | Embutido somente se não pesar → carregamento sob demanda. |
+| Imagens | Pode usar fotos do Instagram como provisórias. |
+| Manutenção | Feita pelo desenvolvedor; sem painel admin. |
+| Prazo | Sem prazo. |
+| Desempenho (DA-9) | Lighthouse mobile ≥ 90 (2026-12-03). |
+| Fora do escopo | E-commerce, preços, catálogo completo, painel admin, blog/promoções, analytics. |

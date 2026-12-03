@@ -1,0 +1,250 @@
+# Tasks — Casa Móveis e Colchões (Landing Page)
+
+> Lista executável derivada do [plan.md](plan.md).
+> Formato: `T### [P?] Título` — **[P]** = pode rodar em paralelo com outras [P] da mesma fase.
+> Cada tarefa tem: **Dep.** (dependências) · **Arquivos** · **Pronto quando** · **CA** (critérios de aceitação do SPEC).
+> Marque `[x]` ao concluir.
+
+---
+
+## Fase 0 — Setup
+
+- [x] **T001 Criar projeto Astro com TypeScript estrito**
+  - Dep.: —
+  - Arquivos: `package.json`, `astro.config.mjs`, `tsconfig.json`
+  - Pronto quando: `npm run dev` sobe; `tsconfig` estende `astro/tsconfigs/strict`; `astro check` sem erros.
+
+- [x] **T002 Instalar dependências de motion**
+  - Dep.: T001
+  - Arquivos: `package.json`
+  - Pronto quando: `gsap` e `lenis` instalados com versões fixas; nenhuma outra dependência de runtime.
+
+- [ ] **T003 Repositório Git + CI + deploy de pré-visualização na Vercel**
+  - Dep.: T001
+  - Arquivos: `.github/workflows/ci.yml`
+  - Pronto quando: repositório no GitHub; CI rodando `npm run verify` em push/PR e verde; proteção de branch na `main` exigindo o CI (feito pelo usuário no GitHub); URL pública da Vercel (plano gratuito) servindo a página inicial; nenhum cartão/plano pago envolvido. Forma de deploy: DA-17.
+  - CA: CA18
+
+## Fase 1 — Fundação
+
+- [ ] **T010 [P] Design tokens (paleta A2) e estilos globais**
+  - Dep.: T001
+  - Arquivos: `src/styles/tokens.css`, `src/styles/global.css`
+  - Pronto quando: todos os tokens de design.md §1.2 existem como variáveis CSS; reset/base aplicados; contraste do texto sobre laranja verificado e anotado.
+  - CA: CA13
+
+- [ ] **T011 [P] Tipografia**
+  - Dep.: T001
+  - Arquivos: `src/styles/tokens.css`, fontes em `src/assets/fonts` ou pacote `@fontsource`
+  - Pronto quando: Fraunces + Inter auto-hospedadas, `font-display: swap`, subset latino. (Fontes em teste [DA-13] — mostrar ao usuário e trocar se preferir outras.)
+
+- [ ] **T012 Layout base + SEO mínimo**
+  - Dep.: T010
+  - Arquivos: `src/layouts/Base.astro`, `src/pages/index.astro`
+  - Pronto quando: `lang="pt-BR"`, title/description com as três cidades, Open Graph, favicon provisório.
+
+- [ ] **T013 Schemas de conteúdo**
+  - Dep.: T001
+  - Arquivos: `src/content.config.ts` (loader `glob()`; **não** `src/content/config.ts`), `tests/content/schemas.test.ts`
+  - Pronto quando: coleções `lojas`, `produtos`, `parceiros`, `depoimentos` com schemas Zod conforme design.md §4, em modo estrito; teste automatizado prova que um produto com `preco` é rejeitado pelo schema.
+  - CA: CA06
+
+- [ ] **T014 Configuração do site**
+  - Dep.: T013
+  - Arquivos: `src/data/site.ts`
+  - Pronto quando: `sobre`, `pagamento`, `servicos`, `whatsappMensagem`, `flags` existentes; valores desconhecidos como `PENDENTE: ...`.
+
+- [ ] **T015 Conteúdo inicial das lojas**
+  - Dep.: T013
+  - Arquivos: `src/content/lojas/{cerqueira-cesar,itai,avare}.json`
+  - Pronto quando: três lojas; Instagram de Avaré = `casamoveisecolchoesavare`; demais campos conhecidos preenchidos, o resto `PENDENTE:` (DA-2, DA-5, DA-12).
+  - CA: CA02
+
+- [ ] **T016 [P] Imagens provisórias**
+  - Dep.: T001
+  - Arquivos: `src/assets/provisorio/*`
+  - Pronto quando: logo, fachadas e alguns produtos tirados dos Instagrams da empresa, nomeados com prefixo `provisorio-` (DA-6).
+
+## Fase 2 — Contato
+
+- [ ] **T020 Utilitário de link do WhatsApp**
+  - Dep.: T014
+  - Arquivos: `src/scripts/whatsapp.ts`
+  - Pronto quando: `buildWhatsAppUrl(loja, contexto?)` retorna `https://wa.me/<digitos>?text=<encoded>`; valida que o número tem só dígitos; mensagem vem de `site.whatsappMensagem`.
+  - CA: CA03
+
+- [ ] **T021 Seletor de loja (modal)**
+  - Dep.: T020, T015
+  - Arquivos: `src/components/contact/StoreSelector.astro`
+  - Pronto quando: lista as três lojas; abre WhatsApp da escolhida em nova aba; foco preso no modal, fecha com Esc e clique fora; no celular aparece como folha inferior.
+  - CA: CA03
+
+- [ ] **T022 [P] Botões de WhatsApp e Instagram**
+  - Dep.: T021
+  - Arquivos: `src/components/contact/WhatsAppButton.astro`, `InstagramButton.astro`
+  - Pronto quando: botão WhatsApp sem loja definida abre o seletor; com `lojaId` vai direto; botão Instagram abre `instagram.com/<handle>` em nova aba com `rel="noopener"`.
+  - CA: CA03, CA04
+
+- [ ] **T023 [P] Botão flutuante de WhatsApp**
+  - Dep.: T022
+  - Arquivos: `src/components/layout/WhatsAppFab.astro`
+  - Pronto quando: fixo no canto inferior direito, não cobre conteúdo essencial no celular, abre o seletor.
+
+## Fase 3 — Seções (estático, mobile-first)
+
+- [ ] **T030 Header com navegação por âncoras**
+  - Dep.: T012
+  - Arquivos: `src/components/layout/Header.astro`
+  - Pronto quando: menu laranja (A2), links para as seções, menu compacto no celular.
+
+- [ ] **T031 [P] Hero**
+  - Dep.: T030, T022
+  - Pronto quando: logo, chamada, botão WhatsApp, botão "Ver lojas", indicador "role para continuar".
+  - CA: CA01
+
+- [ ] **T032 [P] Sobre**
+  - Dep.: T030, T014
+  - Pronto quando: renderiza `site.sobre` (ou `PENDENTE`) + foto.
+  - CA: CA01
+
+- [ ] **T033 [P] Destaques**
+  - Dep.: T030, T013, T016
+  - Arquivos: `src/content/produtos/*`, `src/components/sections/Destaques.astro`
+  - Pronto quando: lista só produtos da coleção, ordenados, com imagem otimizada, nome e categoria; **sem preço**; cada card tem botão WhatsApp.
+  - CA: CA01, CA05
+
+- [ ] **T034 [P] Parceiros**
+  - Dep.: T030, T033
+  - Arquivos: `src/content/parceiros/*`, `src/components/sections/Parceiros.astro`
+  - Pronto quando: logo + ≥ 1 produto por parceiro (DA-10).
+  - CA: CA07
+
+- [ ] **T035 [P] Pagamento, entrega e montagem**
+  - Dep.: T030, T014
+  - Pronto quando: cartão, crediário, entrega e montagem exibidos a partir de `site.ts`.
+  - CA: CA08
+
+- [ ] **T036 [P] Depoimentos**
+  - Dep.: T030, T013
+  - Pronto quando: renderiza depoimentos com origem; **seção oculta se a coleção estiver vazia** (DA-1).
+  - CA: CA01
+
+- [ ] **T037 Mapa sob demanda**
+  - Dep.: T015
+  - Arquivos: `src/components/map/LazyMap.astro`, `src/scripts/lazy-map.ts`
+  - Pronto quando: `dist/index.html` não contém `<iframe` nem URL do Google Maps (teste automatizado); iframe só após clique (ou visibilidade, conforme DA-16); link "Como chegar" funciona sem JS.
+  - CA: CA10, CA11
+
+- [ ] **T038 Lojas**
+  - Dep.: T037, T022
+  - Pronto quando: três cards (fundo marrom, cards laranja) com endereço, horário, foto, mapa, WhatsApp direto da loja e Instagram da loja.
+  - CA: CA02, CA03, CA04
+
+- [ ] **T039 Rodapé + montagem da página**
+  - Dep.: T031–T038
+  - Arquivos: `src/components/layout/Footer.astro`, `src/pages/index.astro`
+  - Pronto quando: todas as seções na ordem do design §2.2; nenhum `<form>` na página; sem rolagem horizontal de 360 a 1920 px.
+  - CA: CA01, CA09, CA14
+
+## Fase 4 — Motion
+
+- [ ] **T040 Inicialização de motion com degradação**
+  - Dep.: T039
+  - Arquivos: `src/scripts/motion.ts`
+  - Pronto quando: Lenis + ScrollTrigger sincronizados; com `prefers-reduced-motion` nada de Lenis/pin; abaixo de um breakpoint móvel, pins/horizontal desativados; página continua legível com JS desligado.
+  - CA: CA15
+
+- [ ] **T041 [P] Revelação de títulos e entradas em cascata**
+  - Dep.: T040
+  - Pronto quando: títulos revelam por linha (R2), cards/ícones entram em cascata; usa só `transform`/`opacity`.
+  - CA: CA12
+
+- [ ] **T042 [P] Faixa horizontal dos destaques (desktop)**
+  - Dep.: T040
+  - Pronto quando: no desktop a rolagem vertical move a faixa horizontal (pin); no celular vira lista/carrossel simples.
+  - CA: CA12
+
+- [ ] **T043 [P] Transições de fundo entre seções**
+  - Dep.: T040
+  - Pronto quando: fundo transiciona pêssego → creme → marrom ao chegar em Lojas, conforme A2.
+  - CA: CA12, CA13
+
+## Fase 5 — Experimento X01 (montagem em camadas)
+
+- [ ] **T050 Protótipo isolado**
+  - Dep.: T040
+  - Arquivos: `src/components/experiments/LayersBuild.astro`, flag `site.flags.experimentoCamadas`
+  - Pronto quando: seção com pin monta 4–6 camadas com contador `01 / 0N` e troca de fundo; com a flag desligada, nada do experimento é carregado.
+  - CA: CA20
+
+- [ ] **T051 Revisão com o usuário → DA-4**
+  - Dep.: T050
+  - Pronto quando: usuário aprova/reprova; decisão (e tema: colchão ou quarto) registrada em `open-decisions.md`.
+
+- [ ] **T052 Integrar ou remover**
+  - Dep.: T051
+  - Pronto quando: aprovado → posicionado entre Destaques e Parceiros e testado no celular; reprovado → código removido.
+
+## Fase 6 — Qualidade & Deploy
+
+- [ ] **T060 [P] Otimização de imagens**
+  - Dep.: T039
+  - Pronto quando: todas as imagens via `<Image>`/`<Picture>` do Astro, WebP/AVIF, `srcset`, lazy fora da primeira dobra.
+  - CA: CA17
+
+- [ ] **T061 [P] SEO completo**
+  - Dep.: T039
+  - Pronto quando: imagem OG final, dados estruturados por loja (proposta), pré-visualização correta ao colar o link no WhatsApp.
+
+- [ ] **T062 Auditoria de desempenho**
+  - Dep.: T060, T043
+  - Pronto quando: Lighthouse mobile e desktop registrados; Performance mobile ≥ 90 (DA-9 decidida); teste em celular Android simples real sem travamentos perceptíveis.
+  - CA: CA16
+
+- [ ] **T063 Varredura de pendências**
+  - Dep.: T039
+  - Pronto quando: `grep -r "PENDENTE"` revisado; cada pendência resolvida ou conscientemente aceita pelo usuário antes da produção.
+
+- [ ] **T064 Checklist de aceitação**
+  - Dep.: T062, T063
+  - Pronto quando: CA01–CA20 verificados e anotados (passou/falhou/n.a.).
+
+- [ ] **T065 Deploy de produção + guia de domínio**
+  - Dep.: T064
+  - Pronto quando: produção na Vercel; `README.md` com como atualizar conteúdo e como apontar domínio próprio (DA-8).
+  - CA: CA18, CA19
+
+## Fase 7 — Nice-to-have (condicional)
+
+- [ ] **T070 Investigar feed do Instagram (DA-3)**
+  - Dep.: T065
+  - Pronto quando: relatório curto: viável sem custo? exige token/conta comercial? impacto em desempenho? Decisão registrada.
+
+- [ ] **T071 Implementar feed (somente se T070 aprovar)**
+  - Dep.: T070
+  - Pronto quando: isolado atrás de `site.flags.feedInstagram`; não carrega nada na abertura da página.
+
+---
+
+## Rastreabilidade CA → Tarefas
+| CA | Tarefas |
+|---|---|
+| CA01 | T031–T036, T039 |
+| CA02 | T015, T038 |
+| CA03 | T020–T022, T038 |
+| CA04 | T022, T038 |
+| CA05 | T033 |
+| CA06 | T013 |
+| CA07 | T034 |
+| CA08 | T035 |
+| CA09 | T039 |
+| CA10, CA11 | T037 |
+| CA12 | T041–T043 |
+| CA13 | T010, T043 |
+| CA14 | T039 |
+| CA15 | T040 |
+| CA16 | T062 |
+| CA17 | T060 |
+| CA18 | T003, T065 |
+| CA19 | T065 |
+| CA20 | T050 |
