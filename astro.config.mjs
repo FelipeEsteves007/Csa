@@ -5,7 +5,12 @@ import { defineConfig, fontProviders } from 'astro/config';
 // PUBLIC_SITE_URL é opcional; definir quando houver URL pública/domínio (DA-8).
 export default defineConfig({
   output: 'static',
-  site: process.env.PUBLIC_SITE_URL || undefined,
+  // Fallback: URL de produção da Vercel (variável de sistema), para og:url/canonical nos deploys.
+  site:
+    process.env.PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL
+      : undefined),
   // T011 — fontes auto-hospedadas (design.md §1.3; DA-13 em teste).
   // Baixadas do Fontsource no build e servidas pelo próprio site (sem CDN).
   fonts: [

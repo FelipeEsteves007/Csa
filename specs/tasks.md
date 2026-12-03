@@ -38,7 +38,7 @@
   - Arquivos: `astro.config.mjs` (API de fontes do Astro, provedor fontsource — sem dependência nova), `src/layouts/Base.astro`, `src/styles/tokens.css`, `src/styles/global.css`, `tests/styles/fonts.test.ts`
   - Pronto quando: Fraunces + Inter auto-hospedadas, `font-display: swap`, subset latino. (Fontes em teste [DA-13] — mostrar ao usuário e trocar se preferir outras.)
 
-- [ ] **T012 Layout base + SEO mínimo**
+- [x] **T012 Layout base + SEO mínimo**
   - Dep.: T010
   - Arquivos: `src/layouts/Base.astro`, `src/pages/index.astro`
   - Pronto quando: `lang="pt-BR"`, title/description com as três cidades, Open Graph, favicon provisório.

@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import { seo } from '../data/site';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
@@ -8,7 +9,9 @@ interface Props {
   description?: string;
 }
 
-const { title = 'Casa Móveis e Colchões', description = '' } = Astro.props;
+const { title = seo.titulo, description = seo.descricao } = Astro.props;
+// og:url e canonical só com `site` definido (URL absoluta); ver astro.config.mjs.
+const urlCanonica = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 ---
 
 <!doctype html>
@@ -19,7 +22,15 @@ const { title = 'Casa Móveis e Colchões', description = '' } = Astro.props;
     <Font cssVariable="--font-inter" preload={[{ weight: 400, style: 'normal' }]} />
     <Font cssVariable="--font-fraunces" preload={[{ weight: 600, style: 'normal' }]} />
     <title>{title}</title>
-    {description && <meta name="description" content={description} />}
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {urlCanonica && <link rel="canonical" href={urlCanonica} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={seo.nomeSite} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {urlCanonica && <meta property="og:url" content={urlCanonica} />}
   </head>
   <body>
     <slot />
