@@ -27,13 +27,13 @@ Valores aproximados extraídos das imagens do Instagram; ajustar quando chegar o
 | `--cm-branco` | `#FFFFFF` | Texto sobre laranja/marrom |
 
 Aplicação (conforme mockup A2 aprovado):
-- Menu superior em laranja com texto branco.
+- Menu superior em laranja com **texto marrom** (DA-15).
 - Hero em pêssego, título marrom com destaque em laranja.
-- Botão principal (WhatsApp) laranja; secundário marrom.
-- Cards de produto em laranja.
+- Botão principal (WhatsApp) laranja com **texto marrom**; secundário marrom com texto branco.
+- Cards de produto em laranja com texto marrom.
 - Seção de lojas em fundo marrom com cards laranja.
 
-> **Contraste (medido):** branco sobre `#E8741A` = **3,0:1**; branco sobre `#C85A0C` = **3,7:1**. Ambos **reprovam** WCAG AA para texto normal (4,5:1) — só servem para texto grande. Solução pendente em **DA-15**; até lá, texto sobre laranja só em tamanho grande/negrito.
+> **Contraste (DA-15, decidida):** sobre laranja o texto é sempre **marrom `#3A2318`** (4,84:1 em `#E8741A`, 6,70:1 em `#F59A4A`); branco só sobre marrom (14,65:1). Branco sobre laranja (3,0:1) é proibido.
 
 ### 1.3 Tipografia (proposta — em teste, ver DA-13)
 Usada nos mockups e sujeita a validação:
@@ -209,7 +209,7 @@ type Site = {
 
 ### 5.2 Mapa sob demanda (F04)
 1. A loja mostra imagem estática/placeholder + botão "Ver mapa" + link "Como chegar".
-2. O iframe do Google Maps só é inserido ao clicar em "Ver mapa" **ou** quando o card entra na tela — **DA-16** (o carregamento automático instala cookies do Google sem ação do visitante; recomendação: só no clique).
+2. O iframe do Google Maps só é inserido somente ao clicar em "Ver mapa" (**DA-16**, decidida: nada do Google sem ação do visitante).
 3. Sem JavaScript: o link "Como chegar" continua funcionando.
 
 ---

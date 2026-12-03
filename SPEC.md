@@ -33,7 +33,7 @@ O objetivo é criar uma **landing page bonita, moderna e interativa** (animaçõ
 | F01 | **Hero / abertura** | Primeira dobra com logo, chamada principal e botão de WhatsApp. |
 | F02 | **Sobre a empresa** | Seção com a história/apresentação da empresa. Texto a ser fornecido. |
 | F03 | **Lojas** | Uma entrada por loja (Cerqueira César, Itaí, Avaré) com: endereço, horário de funcionamento, foto da fachada, mapa, botão de WhatsApp e botão de Instagram **próprios de cada loja**. |
-| F04 | **Mapa leve** | Google Maps embutido **somente se não pesar a página**: carregamento sob demanda (ao clicar ou ao a seção ficar visível), com imagem/placeholder até lá, além de link "Como chegar". |
+| F04 | **Mapa leve** | Google Maps embutido **somente se não pesar a página**: carregamento **só no clique** em "Ver mapa" (DA-16), com imagem/placeholder até lá, além de link "Como chegar". |
 | F05 | **Vitrine de destaques** | Seleção de **alguns** produtos (não catálogo completo), com foto, nome e categoria. **Sem preço.** Os produtos aparecem com animação ao rolar. |
 | F06 | **Parceiros** | Marcas/fabricantes revendidas: logo + alguns produtos de cada marca. |
 | F07 | **Depoimentos de clientes** | Seção de depoimentos. Origem do conteúdo: **[DA-1]**. |
@@ -114,7 +114,7 @@ O objetivo é criar uma **landing page bonita, moderna e interativa** (animaçõ
 - **CA09** — Não existe nenhum formulário de contato na página.
 
 ### Mapa
-- **CA10** — Ao abrir a página, nenhuma requisição ao Google Maps é feita; o mapa carrega somente após interação do usuário ou quando a seção de lojas entra na tela.
+- **CA10** — Ao abrir a página, nenhuma requisição ao Google Maps é feita; o mapa carrega somente após o clique do usuário em "Ver mapa" (DA-16).
 - **CA11** — Cada loja tem link "Como chegar" funcional mesmo sem o mapa carregado.
 
 ### Experiência e visual
@@ -131,7 +131,7 @@ O objetivo é criar uma **landing page bonita, moderna e interativa** (animaçõ
 - **CA18** — O site é publicado na Vercel (ou equivalente) sem nenhum custo e acessível por uma URL pública.
 - **CA19** — O site pode receber um domínio próprio sem alteração de código.
 
-### Acessibilidade **(proposta — ver DA-15)**
+### Acessibilidade (DA-15)
 - **CA21** — Texto e botões atendem contraste WCAG 2.1 AA (4,5:1 texto normal; 3:1 texto grande ≥ 24 px ou ≥ 18,5 px negrito).
 - **CA22** — Tudo é operável por teclado (inclusive o seletor de loja), com foco visível.
 

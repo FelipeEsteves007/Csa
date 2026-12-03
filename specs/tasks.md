@@ -22,7 +22,7 @@
 - [ ] **T003 Repositório Git + CI + deploy de pré-visualização na Vercel**
   - Dep.: T001
   - Arquivos: `.github/workflows/ci.yml`
-  - Pronto quando: repositório no GitHub; CI rodando `npm run verify` em push/PR e verde; proteção de branch na `main` exigindo o CI (feito pelo usuário no GitHub); URL pública da Vercel (plano gratuito) servindo a página inicial; nenhum cartão/plano pago envolvido. Forma de deploy: DA-17.
+  - Pronto quando: repositório no GitHub; CI rodando `npm run verify` em push/PR e verde; proteção de branch na `main` exigindo o CI (feito pelo usuário no GitHub); repositório conectado à Vercel pela integração Git (DA-17, feito pelo usuário no painel da Vercel); URL pública (plano gratuito) servindo a página inicial; nenhum cartão/plano pago envolvido.
   - CA: CA18
 
 ## Fase 1 — Fundação
@@ -30,7 +30,7 @@
 - [ ] **T010 [P] Design tokens (paleta A2) e estilos globais**
   - Dep.: T001
   - Arquivos: `src/styles/tokens.css`, `src/styles/global.css`
-  - Pronto quando: todos os tokens de design.md §1.2 existem como variáveis CSS; reset/base aplicados; contraste do texto sobre laranja verificado e anotado.
+  - Pronto quando: todos os tokens de design.md §1.2 existem como variáveis CSS; reset/base aplicados; contraste conforme DA-15 (texto marrom sobre laranja; branco só sobre marrom) coberto por teste que calcula a razão a partir de `tokens.css`.
   - CA: CA13
 
 - [ ] **T011 [P] Tipografia**
@@ -132,7 +132,7 @@
 - [ ] **T037 Mapa sob demanda**
   - Dep.: T015
   - Arquivos: `src/components/map/LazyMap.astro`, `src/scripts/lazy-map.ts`
-  - Pronto quando: `dist/index.html` não contém `<iframe` nem URL do Google Maps (teste automatizado); iframe só após clique (ou visibilidade, conforme DA-16); link "Como chegar" funciona sem JS.
+  - Pronto quando: `dist/index.html` não contém `<iframe` nem URL do Google Maps (teste automatizado); iframe só após clique em "Ver mapa" (DA-16); link "Como chegar" funciona sem JS.
   - CA: CA10, CA11
 
 - [ ] **T038 Lojas**
