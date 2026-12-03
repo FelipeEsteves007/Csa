@@ -43,7 +43,7 @@
   - Arquivos: `src/layouts/Base.astro`, `src/pages/index.astro`
   - Pronto quando: `lang="pt-BR"`, title/description com as três cidades, Open Graph, favicon provisório.
 
-- [ ] **T013 Schemas de conteúdo**
+- [x] **T013 Schemas de conteúdo**
   - Dep.: T001
   - Arquivos: `src/content.config.ts` (loader `glob()`; **não** `src/content/config.ts`), `tests/content/schemas.test.ts`
   - Pronto quando: coleções `lojas`, `produtos`, `parceiros`, `depoimentos` com schemas Zod conforme design.md §4, em modo estrito; teste automatizado prova que um produto com `preco` é rejeitado pelo schema.
