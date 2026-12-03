@@ -19,7 +19,8 @@ jobs:
       - run: npm ci
       - run: npm run verify
 
-  # Trava de produção (DA-5 / DA-17): só roda na branch producao.
+  # Trava de produção (DA-5 / DA-17): só roda na branch producao. Aviso no CI;
+  # quem BLOQUEIA o deploy é o ignoreCommand do vercel.json (mesma regra).
   release-gate:
     if: github.ref == 'refs/heads/producao'
     runs-on: ubuntu-latest
@@ -27,6 +28,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Dados das lojas sem PENDENTE (DA-5 bloqueia produção)
         run: |
+          if [ ! -d src/content/lojas ]; then
+            echo "::error::Sem dados das lojas (src/content/lojas) — produção bloqueada (DA-5)."
+            exit 1
+          fi
           if grep -rn "PENDENTE" src/content/lojas; then
             echo "::error::Há PENDENTE nos dados das lojas — produção bloqueada (DA-5)."
             exit 1

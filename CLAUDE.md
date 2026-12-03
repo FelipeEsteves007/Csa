@@ -32,6 +32,7 @@ Astro 7 (estático) · TypeScript estrito · GSAP + ScrollTrigger · Lenis · Co
 │  ├─ layouts/Base.astro      # <head>, SEO, fontes
 │  └─ pages/index.astro       # página única
 ├─ tests/                     # espelha src/; testes de página leem o build em dist/
+├─ vercel.json               # ignoreCommand: Vercel NÃO publica producao sem dados das lojas ou com PENDENTE
 └─ astro.config.mjs, vitest.config.ts, tsconfig.json
 ```
 
