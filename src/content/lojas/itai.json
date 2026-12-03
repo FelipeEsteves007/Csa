@@ -1,0 +1,16 @@
+{
+  "id": "itai",
+  "cidade": "Itaí",
+  "nome": "Casa Móveis e Colchões Itaí",
+  "endereco": "PENDENTE: endereço da loja de Itaí (DA-5)",
+  "horario": [
+    "PENDENTE: horário de funcionamento da loja de Itaí (DA-5)"
+  ],
+  "whatsapp": "PENDENTE: WhatsApp da loja de Itaí (DA-5)",
+  "instagram": "PENDENTE: confirmar @casamoveisecolchoes.itai (DA-2)",
+  "fotoFachada": "../../assets/provisorio/provisorio-fachada.png",
+  "mapa": {
+    "linkComoChegar": "PENDENTE: link do Google Maps da loja de Itaí (DA-5)"
+  },
+  "ordem": 2
+}

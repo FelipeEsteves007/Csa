@@ -1,0 +1,16 @@
+{
+  "id": "cerqueira-cesar",
+  "cidade": "Cerqueira César",
+  "nome": "Casa Móveis e Colchões Cerqueira César",
+  "endereco": "PENDENTE: endereço da loja de Cerqueira César (DA-5)",
+  "horario": [
+    "PENDENTE: horário de funcionamento da loja de Cerqueira César (DA-5)"
+  ],
+  "whatsapp": "PENDENTE: WhatsApp da loja de Cerqueira César (DA-5)",
+  "instagram": "PENDENTE: confirmar se @casamoveisecolchoes é o perfil da loja de Cerqueira César (DA-12)",
+  "fotoFachada": "../../assets/provisorio/provisorio-fachada.png",
+  "mapa": {
+    "linkComoChegar": "PENDENTE: link do Google Maps da loja de Cerqueira César (DA-5)"
+  },
+  "ordem": 1
+}

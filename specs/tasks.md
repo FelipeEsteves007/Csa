@@ -54,7 +54,7 @@
   - Arquivos: `src/data/site.ts`
   - Pronto quando: `sobre`, `pagamento`, `servicos`, `whatsappMensagem`, `flags` existentes; valores desconhecidos como `PENDENTE: ...`.
 
-- [ ] **T015 Conteúdo inicial das lojas**
+- [x] **T015 Conteúdo inicial das lojas**
   - Dep.: T013
   - Arquivos: `src/content/lojas/{cerqueira-cesar,itai,avare}.json`
   - Pronto quando: três lojas; Instagram de Avaré = `casamoveisecolchoesavare`; demais campos conhecidos preenchidos, o resto `PENDENTE:` (DA-2, DA-5, DA-12).
