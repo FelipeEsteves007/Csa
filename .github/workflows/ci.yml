@@ -1,10 +1,10 @@
 name: CI
 
-# Portão determinístico: nada entra na main sem check + build + testes verdes.
-# Os hooks do Claude Code evitam acidentes locais; este workflow é a garantia real.
+# Portão determinístico. Fluxo: branch de trabalho → push → este CI verde →
+# main avança por fast-forward para o MESMO commit testado → producao idem (site no ar).
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
 
 jobs:
@@ -18,3 +18,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run verify
+
+  # Trava de produção (DA-5 / DA-17): só roda na branch producao.
+  release-gate:
+    if: github.ref == 'refs/heads/producao'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dados das lojas sem PENDENTE (DA-5 bloqueia produção)
+        run: |
+          if grep -rn "PENDENTE" src/content/lojas; then
+            echo "::error::Há PENDENTE nos dados das lojas — produção bloqueada (DA-5)."
+            exit 1
+          fi
+      - name: Demais pendências (aviso; exigem aceite do usuário — T063)
+        run: |
+          grep -rn "PENDENTE" src | sed 's/^/::warning::/' || echo "Nenhuma pendência em src/."

@@ -22,7 +22,7 @@
 - [ ] **T003 Repositório Git + CI + deploy de pré-visualização na Vercel**
   - Dep.: T001
   - Arquivos: `.github/workflows/ci.yml`
-  - Pronto quando: repositório no GitHub; CI rodando `npm run verify` em push/PR e verde; proteção de branch na `main` exigindo o CI (feito pelo usuário no GitHub); repositório conectado à Vercel pela integração Git (DA-17, feito pelo usuário no painel da Vercel); URL pública (plano gratuito) servindo a página inicial; nenhum cartão/plano pago envolvido.
+  - Pronto quando: repositório no GitHub; CI rodando `npm run verify` em push/PR e verde; proteção de branch na `main` exigindo o CI (feito pelo usuário no GitHub); repositório conectado à Vercel pela integração Git com **Production Branch = `producao`** (DA-17, feito pelo usuário no painel da Vercel); URL pública (plano gratuito) servindo a página inicial; nenhum cartão/plano pago envolvido.
   - CA: CA18
 
 ## Fase 1 — Fundação
@@ -75,7 +75,7 @@
 
 - [ ] **T021 Seletor de loja (modal)**
   - Dep.: T020, T015
-  - Arquivos: `src/components/contact/StoreSelector.astro`
+  - Arquivos: `src/components/contact/StoreSelector.astro`, `tests/e2e/store-selector.spec.ts` (Playwright — DA-18; instalar `@playwright/test` como dev dependency nesta tarefa e incluir no CI)
   - Pronto quando: lista as três lojas; abre WhatsApp da escolhida em nova aba; foco preso no modal, fecha com Esc e clique fora; no celular aparece como folha inferior.
   - CA: CA03
 

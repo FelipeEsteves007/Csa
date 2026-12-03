@@ -62,7 +62,8 @@ npm run verify    # check → build → test  (obrigatório antes de concluir ta
 - Preço em qualquer lugar (página ou dados). Formulário de contato. Serviço pago ou backend.
 - Carregar o Google Maps sem clique do visitante (DA-16).
 - Texto branco sobre laranja — sobre laranja o texto é marrom (DA-15).
-- Push na `main` sem "sim" do usuário: `main` = produção na Vercel (DA-17).
+- Commit direto em `main`/`producao`; merge que não seja `--ff-only` nelas (só entra commit que o CI testou).
+- Push em `producao` sem "sim" do usuário: `producao` = site no ar (DA-17).
 - Inventar dado da loja — use `PENDENTE: <o que falta>`.
 - Alterar a config **global** do git (pertence a outra pessoa desta máquina). Commits usam a identidade local do repo.
 - Rotas ou arquivos fora do SPEC (Constitution, Art. XI).

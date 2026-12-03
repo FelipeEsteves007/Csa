@@ -14,7 +14,7 @@ Para cada tarefa, na ordem do `tasks.md` (respeitando **Dep.**):
 3. **Implementar** o mínimo que satisfaz o "Pronto quando".
 4. **Validar** (§4).
 5. **Marcar** `[x]` no `tasks.md`, commitar na branch `feat/T0XX-...` com a mensagem
-   `T0XX: <descrição curta>` e fazer merge em `main`. Commits usam a identidade **local** do repositório (do usuário); a config global do git desta máquina nunca é alterada. **Push** só com confirmação do usuário.
+   `T0XX: <descrição curta>`, fazer push da branch e, com o CI verde, avançar a `main` por `--ff-only` (ver §2 Commits / branches). Commits usam a identidade **local** do repositório (do usuário); a config global do git desta máquina nunca é alterada. **Push** só com confirmação do usuário.
 6. Se surgir informação nova (dado da loja, decisão do usuário), **atualizar o documento de spec primeiro**, depois o código.
 
 > Regra de ouro: **spec antes do código**. Mudança de requisito → SPEC/Design → Tasks → código.
@@ -37,8 +37,8 @@ Para cada tarefa, na ordem do `tasks.md` (respeitando **Dep.**):
 - **Nunca** adicionar campo de preço (o build vai falhar de propósito).
 
 ### Commits / branches
-- Branch principal `main` = produção na Vercel. Protegida: só entra com CI verde.
-- Trabalho em branches `feat/T0XX-...`. Integração Git da Vercel (DA-17): todo push de branch gera preview; **push na `main` publica em produção** — só com "sim" do usuário.
+- `feat/T0XX-...` / `chore/...` → push → CI verde → `main` avança por `--ff-only` para o mesmo commit. Nunca commit direto em `main` ou `producao` (o hook bloqueia).
+- `main` = integração (preview na Vercel). **`producao` = site no ar** (DA-17): recebe `main` por fast-forward, só com "sim" do usuário; o CI (`release-gate`) recusa se houver `PENDENTE` nos dados das lojas.
 
 ## 3. Comandos
 

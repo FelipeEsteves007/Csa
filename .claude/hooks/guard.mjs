@@ -93,10 +93,20 @@ function checkBash(c) {
           deny(`git ${sub} bloqueado: o repositório não tem identidade LOCAL do usuário do projeto (sem ela o commit sairia com a identidade global desta máquina, que é de outra pessoa). Configure com "git config user.name/user.email" (sem --global) e tente de novo.`);
         if (t.some((x) => x === '--amend') || t.some((x) => x === '--no-verify'))
           ask(`git ${sub} com --amend/--no-verify: confirme.`);
+        // main e producao só recebem commits já testados pelo CI numa branch de trabalho.
+        const branch = q(['branch', '--show-current']);
+        if (PROTECTED.includes(branch)) {
+          if (sub === 'commit')
+            deny(`Commit direto em "${branch}" é proibido: trabalhe numa branch feat/T0XX-* ou chore/*, faça push dela e espere o CI ficar verde.`);
+          if (sub === 'merge' && !t.includes('--ff-only'))
+            deny(`Em "${branch}" só "git merge --ff-only <branch>": a ${branch} deve apontar exatamente para o commit que o CI já testou (um merge commit novo nunca passou pelo CI).`);
+        }
       }
       if (sub === 'push') {
         if (t.some((x) => x === '--force' || x === '-f' || x.startsWith('--force-with-lease')))
           deny('push --force é proibido neste projeto.');
+        if (t.some((x) => /(^|:)producao$/.test(x)))
+          ask('PUSH PARA PRODUÇÃO: a branch producao publica o site na Vercel. Só com "sim" explícito do usuário nesta conversa (DA-17). Confirme.');
         ask('Push para o GitHub: confirme que quer enviar agora (o usuário escolhe a conta na tela do git).');
       }
       if (sub === 'reset' && t.includes('--hard'))
@@ -214,7 +224,7 @@ function session() {
   } catch {}
   const hasGit = existsSync(path.join(root, '.git'));
   lines.push(hasGit ? '- Repositório git: sim.' : '- Repositório git: ainda não iniciado (o usuário vai criar no GitHub).');
-  lines.push('- Git: lead pode criar branches, commitar e mergear com a identidade LOCAL do repo; push pede confirmação; nunca alterar config global do git (é de outra pessoa nesta máquina).');
+  lines.push('- Git: trabalho em branch → push → CI verde → main avança por --ff-only. producao = site no ar (só com sim do usuário). Identidade LOCAL do repo; nunca alterar config global do git.');
   lines.push('- Orquestração: /lead. Verificação: npm run verify.');
   process.stdout.write(lines.join('\n'));
   process.exit(0);
@@ -227,6 +237,7 @@ function writeScope(allowed, who) {
     deny(`O agente ${who} não pode alterar "${rel || filePath}". Devolva ao lead o que precisa mudar nesse arquivo.`);
   ok();
 }
+const PROTECTED = ['main', 'producao']; // só recebem fast-forward de commit testado pelo CI
 const DEV_CONFIGS = ['astro.config.mjs', 'tsconfig.json', '.env.example']; // package.json fica com o lead: dependência nova exige aprovação
 const devAllowed = (p) => p.startsWith('src/') || p.startsWith('public/') || DEV_CONFIGS.includes(p);
 const qaAllowed = (p) => p.startsWith('tests/') || p === 'vitest.config.ts';
