@@ -1,0 +1,2 @@
+# Quebra de linha LF no repositório, independente da config do git da máquina (CI roda em Linux)
+* text=auto eol=lf
