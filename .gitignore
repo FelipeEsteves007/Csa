@@ -1,0 +1,86 @@
+# .gitignore — reforçado
+# Stack: Astro (site estático) + TypeScript + GSAP + Lenis + Vitest · deploy na Vercel
+# Atenção: imagens de src/assets e public/ NÃO são ignoradas aqui — o build e o deploy precisam delas.
+# O lockfile (package-lock.json) também deve ser versionado.
+
+# Dependências
+node_modules/
+.pnpm-store/
+.yarn/*
+!.yarn/releases
+.npm/
+
+# Build e arquivos gerados
+dist/
+.astro/
+.vercel/output/
+.output/
+build/
+*.tsbuildinfo
+
+# Segredos e variáveis de ambiente
+.env
+.env.*
+!.env.example
+.vercel/
+.npmrc
+.netrc
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.keystore
+*.jks
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+secrets.*
+*.secret
+.claude/settings.local.json
+
+# Banco de dados local
+# (o projeto não usa banco de dados — padrões mantidos por segurança)
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+
+# Uploads e mídia
+# (sem upload de usuário; ignora só material bruto recebido da loja, antes de otimizar)
+uploads/
+originais/
+*.psd
+*.ai
+*.cdr
+*.zip
+
+# Cache e logs
+.cache/
+.vite/
+.eslintcache
+.stylelintcache
+coverage/
+.nyc_output/
+.lighthouseci/
+test-results/
+playwright-report/
+tmp/
+.tmp/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
