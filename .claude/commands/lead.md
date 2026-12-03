@@ -28,7 +28,7 @@ Dimensione o ciclo ao tamanho da tarefa (Constitution, Art. XI) — subagente cu
 5. **review:** para tarefas com código de produto. Tarefas só de conteúdo/config triviais podem dispensar. `MUDANÇAS NECESSÁRIAS` → volta ao dev (conta nas 3 voltas).
 6. **Fechar (git) — só entra na `main` o commit que o CI testou:**
    1. Cada tarefa em `feat/T0XX-<slug>` a partir da `main` atual. Ao aprovar (verify + review), marque `[x]` no `tasks.md`, adicione a linha em `specs/progress.md` e commite `T0XX: <descrição curta>` **na branch** (o hook proíbe commit direto em `main`/`producao`).
-   2. `git push -u origin <branch>` (pede confirmação do usuário) e espere o CI dessa branch ficar **verde** — com `gh run watch` se houver GitHub CLI; senão, peça ao usuário para conferir na aba Actions.
+   2. `git push -u origin <branch>` (pede confirmação do usuário) e espere o CI dessa branch ficar **verde** com `node .claude/hooks/ci-wait.mjs` (API pública do GitHub; rode em background). Vermelho → volte ao dev com o link do run.
    3. `git checkout main && git merge --ff-only <branch> && git push origin main`. Se o ff falhar (a `main` andou), faça rebase da branch na `main`, push e espere o CI de novo.
    Identidade **local** do repositório (o hook bloqueia sem ela). Nunca `--force`, nunca reescrever histórico de `main`/`producao`.
 7. **Publicar (DA-17):** `main` = preview; **`producao` = site no ar**. Para publicar: `npm run verify`, liste os `PENDENTE:` e a situação da DA-5, peça "sim" explícito ao usuário nesta conversa e então `git push origin main:producao` (fast-forward). O job `release-gate` do CI recusa `producao` com PENDENTE nos dados das lojas.

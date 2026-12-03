@@ -66,12 +66,19 @@ function tokens(s) {
 
 // ---------------------------------------------------------------- bash (projeto)
 function checkBash(c) {
+  // Branch "efetiva": um checkout/switch anterior no MESMO comando muda a branch
+  // em que o commit/merge seguinte vai rodar (o hook roda antes do comando).
+  let effectiveBranch = null;
   for (const seg of segments(c)) {
     const t = tokens(seg);
     const bin = path.basename(t[0] ?? '').replace(/\.(exe|cmd)$/i, '');
 
     if (bin === 'git') {
       const sub = t.find((x, i) => i > 0 && !x.startsWith('-') && t[i - 1] !== '-c' && t[i - 1] !== '-C');
+      if (sub === 'checkout' || sub === 'switch') {
+        const rest = t.slice(t.indexOf(sub) + 1).filter((x) => !['-q', '--quiet', '-b', '-B', '-c', '-C', '--create'].includes(x));
+        if (rest.length === 1 && !rest[0].startsWith('-')) effectiveBranch = rest[0];
+      }
       if (sub === 'config' && t.some((x) => x === '--global' || x === '--system')) {
         const afterConfig = t.slice(t.indexOf('config') + 1);
         const positional = afterConfig.filter((x) => !x.startsWith('-'));
@@ -94,7 +101,7 @@ function checkBash(c) {
         if (t.some((x) => x === '--amend') || t.some((x) => x === '--no-verify'))
           ask(`git ${sub} com --amend/--no-verify: confirme.`);
         // main e producao só recebem commits já testados pelo CI numa branch de trabalho.
-        const branch = q(['branch', '--show-current']);
+        const branch = effectiveBranch ?? q(['branch', '--show-current']);
         if (PROTECTED.includes(branch)) {
           if (sub === 'commit')
             deny(`Commit direto em "${branch}" é proibido: trabalhe numa branch feat/T0XX-* ou chore/*, faça push dela e espere o CI ficar verde.`);
