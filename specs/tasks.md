@@ -49,7 +49,7 @@
   - Pronto quando: coleções `lojas`, `produtos`, `parceiros`, `depoimentos` com schemas Zod conforme design.md §4, em modo estrito; teste automatizado prova que um produto com `preco` é rejeitado pelo schema.
   - CA: CA06
 
-- [ ] **T014 Configuração do site**
+- [x] **T014 Configuração do site**
   - Dep.: T013
   - Arquivos: `src/data/site.ts`
   - Pronto quando: `sobre`, `pagamento`, `servicos`, `whatsappMensagem`, `flags` existentes; valores desconhecidos como `PENDENTE: ...`.

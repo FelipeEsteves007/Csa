@@ -33,3 +33,149 @@ describe('src/data/site.ts — seo', () => {
     for (const c of CIDADES) expect(descricao, c).toContain(c);
   });
 });
+
+// T014 — demais exports de src/data/site.ts (specs/design.md §4.5).
+// Valores desconhecidos podem ser `PENDENTE: ...` (DA-7, DA-11); por isso os testes
+// não exigem texto final, só forma, CA08 e ausência de preço (Constitution / CA06).
+
+type SiteModulo = {
+  seo?: unknown;
+  sobre?: unknown;
+  pagamento?: unknown;
+  servicos?: unknown;
+  whatsappMensagem?: unknown;
+  linktree?: unknown;
+  flags?: unknown;
+};
+
+async function carregarSite(): Promise<SiteModulo> {
+  return (await import('../../src/data/site.ts')) as SiteModulo;
+}
+
+/** Minúsculas e sem acentos: "Crediário" -> "crediario". */
+function normalizar(texto: string): string {
+  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+/** Algo com cara de preço: "R$", "reais" ou valor monetário como 1.299,90 / 99,00. */
+const PRECO = /R\$|\breais\b|\d+,\d{2}\b/i;
+
+// Lojas fictícias (só para exercitar a função; não são dados reais da empresa).
+const LOJAS_FICTICIAS = [
+  { id: 'loja-teste-a', nome: 'Loja Teste A', cidade: 'Cerqueira César' },
+  { id: 'loja-teste-b', nome: 'Loja Teste B', cidade: 'Itaí' },
+  { id: 'loja-teste-c', nome: 'Loja Teste C', cidade: 'Avaré' },
+];
+
+function listaDeTextos(valor: unknown, nome: string): string[] {
+  expect(Array.isArray(valor), `\`${nome}\` deve ser um array`).toBe(true);
+  const lista = valor as unknown[];
+  expect(lista.length, `\`${nome}\` não pode ser vazio`).toBeGreaterThan(0);
+  for (const item of lista) {
+    expect(typeof item, `item de \`${nome}\``).toBe('string');
+    expect((item as string).trim(), `item de \`${nome}\``).not.toBe('');
+  }
+  return lista as string[];
+}
+
+/** Coleta recursivamente todas as strings de um valor exportado. */
+function coletarStrings(valor: unknown, saida: string[] = []): string[] {
+  if (typeof valor === 'string') saida.push(valor);
+  else if (Array.isArray(valor)) valor.forEach((v) => coletarStrings(v, saida));
+  else if (valor && typeof valor === 'object') Object.values(valor).forEach((v) => coletarStrings(v, saida));
+  return saida;
+}
+
+describe('src/data/site.ts — sobre (T014, DA-11)', () => {
+  it('exporta `sobre` como texto não vazio (PENDENTE permitido)', async () => {
+    const { sobre } = await carregarSite();
+    expect(sobre, 'export `sobre` ausente').toBeDefined();
+    expect(typeof sobre).toBe('string');
+    expect((sobre as string).trim()).not.toBe('');
+  });
+});
+
+describe('src/data/site.ts — pagamento (T014, CA08)', () => {
+  it('exporta `pagamento` como lista de textos não vazios', async () => {
+    const { pagamento } = await carregarSite();
+    expect(pagamento, 'export `pagamento` ausente').toBeDefined();
+    listaDeTextos(pagamento, 'pagamento');
+  });
+
+  it('pagamento menciona cartão e crediário', async () => {
+    const { pagamento } = await carregarSite();
+    const texto = normalizar(listaDeTextos(pagamento, 'pagamento').join(' | '));
+    expect(texto, 'falta "cartão"').toContain('cartao');
+    expect(texto, 'falta "crediário"').toContain('crediario');
+  });
+});
+
+describe('src/data/site.ts — servicos (T014, CA08)', () => {
+  it('exporta `servicos` como lista de textos não vazios', async () => {
+    const { servicos } = await carregarSite();
+    expect(servicos, 'export `servicos` ausente').toBeDefined();
+    listaDeTextos(servicos, 'servicos');
+  });
+
+  it('servicos menciona entrega e montagem', async () => {
+    const { servicos } = await carregarSite();
+    const texto = normalizar(listaDeTextos(servicos, 'servicos').join(' | '));
+    expect(texto, 'falta "entrega"').toContain('entrega');
+    expect(texto, 'falta "montagem"').toContain('montagem');
+  });
+});
+
+describe('src/data/site.ts — whatsappMensagem (T014, DA-7)', () => {
+  it('exporta `whatsappMensagem` como função', async () => {
+    const { whatsappMensagem } = await carregarSite();
+    expect(whatsappMensagem, 'export `whatsappMensagem` ausente').toBeDefined();
+    expect(typeof whatsappMensagem).toBe('function');
+  });
+
+  it('retorna texto não vazio e sem preço para cada loja', async () => {
+    const { whatsappMensagem } = await carregarSite();
+    expect(typeof whatsappMensagem, 'export `whatsappMensagem` ausente').toBe('function');
+    const fn = whatsappMensagem as (loja: unknown) => unknown;
+    for (const loja of LOJAS_FICTICIAS) {
+      const msg = fn(loja);
+      expect(typeof msg, loja.cidade).toBe('string');
+      expect((msg as string).trim(), loja.cidade).not.toBe('');
+      expect(msg as string, `${loja.cidade}: mensagem com cara de preço`).not.toMatch(PRECO);
+    }
+  });
+});
+
+describe('src/data/site.ts — linktree (T014, opcional)', () => {
+  it('se existir, `linktree` é texto não vazio', async () => {
+    const { linktree } = await carregarSite();
+    if (linktree === undefined) return;
+    expect(typeof linktree).toBe('string');
+    expect((linktree as string).trim()).not.toBe('');
+  });
+});
+
+describe('src/data/site.ts — flags (T014, DA-3, DA-4)', () => {
+  it('exporta `flags` com experimentoCamadas e feedInstagram booleanas', async () => {
+    const { flags } = await carregarSite();
+    expect(flags, 'export `flags` ausente').toBeDefined();
+    const f = flags as Record<string, unknown>;
+    expect(typeof f.experimentoCamadas, 'flags.experimentoCamadas').toBe('boolean');
+    expect(typeof f.feedInstagram, 'flags.feedInstagram').toBe('boolean');
+  });
+
+  it('X01 desligado (DA-4) e feed do Instagram fora (DA-3) por padrão', async () => {
+    const { flags } = await carregarSite();
+    const f = (flags ?? {}) as Record<string, unknown>;
+    expect(f.experimentoCamadas, 'flags.experimentoCamadas deve ser false').toBe(false);
+    expect(f.feedInstagram, 'flags.feedInstagram deve ser false').toBe(false);
+  });
+});
+
+describe('src/data/site.ts — nenhum preço no módulo (Constitution / CA06)', () => {
+  it('nenhum texto exportado tem cara de preço', async () => {
+    const mod = await carregarSite();
+    const textos = coletarStrings(Object.fromEntries(Object.entries(mod)));
+    expect(textos.length, 'módulo sem textos exportados').toBeGreaterThan(0);
+    for (const t of textos) expect(t, 'texto com cara de preço').not.toMatch(PRECO);
+  });
+});

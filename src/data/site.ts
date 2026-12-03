@@ -1,5 +1,6 @@
 // Conteúdo institucional da Casa Móveis e Colchões (CLAUDE.md: conteúdo da empresa só aqui ou em src/content/**).
-// T012: textos de SEO. T014 acrescenta sobre, pagamento, serviços, mensagem do WhatsApp e flags.
+// T012: textos de SEO. T014: sobre, pagamento, serviços, mensagem do WhatsApp, linktree e flags (specs/design.md §4.5).
+// Valores desconhecidos ficam como `PENDENTE: ...` (DA-7, DA-11).
 
 export const seo = {
   nomeSite: 'Casa Móveis e Colchões',
@@ -7,3 +8,29 @@ export const seo = {
   descricao:
     'Móveis e colchões para toda a casa, com lojas em Cerqueira César, Itaí e Avaré (SP). Escolha sua loja e fale com a gente pelo WhatsApp.',
 } as const;
+
+/** Texto "Sobre a empresa" — aguardando história/texto do usuário (DA-11). */
+export const sobre: string = 'PENDENTE: texto sobre a empresa e sua história (DA-11)';
+
+/** Formas de pagamento (SPEC F08/CA08). Bandeiras, parcelas e condições do crediário: DA-11. */
+export const pagamento: readonly string[] = ['Cartão', 'Crediário'];
+
+/** Serviços oferecidos (SPEC F08/CA08). Área de entrega e custos: DA-11. */
+export const servicos: readonly string[] = ['Entrega', 'Montagem'];
+
+/** Dados mínimos da loja de que a mensagem precisa. */
+export type LojaMensagem = { nome: string; cidade: string };
+
+/** Mensagem inicial do WhatsApp para a loja escolhida. Texto provisório (DA-7 aberta). */
+export function whatsappMensagem(loja: LojaMensagem): string {
+  return `PENDENTE (DA-7): Olá! Vim pelo site e gostaria de falar com a loja de ${loja.cidade}.`;
+}
+
+/** Linktree da empresa (observado na entrevista). */
+export const linktree = 'https://linktr.ee/casamoveiscolchoes';
+
+/** Flags de funcionalidades: X01 (DA-4) e feed do Instagram (DA-3), ambos desligados. */
+export const flags = {
+  experimentoCamadas: false,
+  feedInstagram: false,
+} as const satisfies { experimentoCamadas: boolean; feedInstagram: boolean };
