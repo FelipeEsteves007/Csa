@@ -33,9 +33,9 @@
   - Pronto quando: todos os tokens de design.md §1.2 existem como variáveis CSS; reset/base aplicados; contraste conforme DA-15 (texto marrom sobre laranja; branco só sobre marrom) coberto por teste que calcula a razão a partir de `tokens.css`.
   - CA: CA13
 
-- [ ] **T011 [P] Tipografia**
+- [x] **T011 [P] Tipografia**
   - Dep.: T001
-  - Arquivos: `src/styles/tokens.css`, fontes em `src/assets/fonts` ou pacote `@fontsource`
+  - Arquivos: `astro.config.mjs` (API de fontes do Astro, provedor fontsource — sem dependência nova), `src/layouts/Base.astro`, `src/styles/tokens.css`, `src/styles/global.css`, `tests/styles/fonts.test.ts`
   - Pronto quando: Fraunces + Inter auto-hospedadas, `font-display: swap`, subset latino. (Fontes em teste [DA-13] — mostrar ao usuário e trocar se preferir outras.)
 
 - [ ] **T012 Layout base + SEO mínimo**
