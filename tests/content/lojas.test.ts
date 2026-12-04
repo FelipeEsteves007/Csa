@@ -12,7 +12,8 @@ import { z } from 'astro/zod';
 // Os JSON são lidos direto do disco (astro:content não existe fora do Vite do Astro).
 // Os testes NÃO exigem que um campo seja PENDENTE: o dado real vai chegar (DA-5) e o teste
 // deve continuar verde. Exigem só "PENDENTE: ..." OU um valor no formato válido e sem cara
-// de exemplo. Instagram: só aceita PENDENTE ou o handle registrado em design.md §4.1.
+// de exemplo. Instagram: Avaré e Itaí (DA-2) têm handle decidido; Cerqueira César só aceita
+// PENDENTE ou o handle registrado em design.md §4.1 (DA-12).
 
 vi.mock('astro:content', () => ({ defineCollection: (c: unknown) => c }));
 vi.mock('astro/loaders', () => ({ glob: (opts: unknown) => ({ name: 'glob-mock', opts }) }));
@@ -32,7 +33,7 @@ const CIDADE: Record<Id, string> = {
 // Handles registrados em specs/design.md §4.1 e specs/open-decisions.md (DA-2, DA-12).
 const INSTAGRAM_PERMITIDO: Record<Id, string | null> = {
   avare: 'casamoveisecolchoesavare', // decidido: valor exato obrigatório
-  itai: 'casamoveisecolchoes.itai', // DA-2: PENDENTE ou este
+  itai: 'casamoveisecolchoes.itai', // DA-2 decidida (2026-12-04): valor exato obrigatório
   'cerqueira-cesar': 'casamoveisecolchoes', // DA-12: PENDENTE ou este
 };
 
@@ -118,7 +119,11 @@ describe('T015 · Instagram por loja (CA02, CA04)', () => {
     expect(ler('avare').instagram).toBe('casamoveisecolchoesavare');
   });
 
-  it.each(['itai', 'cerqueira-cesar'] as const)(
+  it('Itaí = casamoveisecolchoes.itai (exato — DA-2 decidida em 2026-12-04)', () => {
+    expect(ler('itai').instagram).toBe(INSTAGRAM_PERMITIDO.itai);
+  });
+
+  it.each(['cerqueira-cesar'] as const)(
     '%s: PENDENTE ou o handle registrado (nunca outro)',
     (id) => {
       const ig = ler(id).instagram;

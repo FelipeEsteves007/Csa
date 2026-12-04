@@ -97,7 +97,7 @@
   - Arquivos: `src/components/layout/Header.astro`
   - Pronto quando: menu laranja (A2), links para as seções, menu compacto no celular.
 
-- [ ] **T031 [P] Hero**
+- [x] **T031 [P] Hero**
   - Dep.: T030, T022
   - Pronto quando: logo, chamada, botão WhatsApp, botão "Ver lojas", indicador "role para continuar".
   - CA: CA01

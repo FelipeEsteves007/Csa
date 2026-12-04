@@ -9,8 +9,9 @@ import { elementos, renderizar, tokens, unicoElemento } from './helpers';
 // Por que mock: no Vitest a Container API não enxerga o data store do Astro (getEntry devolve
 // undefined mesmo após `astro sync`). Então `astro:content` é substituído por uma coleção montada
 // a partir dos próprios JSON reais. O teste segue os dados: hoje (WhatsApp PENDENTE nas três lojas,
-// DA-5; Instagram PENDENTE em Itaí DA-2 e Cerqueira César DA-12) espera seletor / nada; quando o
-// dado real chegar, passa a exigir o link — sem precisar editar este arquivo.
+// DA-5; Instagram PENDENTE em Cerqueira César DA-12) espera seletor / nada; quando o dado real
+// chegar, passa a exigir o link — sem precisar editar este arquivo.
+// Handles DECIDIDOS (Avaré; Itaí pela DA-2 em 2026-12-04) são exigidos explicitamente no fim do arquivo.
 
 const DIR_LOJAS = join(process.cwd(), 'src', 'content', 'lojas');
 
@@ -76,6 +77,30 @@ describe.each(LOJAS.map((l) => [l.id, l] as const))('dados reais — loja %s', (
       expect(elementos(html), `Instagram de ${loja.id} é PENDENTE: não renderiza`).toHaveLength(0);
       expect(html).not.toMatch(/instagram\.com/);
     }
+    expect(html).not.toMatch(/PENDENTE/);
+  });
+});
+
+// Instagram decidido: estes perfis TÊM de virar botão (não podem voltar a PENDENTE por engano).
+const INSTAGRAM_DECIDIDO = [
+  ['avare', 'casamoveisecolchoesavare'],
+  ['itai', 'casamoveisecolchoes.itai'], // DA-2 decidida em 2026-12-04
+] as const;
+
+describe.each(INSTAGRAM_DECIDIDO)('dados reais — Instagram decidido de %s', (id, handle) => {
+  it(`src/content/lojas/${id}.json tem instagram = "${handle}"`, () => {
+    const loja = LOJAS.find((l) => l.id === id);
+    expect(loja, `loja ${id} ausente`).toBeDefined();
+    expect(loja!.instagram).toBe(handle);
+  });
+
+  it(`InstagramButton renderiza o link https://www.instagram.com/${handle}/ (CA04)`, async () => {
+    const html = await renderizar('InstagramButton', { lojaId: id });
+    const el = unicoElemento(html);
+    expect(el.tag).toBe('a');
+    expect(el.attrs.href).toBe(`https://www.instagram.com/${handle}/`);
+    expect(el.attrs.target).toBe('_blank');
+    expect(tokens(el.attrs.rel)).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
     expect(html).not.toMatch(/PENDENTE/);
   });
 });

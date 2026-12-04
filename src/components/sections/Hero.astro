@@ -1,0 +1,167 @@
+---
+// T031 — Hero (specs/design.md §1.2 e §2.2 item 01; CA01; DA-15).
+// Pêssego, título marrom em Fraunces com destaque em laranja queimado (laranja puro sobre pêssego
+// não atinge contraste). Botão principal = WhatsAppButton sem loja (abre o seletor); secundário
+// marrom com texto branco. Visível sem JS: `data-anim` só declara a animação (T040/T041).
+import { Image } from 'astro:assets';
+import { hero, seo } from '../../data/site';
+import WhatsAppButton from '../contact/WhatsAppButton.astro';
+import logo from '../../assets/provisorio/provisorio-logo.png';
+---
+
+<section id="inicio" class="hero" data-hero aria-labelledby="hero-titulo">
+  <div class="hero__conteudo">
+    <div class="hero__texto">
+      <h1 id="hero-titulo" class="hero__titulo" data-anim="reveal-lines">
+        {hero.titulo} <em class="hero__destaque">{hero.destaque}</em>
+      </h1>
+      <p class="hero__subtitulo">{hero.subtitulo}</p>
+      <div class="hero__acoes" data-anim="stagger">
+        <WhatsAppButton class="hero__botao" />
+        <a class="hero__botao hero__botao--secundario" href="#lojas">{hero.verLojas}</a>
+      </div>
+    </div>
+    <div class="hero__marca">
+      <Image
+        class="hero__logo"
+        src={logo}
+        alt={seo.nomeSite}
+        width={167}
+        height={167}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  </div>
+  <p class="hero__rolar" data-hero-rolar>
+    <span class="hero__seta" aria-hidden="true"></span>
+    {hero.rolarParaContinuar}
+  </p>
+</section>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-4);
+    min-height: calc(100svh - var(--cm-altura-header));
+    padding: var(--cm-espaco-4) var(--cm-espaco-2) var(--cm-espaco-2);
+    background-color: var(--cm-pessego);
+    color: var(--cm-marrom);
+  }
+
+  .hero__conteudo {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--cm-espaco-3);
+    width: 100%;
+    max-width: var(--cm-largura-max);
+    margin: auto;
+  }
+
+  .hero__texto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-2);
+    min-width: 0;
+  }
+
+  .hero__titulo {
+    font-size: clamp(2.25rem, 1.6rem + 3.2vw, 4.25rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .hero__destaque {
+    color: var(--cm-laranja-queimado);
+    font-style: italic;
+  }
+
+  .hero__subtitulo {
+    max-width: 40ch;
+    font-size: 1.0625rem;
+  }
+
+  .hero__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cm-espaco-1) var(--cm-espaco-2);
+    margin-top: var(--cm-espaco-1);
+  }
+
+  .hero__botao {
+    min-height: 3rem;
+  }
+
+  .hero__botao--secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--cm-espaco-1) var(--cm-espaco-3);
+    border-radius: var(--cm-raio-pilula);
+    background-color: var(--cm-marrom);
+    color: var(--cm-branco);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .hero__botao--secundario:hover {
+    background-color: color-mix(in srgb, var(--cm-marrom) 85%, var(--cm-laranja-queimado));
+  }
+
+  /* Logo provisório: arte quadrada com fundo laranja próprio → vira um "selo" arredondado. */
+  .hero__logo {
+    width: 6rem;
+    height: 6rem;
+    border-radius: var(--cm-raio-card);
+    box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--cm-marrom) 45%, transparent);
+  }
+
+  .hero__rolar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--cm-espaco-1);
+    font-family: var(--cm-fonte-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .hero__seta {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    order: 1;
+  }
+
+  @media (min-width: 48rem) {
+    .hero {
+      padding-inline: var(--cm-espaco-4);
+    }
+
+    .hero__conteudo {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--cm-espaco-6);
+    }
+
+    .hero__texto {
+      flex: 1 1 36rem;
+    }
+
+    .hero__marca {
+      flex: 0 0 auto;
+    }
+
+    .hero__logo {
+      width: 10rem;
+      height: 10rem;
+      border-radius: var(--cm-raio-card);
+      transform: rotate(-3deg);
+    }
+  }
+</style>

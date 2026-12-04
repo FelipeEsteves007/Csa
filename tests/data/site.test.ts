@@ -221,3 +221,51 @@ describe('src/data/site.ts — navegacao (T030)', () => {
     expect(ancoras.join(' ')).not.toMatch(/camadas|x01/i);
   });
 });
+
+// T031 — textos do Hero (specs/design.md §1.2 e §2.2 item 01; CA01).
+// Contrato: `hero` exportado de src/data/site.ts com os campos de texto abaixo (strings não vazias).
+//   titulo              — chamada principal (vira o <h1>), em marrom
+//   destaque            — trecho do título em destaque (renderizado dentro do <h1>, em <em>/<span>)
+//   subtitulo           — frase de apoio abaixo do título
+//   verLojas            — rótulo do link secundário para #lojas ("Ver lojas")
+//   rolarParaContinuar  — texto do indicador "role para continuar"
+// É texto de marketing da primeira dobra: não pode ser PENDENTE nem ter preço.
+
+const CAMPOS_HERO = ['titulo', 'destaque', 'subtitulo', 'verLojas', 'rolarParaContinuar'] as const;
+
+describe('src/data/site.ts — hero (T031)', () => {
+  async function carregarHero(): Promise<Record<string, unknown> | undefined> {
+    return ((await import('../../src/data/site.ts')) as { hero?: Record<string, unknown> }).hero;
+  }
+
+  it('exporta `hero` como objeto', async () => {
+    const hero = await carregarHero();
+    expect(hero, 'export `hero` ausente em src/data/site.ts').toBeDefined();
+    expect(typeof hero).toBe('object');
+  });
+
+  it.each(CAMPOS_HERO)('hero.%s é texto não vazio, sem PENDENTE e sem preço', async (campo) => {
+    const hero = (await carregarHero()) ?? {};
+    const valor = hero[campo];
+    expect(typeof valor, `hero.${campo}`).toBe('string');
+    expect((valor as string).trim(), `hero.${campo}`).not.toBe('');
+    expect(valor as string, `hero.${campo}`).not.toMatch(/PENDENTE/i);
+    expect(valor as string, `hero.${campo}: cara de preço`).not.toMatch(PRECO);
+  });
+
+  it('hero.verLojas diz "Ver lojas"', async () => {
+    const hero = (await carregarHero()) ?? {};
+    expect(String(hero.verLojas ?? '')).toMatch(/^ver lojas$/i);
+  });
+
+  it('hero.rolarParaContinuar fala em rolar', async () => {
+    const hero = (await carregarHero()) ?? {};
+    expect(normalizar(String(hero.rolarParaContinuar ?? ''))).toMatch(/\brol(e|ar)\b/);
+  });
+
+  it('título e destaque são textos diferentes (o destaque não repete o título inteiro)', async () => {
+    const hero = (await carregarHero()) ?? {};
+    expect(typeof hero.titulo).toBe('string');
+    expect(String(hero.destaque).trim()).not.toBe(String(hero.titulo).trim());
+  });
+});

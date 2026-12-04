@@ -63,3 +63,16 @@ export const navegacao: readonly ItemNavegacao[] = [
   { rotulo: 'Depoimentos', ancora: '#depoimentos' },
   { rotulo: 'Lojas', ancora: '#lojas' },
 ];
+
+/**
+ * Textos do Hero (T031; specs/design.md §2.2 item 01). O <h1> é `titulo` + `destaque` (destaque em ênfase).
+ * provisório — validar com o usuário (DA-13)
+ */
+export const hero = {
+  titulo: 'Móveis e colchões para deixar sua casa',
+  destaque: 'do seu jeito',
+  subtitulo:
+    'Três lojas para atender você em Cerqueira César, Itaí e Avaré. Escolha a mais perto e fale com a gente pelo WhatsApp.',
+  verLojas: 'Ver lojas',
+  rolarParaContinuar: 'Role para continuar',
+} as const;
