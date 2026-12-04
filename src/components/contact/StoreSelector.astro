@@ -4,7 +4,6 @@ import { getCollection } from 'astro:content';
 import { opcoesSeletor } from '../../scripts/store-selector';
 
 const lojas = (await getCollection('lojas')).map((entrada) => entrada.data);
-const whatsappPorId = new Map<string, string>(lojas.map((loja) => [loja.id, loja.whatsapp]));
 const opcoes = opcoesSeletor(lojas);
 ---
 
@@ -25,9 +24,6 @@ const opcoes = opcoesSeletor(lojas);
               href={opcao.href}
               target="_blank"
               rel="noopener"
-              data-loja-whatsapp={whatsappPorId.get(opcao.id)}
-              data-loja-nome={opcao.nome}
-              data-loja-cidade={opcao.cidade}
             >
               <span class="seletor__cidade">{opcao.cidade}</span>
               <span class="seletor__nome">{opcao.nome}</span>

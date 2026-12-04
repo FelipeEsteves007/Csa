@@ -135,7 +135,7 @@
   - Pronto quando: `dist/index.html` não contém `<iframe` nem URL do Google Maps (teste automatizado); iframe só após clique em "Ver mapa" (DA-16); link "Como chegar" funciona sem JS.
   - CA: CA10, CA11
 
-- [ ] **T038 Lojas**
+- [x] **T038 Lojas**
   - Dep.: T037, T022
   - Pronto quando: três cards (fundo marrom, cards laranja) com endereço, horário, foto, mapa, WhatsApp direto da loja e Instagram da loja.
   - CA: CA02, CA03, CA04

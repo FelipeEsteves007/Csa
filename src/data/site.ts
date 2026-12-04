@@ -137,3 +137,20 @@ export const depoimentosSecao = {
     loja: 'na loja',
   },
 } as const;
+
+/**
+ * Textos da seção Lojas (T038; specs/design.md §2.2 item 07). Lojas vêm de src/content/lojas.
+ * `emBreve` aparece no lugar de endereço/horário ainda PENDENTE (DA-5) — nunca o "PENDENTE" cru.
+ * provisório — validar com o usuário (DA-13)
+ */
+export const lojasSecao = {
+  titulo: 'Nossas lojas',
+  subtitulo: 'Escolha a loja mais perto de você e fale direto com ela pelo WhatsApp ou Instagram.',
+  emBreve: 'Informação em breve',
+  rotuloEndereco: 'Endereço',
+  rotuloHorario: 'Horário',
+  /** Texto alternativo da foto da fachada. */
+  fotoAlt: (cidade: string) => `Fachada da loja de ${cidade}`,
+  /** Nome acessível do WhatsApp do card (começa pelo texto visível, WCAG 2.5.3). */
+  whatsappDe: (cidade: string) => `${rotulos.whatsapp} – ${cidade}`,
+} as const;

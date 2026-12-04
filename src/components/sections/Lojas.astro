@@ -1,0 +1,248 @@
+---
+// T038 — Lojas (specs/design.md §1.2, §2.2 item 07, §5.1, §5.2; SPEC CA02, CA03, CA04).
+// Fundo marrom com cards laranja; texto sobre laranja sempre marrom (DA-15).
+// Uma loja por JSON de src/content/lojas, em ordem de `ordem`. Campo PENDENTE (DA-5) → `lojasSecao.emBreve`.
+// Mobile-first: 1 coluna no celular, 3 a partir de 64rem. Visível sem JS: `data-anim` só declara (T041/T043).
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { lojasSecao } from '../../data/site';
+import InstagramButton from '../contact/InstagramButton.astro';
+import WhatsAppButton from '../contact/WhatsAppButton.astro';
+import LazyMap from '../map/LazyMap.astro';
+
+const lojas = (await getCollection('lojas')).sort((a, b) => a.data.ordem - b.data.ordem);
+const { titulo, subtitulo, emBreve, rotuloEndereco, rotuloHorario, fotoAlt, whatsappDe } = lojasSecao;
+
+const pendente = (valor: string) => valor.trim() === '' || /^PENDENTE\b/i.test(valor.trim());
+
+const itens = lojas.map((entrada) => {
+  const { data } = entrada;
+  return {
+    entrada,
+    data,
+    endereco: pendente(data.endereco) ? undefined : data.endereco,
+    horario: data.horario.filter((linha) => !pendente(linha)),
+  };
+});
+---
+
+<section id="lojas" class="lojas" aria-labelledby="lojas-titulo">
+  <div class="lojas__conteudo">
+    <div class="lojas__cabecalho">
+      <h2 id="lojas-titulo" class="lojas__titulo" data-anim="reveal-lines">{titulo}</h2>
+      {subtitulo && <p class="lojas__subtitulo">{subtitulo}</p>}
+    </div>
+    <div class="lojas__grade" data-anim="stagger">
+      {
+        itens.map(({ entrada, data, endereco, horario }) => (
+          <article class="loja" data-loja={data.id} aria-labelledby={`loja-${data.id}-titulo`}>
+            <Image
+              class="loja__foto"
+              src={data.fotoFachada}
+              alt={fotoAlt(data.cidade)}
+              width={640}
+              sizes="(min-width: 64rem) 22rem, 100vw"
+              loading="lazy"
+            />
+            <div class="loja__corpo">
+              <h3 id={`loja-${data.id}-titulo`} class="loja__cidade">
+                {data.cidade}
+              </h3>
+              <div class="loja__info">
+                <p class="loja__rotulo">{rotuloEndereco}</p>
+                <address class="loja__endereco">{endereco ?? emBreve}</address>
+              </div>
+              <div class="loja__info">
+                <p class="loja__rotulo">{rotuloHorario}</p>
+                {horario.length > 0 ? (
+                  <ul class="loja__horario">
+                    {horario.map((linha) => (
+                      <li>{linha}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="loja__em-breve">{emBreve}</p>
+                )}
+              </div>
+              <div class="loja__contatos">
+                <WhatsAppButton lojaId={data.id} ariaLabel={whatsappDe(data.cidade)} />
+                <InstagramButton lojaId={data.id} />
+              </div>
+              <LazyMap loja={entrada} />
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Fundo marrom, título/subtítulo brancos (branco só sobre marrom — DA-15). */
+  .lojas {
+    padding: var(--cm-espaco-8) var(--cm-espaco-2);
+    background-color: var(--cm-marrom);
+    color: var(--cm-branco);
+  }
+
+  .lojas__conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-4);
+    width: 100%;
+    max-width: var(--cm-largura-max);
+    margin-inline: auto;
+  }
+
+  .lojas__cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-1);
+  }
+
+  .lojas__titulo {
+    font-family: var(--cm-fonte-titulo);
+    font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--cm-branco);
+  }
+
+  .lojas__subtitulo {
+    max-width: var(--cm-largura-texto);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .lojas__grade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cm-espaco-3);
+  }
+
+  /* Card laranja com texto marrom (DA-15). */
+  .loja {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--cm-raio-card);
+    background-color: var(--cm-laranja);
+    color: var(--cm-marrom);
+  }
+
+  .loja__foto {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .loja__corpo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--cm-espaco-2);
+    padding: var(--cm-espaco-3);
+  }
+
+  .loja__cidade {
+    font-family: var(--cm-fonte-titulo);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--cm-marrom);
+  }
+
+  .loja__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .loja__rotulo {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .loja__endereco {
+    font-style: normal;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    color: var(--cm-marrom);
+  }
+
+  .loja__horario {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0;
+    list-style: none;
+    line-height: 1.5;
+    color: var(--cm-marrom);
+  }
+
+  .loja__em-breve {
+    font-style: italic;
+  }
+
+  .loja__contatos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cm-espaco-1);
+  }
+
+  /* Dentro do card laranja: WhatsApp vira marrom com texto branco (laranja sobre laranja sumiria);
+     Instagram fica contornado em marrom. Contorno de foco marrom: o laranja-queimado não contrasta com o card. */
+  .loja__contatos :global(.botao-whatsapp) {
+    background-color: var(--cm-marrom);
+    color: var(--cm-branco);
+  }
+
+  .loja__contatos :global(.botao-whatsapp:hover) {
+    background-color: var(--cm-marrom);
+    color: var(--cm-branco);
+    text-decoration: underline;
+  }
+
+  .loja__contatos :global(.botao-instagram) {
+    border: 2px solid var(--cm-marrom);
+    background-color: transparent;
+    color: var(--cm-marrom);
+  }
+
+  .loja :global(.botao-whatsapp:focus-visible),
+  .loja :global(.botao-instagram:focus-visible),
+  .loja :global(.mapa__ver:focus-visible),
+  .loja :global(.mapa__como-chegar:focus-visible),
+  .loja :global(.mapa__quadro iframe:focus-visible) {
+    outline: 3px solid var(--cm-marrom);
+    outline-offset: 2px;
+  }
+
+  /* "Como chegar" bem visível mesmo sem JS (sem o botão "Ver mapa"): pílula contornada, alvo de 44px. */
+  .loja :global(.mapa__como-chegar) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--cm-espaco-1) var(--cm-espaco-3);
+    border: 2px solid var(--cm-marrom);
+    border-radius: var(--cm-raio-pilula);
+    background-color: var(--cm-pessego);
+    color: var(--cm-marrom);
+  }
+
+  @media (min-width: 48rem) {
+    .lojas {
+      padding-inline: var(--cm-espaco-4);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lojas__grade {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
