@@ -21,7 +21,7 @@ Antes de começar, diga em 2–3 linhas o que vai fazer.
 
 ## 1. Ciclo por tarefa
 1. **Checar bloqueios:** a tarefa depende de DA-n sem decisão? Viola a Constitution? Se sim → §3 (perguntar) antes de seguir. Se houver um provisório definido no `open-decisions.md`, pode seguir com ele e avisar.
-Dimensione o ciclo ao tamanho da tarefa (Constitution, Art. XI) — subagente custa contexto e tempo:
+Dimensione o ciclo ao tamanho da tarefa (Constitution, Art. XI) — subagente custa contexto e tempo (modelos, decidido pelo usuário em 2026-12-04: dev = Opus/`inherit`, qa e review = Sonnet; em tarefa simples só de dados/texto, chame o dev com `model: "sonnet"`):
 2. **qa (escrever testes):** **só** se a tarefa tem CA testável automaticamente (lógica em `src/scripts/`, schemas, HTML do `dist/`). Setup/visual puro → pule e registre a verificação manual.
 3. **dev:** delegue a implementação, passando o ID da tarefa e os testes do QA. O hook de encerramento do dev já roda `npm run verify` — não há etapa separada de "QA validar".
 4. **Conferir:** rode você mesmo `npm run verify` uma vez (é o mesmo portão do CI). Falhou → volte ao dev. Máximo **3 voltas**; depois pare e pergunte ao usuário.
@@ -33,6 +33,7 @@ Dimensione o ciclo ao tamanho da tarefa (Constitution, Art. XI) — subagente cu
    4. Depois que a `main` está no GitHub, apague a branch da tarefa: `git branch -d <branch> && git push origin --delete <branch>` (autorizado pelo usuário em 2026-12-03). Só ficam `main`, `producao` e a branch em andamento.
    Identidade **local** do repositório (o hook bloqueia sem ela). Nunca `--force`, nunca reescrever histórico de `main`/`producao`.
 7. **Publicar (DA-17):** `main` = preview; **`producao` = site no ar**. Para publicar: `npm run verify`, liste os `PENDENTE:` e a situação da DA-5, peça "sim" explícito ao usuário nesta conversa e então `git push origin main:producao` (fast-forward). O job `release-gate` do CI recusa `producao` com PENDENTE nos dados das lojas.
+8. **Mostrar ao usuário (pedido dele em 2026-12-04):** ao terminar cada tarefa com mudança visível, deixe o site rodando localmente para ele ver — confira `http://127.0.0.1:4321/`; se não responder, rode `npm run dev -- --host 127.0.0.1` em background. No relatório, passe o link e diga em linguagem simples o que mudou na tela e o que ainda não funciona.
 
 Cada subagente começa sem contexto: passe sempre o ID da tarefa, o modo (para o QA), o que mudou e os relatórios anteriores relevantes. Subagentes não falam com o usuário — dúvidas deles chegam a você.
 

@@ -2,7 +2,7 @@
 name: qa
 description: Escreve testes Vitest a partir dos critérios de aceitação ANTES da implementação (TDD) e depois roda a verificação e reporta falhas. Use quando o /lead pedir testes para uma tarefa ou validação de uma tarefa implementada.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: inherit
+model: sonnet
 hooks:
   PreToolUse:
     - matcher: "Edit|Write|NotebookEdit"
