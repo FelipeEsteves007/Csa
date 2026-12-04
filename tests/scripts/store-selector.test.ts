@@ -4,20 +4,19 @@ import { describe, expect, it } from 'vitest';
 // Lógica pura do seletor: monta as opções (uma por loja, na ordem do campo `ordem`) com o link
 // wa.me de cada loja, ou `null` quando a loja ainda não tem WhatsApp válido (DA-5 aberta).
 //
-// Números FICTÍCIOS (só existem neste teste). As lojas reais ainda estão com whatsapp `PENDENTE`.
+// Números FICTÍCIOS (só existem neste teste). Sem contexto de produto (DA-7: mensagem fixa).
 // Import dinâmico: enquanto src/scripts/store-selector.ts não existir, cada teste falha com
 // "Failed to load url" / "Cannot find module", em vez de derrubar o arquivo inteiro.
 
 type LojaSeletor = { id: string; nome: string; cidade: string; whatsapp: string; ordem: number };
-type Contexto = { produto?: string };
 type Opcao = { id: string; nome: string; cidade: string; href: string | null };
 
 type StoreSelectorModule = {
-  opcoesSeletor: (lojas: LojaSeletor[], contexto?: Contexto) => Opcao[];
+  opcoesSeletor: (lojas: LojaSeletor[]) => Opcao[];
 };
 
 type WhatsAppModule = {
-  buildWhatsAppUrl: (loja: LojaSeletor, contexto?: Contexto) => string;
+  buildWhatsAppUrl: (loja: LojaSeletor) => string;
 };
 
 async function carregarSeletor(): Promise<StoreSelectorModule> {
@@ -115,23 +114,22 @@ describe('src/scripts/store-selector.ts — opcoesSeletor (CA03)', () => {
     expect(opcoes.every((o) => o.href === null)).toBe(true);
   });
 
-  it('com contexto.produto: href = buildWhatsAppUrl(loja, contexto) e o texto cita o produto', async () => {
+  it('todos os hrefs usam a mensagem fixa "Olá! Vim pelo site." (sem produto, sem loja)', async () => {
     const { opcoesSeletor } = await carregarSeletor();
-    const { buildWhatsAppUrl } = await carregarWhatsApp();
-    const contexto = { produto: 'Produto Teste & Ç?' };
-    const opcoes = opcoesSeletor(LOJAS_EMBARALHADAS, contexto);
-    const um = opcoes.find((o) => o.id === LOJA_1.id)!;
-    expect(um.href).toBe(buildWhatsAppUrl(LOJA_1, contexto));
-    expect(textoDoHref(um.href!)).toContain('Produto Teste & Ç?');
-    expect(opcoes.find((o) => o.id === LOJA_2_PENDENTE.id)!.href).toBeNull();
+    const opcoes = opcoesSeletor(LOJAS_EMBARALHADAS);
+    const comLink = opcoes.filter((o) => o.href !== null);
+    expect(comLink).toHaveLength(2);
+    for (const o of comLink) {
+      expect(textoDoHref(o.href!)).toBe('Olá! Vim pelo site.');
+      expect(o.href!).toBe(`${o.href!.split('?')[0]}?text=${encodeURIComponent('Olá! Vim pelo site.')}`);
+    }
   });
 
-  it('sem contexto: href igual ao de buildWhatsAppUrl(loja) sem produto', async () => {
+  it('ignora um segundo argumento (não há mais contexto de produto)', async () => {
     const { opcoesSeletor } = await carregarSeletor();
-    const { buildWhatsAppUrl } = await carregarWhatsApp();
-    const [primeira] = opcoesSeletor([LOJA_1]);
-    expect(primeira.href).toBe(buildWhatsAppUrl(LOJA_1));
-    expect(textoDoHref(primeira.href!)).not.toMatch(/undefined|null/);
+    const extra = opcoesSeletor as unknown as (l: LojaSeletor[], c?: unknown) => Opcao[];
+    const um = extra([LOJA_1], { produto: 'Produto Teste' })[0];
+    expect(textoDoHref(um.href!)).not.toContain('Produto Teste');
   });
 
   it('lista vazia devolve lista vazia', async () => {

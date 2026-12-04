@@ -15,7 +15,7 @@ import { elementos, nomeAcessivel } from '../components/contact/helpers';
 //   - {hero.subtitulo} em texto dentro do hero;
 //   - logo: <img> com alt contendo seo.nomeSite, sem loading="lazy" (primeira dobra);
 //   - <WhatsAppButton /> SEM lojaId → <button type="button" data-abre-seletor> (abre o seletor T021),
-//     sem data-produto e sem wa.me (todas as lojas têm WhatsApp PENDENTE — DA-5);
+//     sem data-produto e sem wa.me (o hero abre o seletor);
 //   - <a href="#lojas">{hero.verLojas}</a> (âncora da seção Lojas, T038);
 //   - indicador: elemento com o atributo `data-hero-rolar` contendo {hero.rolarParaContinuar}; não é
 //     <a>/<button>, não tem tabindex e não contém nada focável (não pode virar parada inútil do Tab);
@@ -205,7 +205,7 @@ describe('T031 — hero: botões', () => {
     expect(String(b.attrs.class ?? '').split(/\s+/)).toContain('botao-whatsapp');
   });
 
-  it('nenhum link wa.me inventado no hero (WhatsApp das lojas PENDENTE — DA-5)', () => {
+  it('nenhum link wa.me inventado no hero (o hero abre o seletor, nunca link direto)', () => {
     expect(secaoHero()).not.toMatch(/wa\.me|api\.whatsapp\.com/i);
   });
 

@@ -1,6 +1,6 @@
 // Conteúdo institucional da Casa Móveis e Colchões (CLAUDE.md: conteúdo da empresa só aqui ou em src/content/**).
 // T012: textos de SEO. T014: sobre, pagamento, serviços, mensagem do WhatsApp, linktree e flags (specs/design.md §4.5).
-// Valores desconhecidos ficam como `PENDENTE: ...` (DA-7, DA-11).
+// Valores desconhecidos ficam como `PENDENTE: ...` (DA-11).
 
 export const seo = {
   nomeSite: 'Casa Móveis e Colchões',
@@ -18,19 +18,15 @@ export const pagamento: readonly string[] = ['Cartão', 'Crediário'];
 /** Serviços oferecidos (SPEC F08/CA08). Área de entrega e custos: DA-11. */
 export const servicos: readonly string[] = ['Entrega', 'Montagem'];
 
-/** Dados mínimos da loja de que a mensagem precisa. */
+/** Dados da loja usados para identificar o destino do link (nome aparece em mensagens de erro). */
 export type LojaMensagem = { nome: string; cidade: string };
 
-/** Contexto opcional da mensagem (ex.: produto que originou o clique). */
-export type ContextoMensagem = { produto?: string };
-
 /**
- * Mensagem inicial do WhatsApp para a loja escolhida. Texto provisório (DA-7 aberta:
- * texto final e se cita o produto ainda não decididos).
+ * Mensagem inicial do WhatsApp (DA-7 decidida): texto fixo, igual para todas as lojas,
+ * sem citar loja nem produto (produtos são só para ver).
  */
-export function whatsappMensagem(loja: LojaMensagem, contexto?: ContextoMensagem): string {
-  const base = `PENDENTE (DA-7): Olá! Vim pelo site e gostaria de falar com a loja de ${loja.cidade}.`;
-  return contexto?.produto ? `${base} Tenho interesse em: ${contexto.produto}.` : base;
+export function whatsappMensagem(): string {
+  return 'Olá! Vim pelo site.';
 }
 
 /** Textos padrão dos botões de contato (T022). */

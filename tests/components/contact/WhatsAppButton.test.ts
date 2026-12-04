@@ -3,7 +3,7 @@ import { buildWhatsAppUrl } from '../../../src/scripts/whatsapp';
 import { lojaFicticia, nomeAcessivel, renderizar, tokens, unicoElemento } from './helpers';
 
 // T022 — Botão "Chamar no WhatsApp" (SPEC CA03; tasks.md T022).
-// Contrato: src/components/contact/WhatsAppButton.astro, props { lojaId?, produto?, rotulo?, class? }.
+// Contrato: src/components/contact/WhatsAppButton.astro, props { lojaId?, rotulo?, ariaLabel?, class? } (sem `produto`: produtos são só para ver, DA-7).
 //   - sem lojaId                      → <button type="button" data-abre-seletor> (abre o seletor da T021)
 //   - lojaId com WhatsApp válido      → <a href="https://wa.me/..." target="_blank" rel="noopener noreferrer">
 //   - lojaId com WhatsApp PENDENTE    → cai no seletor (nunca link quebrado, nunca erro no build)
@@ -44,18 +44,14 @@ const LOJA_B = lojaFicticia('loja-teste-b', { nome: 'Loja Teste B', cidade: 'Out
 
 const ROTULO_PADRAO = 'Chamar no WhatsApp';
 
-function esperaSeletor(html: string, produto?: string) {
+function esperaSeletor(html: string) {
   const el = unicoElemento(html);
   expect(el.tag, 'sem loja definida deve ser <button>, não link').toBe('button');
   expect(el.attrs.type).toBe('button');
   expect(el.attrs, 'precisa de data-abre-seletor para abrir o seletor (T021)').toHaveProperty('data-abre-seletor');
   expect(el.attrs).not.toHaveProperty('href');
   expect(html, 'nenhum link wa.me quando o destino é o seletor').not.toMatch(/wa\.me/);
-  if (produto === undefined) {
-    expect(el.attrs).not.toHaveProperty('data-produto');
-  } else {
-    expect(el.attrs['data-produto']).toBe(produto);
-  }
+  expect(el.attrs, 'não existe mais data-produto').not.toHaveProperty('data-produto');
   return el;
 }
 
@@ -64,8 +60,8 @@ describe('WhatsAppButton.astro — sem lojaId abre o seletor (CA03)', () => {
     esperaSeletor(await renderizar('WhatsAppButton', {}));
   });
 
-  it('com produto, leva data-produto (o seletor reescreve a mensagem)', async () => {
-    esperaSeletor(await renderizar('WhatsAppButton', { produto: 'Colchão Teste & Box Ç' }), 'Colchão Teste & Box Ç');
+  it('mesmo se receber `produto`, não renderiza data-produto', async () => {
+    esperaSeletor(await renderizar('WhatsAppButton', { produto: 'Colchão Teste & Box Ç' }));
   });
 
   it('rótulo padrão "Chamar no WhatsApp" e nome acessível presente', async () => {
@@ -82,7 +78,7 @@ describe('WhatsAppButton.astro — sem lojaId abre o seletor (CA03)', () => {
 
   it('sem ariaLabel não renderiza aria-label; com ariaLabel renderiza (botão e link)', async () => {
     expect(esperaSeletor(await renderizar('WhatsAppButton', {})).attrs).not.toHaveProperty('aria-label');
-    const rotulo = 'Chamar no WhatsApp sobre Cama Teste & Ç';
+    const rotulo = 'Falar com a loja no WhatsApp & Ç';
     const botao = unicoElemento(await renderizar('WhatsAppButton', { ariaLabel: rotulo }));
     expect(botao.attrs['aria-label']).toBe(rotulo);
     expect(botao.texto, 'texto visível continua o rótulo').toContain(ROTULO_PADRAO);
@@ -120,9 +116,11 @@ describe('WhatsAppButton.astro — com lojaId de WhatsApp válido vai direto (CA
     expect(String(b.attrs.href)).toMatch(/^https:\/\/wa\.me\/551433330000\?text=/);
   });
 
-  it('com produto, a mensagem cita o produto (buildWhatsAppUrl(loja, { produto }))', async () => {
-    const html = await renderizar('WhatsAppButton', { lojaId: 'loja-teste-a', produto: 'Guarda-Roupa Teste & Ç?' });
-    esperaLinkDireto(html, buildWhatsAppUrl(LOJA_A, { produto: 'Guarda-Roupa Teste & Ç?' }));
+  it('a mensagem é a fixa "Olá! Vim pelo site." (sem loja nem produto)', async () => {
+    const html = await renderizar('WhatsAppButton', { lojaId: 'loja-teste-a' });
+    const el = esperaLinkDireto(html, buildWhatsAppUrl(LOJA_A));
+    expect(el.attrs.href).toBe(`https://wa.me/5514999990001?text=${encodeURIComponent('Olá! Vim pelo site.')}`);
+    expect(el.attrs).not.toHaveProperty('data-produto');
   });
 
   it('rótulo padrão, rotulo e class também valem no link', async () => {
@@ -141,13 +139,6 @@ describe('WhatsAppButton.astro — com lojaId de WhatsApp válido vai direto (CA
 describe('WhatsAppButton.astro — lojaId com WhatsApp PENDENTE cai no seletor', () => {
   it('não gera link quebrado nem lança erro: vira <button data-abre-seletor>', async () => {
     esperaSeletor(await renderizar('WhatsAppButton', { lojaId: 'loja-teste-pendente' }));
-  });
-
-  it('mantém o produto no seletor', async () => {
-    esperaSeletor(
-      await renderizar('WhatsAppButton', { lojaId: 'loja-teste-pendente', produto: 'Sofá Teste' }),
-      'Sofá Teste',
-    );
   });
 
   it('não vaza o texto "PENDENTE" no botão', async () => {

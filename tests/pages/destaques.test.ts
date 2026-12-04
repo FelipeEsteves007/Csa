@@ -2,7 +2,6 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { rotulos } from '../../src/data/site';
 
 // T033 — Destaques (tasks.md T033; SPEC CA01, CA05; specs/design.md §1.2 e §2.2 item 03).
 // Teste sobre o HTML publicado (dist/index.html — o build roda antes dos testes).
@@ -12,8 +11,8 @@ import { rotulos } from '../../src/data/site';
 //   - exatamente um <h2 id="destaques-titulo">{destaquesSecao.titulo}</h2> (novo export em site.ts);
 //   - <ul data-destaques-faixa> com um <li data-produto-id="<id>"> por produto de src/content/produtos,
 //     na ordem de `ordem`; cada card: <img> do <Image> (src /_astro/, webp/avif, alt = nome, lazy,
-//     width/height), <h3> com o nome, a categoria como texto, e o botão de WhatsApp sem loja
-//     (<button data-abre-seletor data-produto="<nome>"> com aria-label que inclui o nome e o rótulo visível);
+//     width/height), <h3> com o nome e a categoria como texto. Produtos são SÓ PARA VER (DA-7):
+//     sem botão, sem link wa.me, sem data-abre-seletor, sem data-produto;
 //   - data-anim declarado, nada oculto no HTML estático; sem preço, <form>, <iframe>.
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -152,21 +151,24 @@ describe('T033 — destaques: imagem otimizada', () => {
   });
 });
 
-describe('T033 — destaques: botão de WhatsApp por card (CA03/CA05)', () => {
-  it.each(produtos.map((p) => [p.id, p] as const))('%s: <button data-abre-seletor data-produto> com nome acessível correto', (id, p) => {
+describe('T033 — destaques: produtos só para ver (DA-7)', () => {
+  it('a seção não tem botão, nem [data-abre-seletor], nem link wa.me, nem data-produto', () => {
+    const s = secao();
+    expect(s).not.toMatch(/<button/i);
+    expect(s).not.toMatch(/data-abre-seletor/i);
+    expect(s).not.toMatch(/wa\.me/i);
+    expect(s).not.toMatch(/data-produto\s*(=|\s|>)/i);
+    expect(texto(s)).not.toMatch(/WhatsApp|Tenho interesse/i);
+  });
+
+  it.each(produtos.map((p) => [p.id] as const))('%s: card sem botão e sem aria-label de WhatsApp', (id) => {
     const card = cards().find((c) => c.id === id);
     expect(card).toBeDefined();
-    const botoes = [...card!.interno.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)];
-    expect(botoes, 'esperado exatamente 1 botão por card').toHaveLength(1);
-    const attrs = lerAtributos(botoes[0][1]);
-    expect(attrs).toHaveProperty('data-abre-seletor');
-    expect(attrs['data-produto']).toBe(p.nome);
-    expect(attrs.type).toBe('button');
-    const visivel = texto(botoes[0][2]);
-    expect(visivel).toContain(rotulos.whatsapp);
-    const nome = String(attrs['aria-label'] ?? '');
-    expect(nome, 'aria-label deve incluir o nome do produto').toContain(p.nome);
-    expect(nome, 'label-in-name: aria-label deve conter o texto visível').toContain(visivel);
+    expect(card!.interno).not.toMatch(/<button|data-abre-seletor|aria-label\s*=\s*["'][^"']*WhatsApp/i);
+  });
+
+  it('nenhum data-produto em todo o dist/index.html', () => {
+    expect(html).not.toMatch(/data-produto\s*=/i);
   });
 });
 

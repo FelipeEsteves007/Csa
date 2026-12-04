@@ -1,19 +1,21 @@
 // T021 — Seletor de loja (SPEC CA03, CA22; specs/design.md §5.1).
 import { buildWhatsAppUrl, hasWhatsApp, type LojaWhatsApp } from './whatsapp';
-import type { ContextoMensagem } from '../data/site';
 
 export type LojaSeletor = LojaWhatsApp & { id: string; ordem: number };
 export type OpcaoSeletor = { id: string; nome: string; cidade: string; href: string | null };
 
-/** Uma opção por loja, ordenada por `ordem`; href null quando a loja ainda não tem WhatsApp válido. */
-export function opcoesSeletor(lojas: readonly LojaSeletor[], contexto?: ContextoMensagem): OpcaoSeletor[] {
+/**
+ * Uma opção por loja, ordenada por `ordem`; href null quando a loja ainda não tem WhatsApp válido.
+ * A mensagem é fixa (DA-7): não há contexto de produto.
+ */
+export function opcoesSeletor(lojas: readonly LojaSeletor[]): OpcaoSeletor[] {
   return [...lojas]
     .sort((a, b) => a.ordem - b.ordem)
     .map((loja) => ({
       id: loja.id,
       nome: loja.nome,
       cidade: loja.cidade,
-      href: hasWhatsApp(loja) ? buildWhatsAppUrl(loja, contexto) : null,
+      href: hasWhatsApp(loja) ? buildWhatsAppUrl(loja) : null,
     }));
 }
 
@@ -23,22 +25,11 @@ const FOCAVEIS = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"
 export function iniciarSeletorLoja(dialog: HTMLDialogElement): void {
   let gatilho: HTMLElement | null = null;
 
-  const atualizarLinks = (produto: string | undefined): void => {
-    dialog.querySelectorAll<HTMLAnchorElement>('a[data-loja-whatsapp]').forEach((link) => {
-      const { lojaNome = '', lojaCidade = '', lojaWhatsapp = '' } = link.dataset;
-      link.href = buildWhatsAppUrl(
-        { nome: lojaNome, cidade: lojaCidade, whatsapp: lojaWhatsapp },
-        produto ? { produto } : undefined,
-      );
-    });
-  };
-
   document.addEventListener('click', (evento) => {
     const alvo = evento.target instanceof Element ? evento.target.closest<HTMLElement>('[data-abre-seletor]') : null;
     if (!alvo || dialog.open) return;
     evento.preventDefault();
     gatilho = alvo;
-    atualizarLinks(alvo.dataset.produto || undefined);
     dialog.showModal();
   });
 

@@ -4,23 +4,24 @@ import { describe, expect, it } from 'vitest';
 // CA03: ao escolher uma loja, abre `https://wa.me/<whatsapp daquela loja>?text=<mensagem codificada>`,
 // com o número da loja escolhida (só dígitos, com 55) e a mensagem de `site.whatsappMensagem`.
 //
-// Números abaixo são FICTÍCIOS (só existem neste teste). As lojas reais ainda estão com
-// whatsapp `PENDENTE` (DA-5). A mensagem é comparada com a própria `whatsappMensagem`,
-// nunca com texto fixo, porque o texto muda quando a DA-7 for decidida.
+// Números abaixo são FICTÍCIOS (só existem neste teste).
+// DA-7 (decidida): a mensagem é FIXA, "Olá! Vim pelo site.", igual para qualquer loja, sem citar
+// loja nem produto. Não existe mais contexto de produto (produtos são só para ver).
 //
 // Import dinâmico: enquanto src/scripts/whatsapp.ts não existir, cada teste falha com
 // "Failed to load url" / "Cannot find module", em vez de derrubar o arquivo inteiro.
 
 type Loja = { whatsapp: string; nome: string; cidade: string };
-type Contexto = { produto?: string };
 
 type WhatsAppModule = {
-  buildWhatsAppUrl: (loja: Loja, contexto?: Contexto) => string;
+  buildWhatsAppUrl: (loja: Loja) => string;
   hasWhatsApp: (loja: { whatsapp: string }) => boolean;
 };
 
-// Assinatura nova esperada em site.ts (contexto opcional). Cast para não depender da assinatura atual.
-type MensagemFn = (loja: { nome: string; cidade: string }, contexto?: Contexto) => string;
+// Cast para não depender da assinatura (a loja pode ou não ser passada).
+type MensagemFn = (loja?: { nome: string; cidade: string }) => string;
+
+const MENSAGEM_FIXA = 'Olá! Vim pelo site.';
 
 async function carregarWhatsApp(): Promise<WhatsAppModule> {
   const mod = (await import('../../src/scripts/whatsapp.ts')) as Partial<WhatsAppModule>;
@@ -84,12 +85,10 @@ describe('src/scripts/whatsapp.ts — buildWhatsAppUrl (CA03)', () => {
     expect(buildWhatsAppUrl(LOJA_FIXO)).toBe(esperado);
   });
 
-  it('com contexto de produto, usa whatsappMensagem(loja, contexto)', async () => {
+  it('a mensagem da URL é exatamente "Olá! Vim pelo site."', async () => {
     const { buildWhatsAppUrl } = await carregarWhatsApp();
-    const mensagem = await carregarMensagem();
-    const contexto = { produto: 'Produto Teste X' };
-    const esperado = `https://wa.me/5514999990001?text=${encodeURIComponent(mensagem(LOJA_A, contexto))}`;
-    expect(buildWhatsAppUrl(LOJA_A, contexto)).toBe(esperado);
+    expect(buildWhatsAppUrl(LOJA_A)).toBe(`https://wa.me/5514999990001?text=${encodeURIComponent(MENSAGEM_FIXA)}`);
+    expect(buildWhatsAppUrl(LOJA_B)).toBe(`https://wa.me/5514999990002?text=${encodeURIComponent(MENSAGEM_FIXA)}`);
   });
 
   it('loja certa: lojas diferentes geram números diferentes na URL', async () => {
@@ -106,37 +105,27 @@ describe('src/scripts/whatsapp.ts — buildWhatsAppUrl (CA03)', () => {
     expect(() => buildWhatsAppUrl({ ...LOJA_A, whatsapp })).toThrow();
   });
 
-  it('acentos, espaços, &, ? e # saem codificados; decodificar devolve a mensagem original', async () => {
+  it('acento, espaço e "!" saem codificados; decodificar devolve a mensagem fixa; nome/cidade da loja não entram', async () => {
     const { buildWhatsAppUrl } = await carregarWhatsApp();
-    const mensagem = await carregarMensagem();
     const loja: Loja = { whatsapp: '5514999990001', nome: 'Loja & Teste?', cidade: 'São José #1 & Ação?' };
-    const contexto = { produto: 'Colchão Mola & Box? Nº #2' };
-    const url = buildWhatsAppUrl(loja, contexto);
+    const url = buildWhatsAppUrl(loja);
 
     expect(url).not.toMatch(/\s/);
     expect(url.split('?')).toHaveLength(2); // um único "?"
     expect(url).not.toContain('#');
     expect(url).not.toMatch(/[ãçõºé]/i);
-    const query = url.split('?')[1];
-    expect(query.split('&'), 'o "&" da mensagem não pode virar novo parâmetro').toHaveLength(1);
+    expect(url.split('?')[1].split('&'), 'o texto não pode virar novos parâmetros').toHaveLength(1);
 
     const { texto } = partesDaUrl(url);
-    expect(texto).toBe(mensagem(loja, contexto));
+    expect(texto).toBe(MENSAGEM_FIXA);
+    expect(texto).not.toContain(loja.cidade);
+    expect(texto).not.toContain(loja.nome);
   });
 
-  it('com contexto.produto, o texto decodificado contém o nome do produto', async () => {
+  it('o texto não contém "undefined", "null" nem "PENDENTE"', async () => {
     const { buildWhatsAppUrl } = await carregarWhatsApp();
-    const { texto } = partesDaUrl(buildWhatsAppUrl(LOJA_A, { produto: 'Guarda-Roupa Teste Ç' }));
-    expect(texto).toContain('Guarda-Roupa Teste Ç');
-  });
-
-  it('sem contexto (ou com contexto vazio), o texto não contém "undefined" nem "null"', async () => {
-    const { buildWhatsAppUrl } = await carregarWhatsApp();
-    for (const url of [buildWhatsAppUrl(LOJA_A), buildWhatsAppUrl(LOJA_A, {})]) {
-      const { texto } = partesDaUrl(url);
-      expect(texto).not.toMatch(/undefined|null/);
-      expect(texto.trim()).not.toBe('');
-    }
+    const { texto } = partesDaUrl(buildWhatsAppUrl(LOJA_A));
+    expect(texto).not.toMatch(/undefined|null|PENDENTE/);
   });
 });
 
@@ -164,23 +153,18 @@ describe('src/scripts/whatsapp.ts — hasWhatsApp', () => {
   });
 });
 
-describe('src/data/site.ts — whatsappMensagem com contexto opcional', () => {
-  it('com produto, o texto inclui o nome do produto', async () => {
+describe('src/data/site.ts — whatsappMensagem fixa (DA-7)', () => {
+  it('é exatamente "Olá! Vim pelo site." para qualquer loja', async () => {
     const mensagem = await carregarMensagem();
-    expect(mensagem(LOJA_A, { produto: 'Sofá Teste Retrátil' })).toContain('Sofá Teste Retrátil');
+    expect(mensagem(LOJA_A)).toBe(MENSAGEM_FIXA);
+    expect(mensagem(LOJA_B)).toBe(MENSAGEM_FIXA);
+    expect(mensagem(LOJA_PENDENTE as unknown as { nome: string; cidade: string })).toBe(MENSAGEM_FIXA);
   });
 
-  it('sem produto, o comportamento atual não muda (cita a cidade, sem "undefined")', async () => {
+  it('funciona sem argumento, sem citar cidade e sem "PENDENTE"', async () => {
     const mensagem = await carregarMensagem();
-    const semContexto = mensagem(LOJA_A);
-    expect(semContexto).toContain(LOJA_A.cidade);
-    expect(semContexto).not.toMatch(/undefined|null/);
-    expect(mensagem(LOJA_A, {})).toBe(semContexto);
-    expect(mensagem(LOJA_A, { produto: undefined })).toBe(semContexto);
-  });
-
-  it('com produto, ainda cita a cidade da loja', async () => {
-    const mensagem = await carregarMensagem();
-    expect(mensagem(LOJA_A, { produto: 'Produto Teste Y' })).toContain(LOJA_A.cidade);
+    expect(mensagem()).toBe(MENSAGEM_FIXA);
+    expect(mensagem(LOJA_A)).not.toContain(LOJA_A.cidade);
+    expect(mensagem(LOJA_A)).not.toMatch(/PENDENTE/);
   });
 });

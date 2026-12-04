@@ -110,7 +110,7 @@
 - [x] **T033 [P] Destaques**
   - Dep.: T030, T013, T016
   - Arquivos: `src/content/produtos/*`, `src/components/sections/Destaques.astro`
-  - Pronto quando: lista só produtos da coleção, ordenados, com imagem otimizada, nome e categoria; **sem preço**; cada card tem botão WhatsApp.
+  - Pronto quando: lista só produtos da coleção, ordenados, com imagem otimizada, nome e categoria; **sem preço**; sem botão de WhatsApp no card (produtos só para ver — DA-7, revisado em 2026-12-04).
   - CA: CA01, CA05
 
 - [x] **T034 [P] Parceiros**

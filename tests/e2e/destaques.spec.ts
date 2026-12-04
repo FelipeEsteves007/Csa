@@ -33,12 +33,12 @@ test.describe('T033 — destaques', () => {
     }
   });
 
-  test('o WhatsApp de um card abre o seletor de loja', async ({ page }) => {
+  test('os cards são só para ver: sem botão de WhatsApp nem link wa.me (DA-7)', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
-    const botao = page.locator(`${SECAO} li[data-produto-id] button[data-abre-seletor]`).first();
-    await botao.scrollIntoViewIfNeeded();
-    await botao.click();
-    await expect(page.locator('dialog#seletor-loja')).toHaveAttribute('open', '');
+    const secao = page.locator(SECAO);
+    await expect(secao.locator('[data-abre-seletor]')).toHaveCount(0);
+    await expect(secao.locator('a[href*="wa.me"]')).toHaveCount(0);
+    await expect(secao.locator('button')).toHaveCount(0);
   });
 
   test('sem rolagem horizontal causada pela seção', async ({ page }) => {

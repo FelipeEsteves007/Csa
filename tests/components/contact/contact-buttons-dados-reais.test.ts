@@ -8,7 +8,7 @@ import { elementos, renderizar, tokens, unicoElemento } from './helpers';
 //
 // Por que mock: no Vitest a Container API não enxerga o data store do Astro (getEntry devolve
 // undefined mesmo após `astro sync`). Então `astro:content` é substituído por uma coleção montada
-// a partir dos próprios JSON reais. O teste segue os dados: hoje (WhatsApp PENDENTE nas três lojas,
+// a partir dos próprios JSON reais. O teste segue os dados: lojas sem número (hoje Itaí; WhatsApp PENDENTE,
 // DA-5; Instagram PENDENTE em Cerqueira César DA-12) espera seletor / nada; quando o dado real
 // chegar, passa a exigir o link — sem precisar editar este arquivo.
 // Handles DECIDIDOS (Avaré; Itaí pela DA-2 em 2026-12-04) são exigidos explicitamente no fim do arquivo.
@@ -102,5 +102,37 @@ describe.each(INSTAGRAM_DECIDIDO)('dados reais — Instagram decidido de %s', (i
     expect(el.attrs.target).toBe('_blank');
     expect(tokens(el.attrs.rel)).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
     expect(html).not.toMatch(/PENDENTE/);
+  });
+});
+
+// WhatsApp decidido (DA-5, parcial): Cerqueira César e Avaré têm número real; Itaí segue PENDENTE.
+// Lê os JSON (os números só aparecem aqui uma vez) e exige link direto com a mensagem fixa (DA-7).
+const WHATSAPP_DECIDIDO = [
+  ['cerqueira-cesar', '551437141610'],
+  ['avare', '5514998912650'],
+] as const;
+
+describe.each(WHATSAPP_DECIDIDO)('dados reais — WhatsApp decidido de %s', (id, numero) => {
+  it(`src/content/lojas/${id}.json tem whatsapp = "${numero}"`, () => {
+    expect(LOJAS.find((l) => l.id === id)?.whatsapp).toBe(numero);
+  });
+
+  it('WhatsAppButton vira link direto https://wa.me/<numero>?text=<"Olá! Vim pelo site.">', async () => {
+    const html = await renderizar('WhatsAppButton', { lojaId: id });
+    const el = unicoElemento(html);
+    expect(el.tag).toBe('a');
+    expect(el.attrs.href).toBe(`https://wa.me/${numero}?text=${encodeURIComponent('Olá! Vim pelo site.')}`);
+    expect(el.attrs.target).toBe('_blank');
+    expect(html).not.toMatch(/PENDENTE/);
+  });
+});
+
+describe('dados reais — Itaí sem WhatsApp continua no seletor, sem link quebrado', () => {
+  it('cai no seletor enquanto o número for PENDENTE', async () => {
+    const itai = LOJAS.find((l) => l.id === 'itai');
+    if (itai && hasWhatsApp(itai)) return; // número chegou: o teste genérico acima cobre
+    const html = await renderizar('WhatsAppButton', { lojaId: 'itai' });
+    expect(unicoElemento(html).tag).toBe('button');
+    expect(html).not.toMatch(/wa\.me|PENDENTE/);
   });
 });

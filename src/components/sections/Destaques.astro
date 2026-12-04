@@ -3,11 +3,10 @@
 // Lista estática, mobile-first: 1 coluna no celular, grade no desktop. A faixa horizontal com pin
 // no desktop é da T042 (gancho `data-destaques-faixa`). Visível sem JS: `data-anim` só declara.
 // Cards laranja com texto marrom (DA-15). Nenhum valor monetário (CA06). `descricaoCurta` não é exibida
-// enquanto for PENDENTE (DA-10).
+// enquanto for PENDENTE (DA-10). Sem botão de WhatsApp: produtos são só para ver (DA-7).
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import WhatsAppButton from '../contact/WhatsAppButton.astro';
-import { destaquesSecao, rotulos } from '../../data/site';
+import { destaquesSecao } from '../../data/site';
 
 const produtos = (await getCollection('produtos')).sort((a, b) => a.data.ordem - b.data.ordem);
 const { titulo, subtitulo } = destaquesSecao;
@@ -27,11 +26,6 @@ const { titulo, subtitulo } = destaquesSecao;
             <div class="destaques__corpo">
               <p class="destaques__categoria">{data.categoria}</p>
               <h3 class="destaques__nome">{data.nome}</h3>
-              <WhatsAppButton
-                class="destaques__botao"
-                produto={data.nome}
-                ariaLabel={`${rotulos.whatsapp} sobre ${data.nome}`}
-              />
             </div>
           </li>
         ))
@@ -124,23 +118,6 @@ const { titulo, subtitulo } = destaquesSecao;
     font-size: 1.375rem;
     font-weight: 600;
     overflow-wrap: anywhere;
-  }
-
-  /* O botão padrão é laranja e sumiria no card: variante secundária marrom com texto branco
-     (design.md §1.2; branco só sobre marrom — DA-15). `:global` porque o estilo escopado não chega ao filho; ancorado no card escopado. */
-  .destaques__card :global(.destaques__botao) {
-    margin-top: auto;
-    background-color: var(--cm-marrom);
-    color: var(--cm-branco);
-  }
-
-  .destaques__card :global(.destaques__botao):hover {
-    background-color: var(--cm-creme);
-    color: var(--cm-marrom);
-  }
-
-  .destaques__card :global(.destaques__botao):focus-visible {
-    outline-color: var(--cm-marrom);
   }
 
   @media (min-width: 40rem) {

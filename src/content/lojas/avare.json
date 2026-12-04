@@ -2,15 +2,15 @@
   "id": "avare",
   "cidade": "Avaré",
   "nome": "Casa Móveis e Colchões Avaré",
-  "endereco": "PENDENTE: endereço da loja de Avaré (DA-5)",
+  "endereco": "R. Maranhão, 1578 - Centro, Avaré - SP, 18705-060",
   "horario": [
     "PENDENTE: horário de funcionamento da loja de Avaré (DA-5)"
   ],
-  "whatsapp": "PENDENTE: WhatsApp da loja de Avaré (DA-5)",
+  "whatsapp": "5514998912650",
   "instagram": "casamoveisecolchoesavare",
   "fotoFachada": "../../assets/fotos/fachada-avare.jpg",
   "mapa": {
-    "linkComoChegar": "PENDENTE: link do Google Maps da loja de Avaré (DA-5)"
+    "linkComoChegar": "https://maps.app.goo.gl/u5xEfcrFbuC8mKAh7"
   },
   "ordem": 3
 }

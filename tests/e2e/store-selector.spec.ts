@@ -9,9 +9,9 @@ import { expect, test, type Page } from '@playwright/test';
 // Os botões "Chamar no WhatsApp" de verdade só chegam na T022. Aqui o gatilho é injetado no topo do
 // <main>: qualquer elemento com `data-abre-seletor` abre o seletor (delegação de clique no document).
 //
-// Os dados esperados vêm de src/content/lojas/*.json (só leitura). Hoje todas as lojas estão com
-// WhatsApp `PENDENTE` (DA-5); quando os números chegarem, os mesmos testes passam a exigir o link
-// wa.me certo, em nova aba, sem precisar reescrever nada.
+// Os dados esperados vêm de src/content/lojas/*.json (só leitura). Lojas com número válido exigem o
+// link wa.me certo, em nova aba; lojas `PENDENTE` (hoje Itaí) aparecem desabilitadas, sem link.
+// A mensagem é fixa (DA-7): "Olá! Vim pelo site." — sem loja e sem produto.
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WHATSAPP_REGEX = /^55\d{10,11}$/; // mesmo formato de src/scripts/whatsapp.ts (T020)
@@ -33,26 +33,25 @@ async function abrirPagina(page: Page): Promise<void> {
   await page.goto('/', { waitUntil: 'load' });
 }
 
-/** Injeta `<button data-abre-seletor>` no topo do <main> (opcionalmente com data-produto). */
-async function injetarGatilho(page: Page, produto?: string): Promise<void> {
+/** Injeta `<button data-abre-seletor>` no topo do <main>. */
+async function injetarGatilho(page: Page): Promise<void> {
   await page.evaluate(
-    ({ id, produto }) => {
+    ({ id }) => {
       const main = document.querySelector('main') ?? document.body;
       const botao = document.createElement('button');
       botao.type = 'button';
       botao.id = id;
       botao.textContent = 'Chamar no WhatsApp';
       botao.setAttribute('data-abre-seletor', '');
-      if (produto) botao.setAttribute('data-produto', produto);
       main.prepend(botao);
     },
-    { id: GATILHO_ID, produto },
+    { id: GATILHO_ID },
   );
 }
 
-async function abrirSeletor(page: Page, produto?: string): Promise<void> {
+async function abrirSeletor(page: Page): Promise<void> {
   await abrirPagina(page);
-  await injetarGatilho(page, produto);
+  await injetarGatilho(page);
   await page.locator(`#${GATILHO_ID}`).click();
   await expect(page.locator(SELETOR)).toHaveAttribute('open', '');
 }
@@ -164,7 +163,7 @@ test.describe('T021 — seletor de loja: abertura e lojas (CA03)', () => {
   });
 
   test('loja com WhatsApp válido: link wa.me com o número daquela loja', async ({ page }) => {
-    test.skip(LOJAS_COM_WHATSAPP.length === 0, 'DA-5 aberta: nenhuma loja com WhatsApp ainda');
+    test.skip(LOJAS_COM_WHATSAPP.length === 0, 'nenhuma loja com WhatsApp válido');
     await abrirSeletor(page);
     for (const loja of LOJAS_COM_WHATSAPP) {
       const link = page.locator(`${SELETOR} a[href^="https://wa.me/${loja.whatsapp}?text="]`);
@@ -173,14 +172,30 @@ test.describe('T021 — seletor de loja: abertura e lojas (CA03)', () => {
     }
   });
 
-  test('gatilho com data-produto: a mensagem do link cita o produto', async ({ page }) => {
-    test.skip(LOJAS_COM_WHATSAPP.length === 0, 'DA-5 aberta: nenhuma loja com WhatsApp ainda');
-    const produto = 'Produto Teste E2E Ç';
-    await abrirSeletor(page, produto);
-    const href = await page
-      .locator(`${SELETOR} a[href^="https://wa.me/${LOJAS_COM_WHATSAPP[0].whatsapp}?text="]`)
-      .getAttribute('href');
-    expect(decodeURIComponent(href!.split('?text=')[1])).toContain(produto);
+  test('a mensagem de todo link é a fixa "Olá! Vim pelo site." (sem loja nem produto)', async ({ page }) => {
+    test.skip(LOJAS_COM_WHATSAPP.length === 0, 'nenhuma loja com WhatsApp válido');
+    await abrirSeletor(page);
+    for (const loja of LOJAS_COM_WHATSAPP) {
+      const href = await page.locator(`${SELETOR} a[href^="https://wa.me/${loja.whatsapp}?text="]`).getAttribute('href');
+      expect(href).toBe(`https://wa.me/${loja.whatsapp}?text=${encodeURIComponent('Olá! Vim pelo site.')}`);
+    }
+  });
+
+  test('mesmo com data-produto no gatilho, o seletor ignora (não existe mais contexto de produto)', async ({ page }) => {
+    test.skip(LOJAS_COM_WHATSAPP.length === 0, 'nenhuma loja com WhatsApp válido');
+    await abrirPagina(page);
+    await page.evaluate((id) => {
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.id = id;
+      botao.setAttribute('data-abre-seletor', '');
+      botao.setAttribute('data-produto', 'Produto Teste E2E Ç');
+      (document.querySelector('main') ?? document.body).prepend(botao);
+    }, GATILHO_ID);
+    await page.locator(`#${GATILHO_ID}`).click();
+    await expect(page.locator(SELETOR)).toHaveAttribute('open', '');
+    const hrefs = await page.locator(`${SELETOR} a[href*="wa.me"]`).evaluateAll((els) => els.map((e) => e.getAttribute('href') ?? ''));
+    for (const href of hrefs) expect(decodeURIComponent(href)).not.toContain('Produto Teste E2E');
   });
 });
 

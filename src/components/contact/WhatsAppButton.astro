@@ -8,21 +8,20 @@ import { buildWhatsAppUrl, hasWhatsApp } from '../../scripts/whatsapp';
 
 interface Props {
   lojaId?: string;
-  produto?: string;
   rotulo?: string;
   class?: string;
-  /** Nome acessível quando o rótulo visível não basta (ex.: cita o produto do card). */
+  /** Nome acessível quando o rótulo visível não basta (ex.: cita a loja do card). */
   ariaLabel?: string;
 }
 
-const { lojaId, produto, rotulo = rotulos.whatsapp, class: classe, ariaLabel } = Astro.props;
+const { lojaId, rotulo = rotulos.whatsapp, class: classe, ariaLabel } = Astro.props;
 
 let href: string | undefined;
 if (lojaId !== undefined) {
   const entrada = await getEntry('lojas', lojaId);
   if (!entrada) throw new Error(`WhatsAppButton: loja "${lojaId}" não existe em src/content/lojas.`);
   const loja = entrada.data;
-  if (hasWhatsApp(loja)) href = buildWhatsAppUrl(loja, produto ? { produto } : undefined);
+  if (hasWhatsApp(loja)) href = buildWhatsAppUrl(loja);
 }
 ---
 
@@ -32,7 +31,7 @@ if (lojaId !== undefined) {
       {rotulo}
     </a>
   ) : (
-    <button type="button" class:list={['botao-whatsapp', classe]} data-abre-seletor data-produto={produto || undefined} aria-label={ariaLabel || undefined}>
+    <button type="button" class:list={['botao-whatsapp', classe]} data-abre-seletor aria-label={ariaLabel || undefined}>
       {rotulo}
     </button>
   )

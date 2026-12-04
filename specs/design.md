@@ -199,12 +199,12 @@ type Site = {
 ## 5. Fluxos
 
 ### 5.1 Contato pelo WhatsApp (F09)
-1. Usuário clica em qualquer botão "Chamar no WhatsApp" (hero, flutuante, cards de produto, etc.).
+1. Usuário clica em qualquer botão "Chamar no WhatsApp" (hero, flutuante, cards de loja).
 2. Abre o **seletor de loja** (modal/folha inferior no celular) com as três lojas.
 3. Usuário escolhe a loja.
 4. Abre `https://wa.me/<whatsapp>?text=<mensagem codificada>` em nova aba.
 - Se o botão estiver **dentro de um card de loja**, pula o seletor e usa aquela loja.
-- Se o botão estiver em um **card de produto**, a mensagem pode citar o produto **(proposta — confirmar no [DA-7])**.
+- Cards de produto **não** têm botão de WhatsApp: produtos são só para ver; a mensagem é fixa e não cita produto ([DA-7]).
 - Seletor acessível: foco preso no modal, fecha com Esc e clique fora.
 
 ### 5.2 Mapa sob demanda (F04)
