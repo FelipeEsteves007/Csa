@@ -5,7 +5,7 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import { navegacao, seo } from '../../data/site';
-import simbolo from '../../assets/provisorio/provisorio-simbolo.png';
+import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
 
 const temDepoimentos = (await getCollection('depoimentos')).length > 0;
 const itens = navegacao.filter((item) => temDepoimentos || item.ancora !== '#depoimentos');
