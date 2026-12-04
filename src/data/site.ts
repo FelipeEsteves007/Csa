@@ -83,6 +83,7 @@ export const hero = {
  */
 export const sobreSecao = {
   titulo: 'Sobre a Casa',
+  fotoAlt: 'Salão da loja com sofás expostos',
 } as const;
 
 /**

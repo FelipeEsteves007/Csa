@@ -11,8 +11,8 @@ import { sobre } from '../../src/data/site';
 //   - <section id="sobre" aria-labelledby="sobre-titulo"> (alvo do link "Sobre" do menu — T030);
 //   - exatamente um <h2 id="sobre-titulo">{sobreSecao.titulo}</h2> (novo export `sobreSecao` em site.ts);
 //   - o texto institucional `sobre` (site.ts) num <p> da seção, escapado pelo Astro;
-//   - uma foto via <Image> do Astro (src em /_astro/, webp/avif) da fachada provisória
-//     (src/assets/provisorio/provisorio-fachada-avare.jpg), alt não vazio, loading="lazy", width/height;
+//   - uma foto via <Image> do Astro (src em /_astro/, webp/avif) do showroom
+//     (src/assets/fotos/sobre-showroom.jpg), alt = sobreSecao.fotoAlt (site.ts), loading="lazy", width/height;
 //   - algum `data-anim` declarado (ex.: reveal-lines no título), mas visível sem JS (nada oculto inline);
 //   - sem preço, sem <form>, sem <iframe>; textos não ficam hard-coded no componente.
 // Navegador (rolagem pelo menu, fundo creme, sem rolagem horizontal no celular): tests/e2e/sobre.spec.ts.
@@ -22,7 +22,7 @@ const semScripts = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<sty
 
 const ARQUIVO_SOBRE = fileURLToPath(new URL('../../src/components/sections/Sobre.astro', import.meta.url));
 
-type TextosSobreSecao = { titulo?: string };
+type TextosSobreSecao = { titulo?: string; fotoAlt?: string };
 // Import dinâmico tipado: enquanto `sobreSecao` não existir em site.ts, os testes falham com mensagem clara.
 const { sobreSecao } = (await import('../../src/data/site')) as { sobreSecao?: TextosSobreSecao };
 
@@ -139,12 +139,12 @@ describe('T032 — sobre: foto', () => {
     return imgs;
   }
 
-  it('gerada pelo <Image> do Astro a partir da fachada provisória (src em /_astro/, webp/avif)', () => {
+  it('gerada pelo <Image> do Astro a partir de sobre-showroom.jpg (src em /_astro/, webp/avif)', () => {
     const [img] = fotos();
     const src = String(img.src ?? '');
     expect(src, 'src deve vir do pipeline de imagens do Astro').toMatch(/^\/_astro\//);
     expect(src, 'formato otimizado (webp/avif)').toMatch(/\.(webp|avif)(\?.*)?$/i);
-    expect(src, 'deve usar src/assets/provisorio/provisorio-fachada-avare.jpg').toMatch(/provisorio-fachada-avare/);
+    expect(src, 'deve usar src/assets/fotos/sobre-showroom.jpg').toContain('sobre-showroom');
   });
 
   it('alt não vazio, loading="lazy" (fora da primeira dobra) e width/height', () => {
@@ -153,6 +153,15 @@ describe('T032 — sobre: foto', () => {
     expect(img.loading).toBe('lazy');
     expect(Number(img.width), 'width ausente').toBeGreaterThan(0);
     expect(Number(img.height), 'height ausente').toBeGreaterThan(0);
+  });
+
+  it('alt vem de site.ts (sobreSecao.fotoAlt), não vazio, e o alt renderizado é igual a ele', () => {
+    expect(sobreSecao, 'export `sobreSecao` ausente').toBeDefined();
+    const alt = sobreSecao!.fotoAlt;
+    expect(typeof alt, 'sobreSecao.fotoAlt deve ser texto').toBe('string');
+    expect(alt!.trim(), 'sobreSecao.fotoAlt vazio').not.toBe('');
+    const [img] = fotos();
+    expect(norm(String(img.alt))).toBe(norm(alt!));
   });
 });
 
@@ -191,6 +200,7 @@ describe('T032 — Sobre.astro: regras de código', () => {
     expect(f, 'texto `sobre` hard-coded em Sobre.astro').not.toContain(norm(sobre));
     expect(f, 'sobreSecao.titulo hard-coded em Sobre.astro').not.toContain(norm(tituloSecao()));
     const css = [...f.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
+    expect(f, 'sobreSecao.fotoAlt hard-coded em Sobre.astro').not.toContain(norm(sobreSecao?.fotoAlt ?? '\u0000sem-alt'));
     expect(css, 'cor hex literal (use tokens --cm-*)').not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(css, 'cor rgb()/hsl() literal (use tokens --cm-*)').not.toMatch(/\b(rgba?|hsla?)\s*\(/i);
   });

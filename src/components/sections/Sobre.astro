@@ -4,7 +4,7 @@
 // Visível sem JS: `data-anim` só declara a animação (T040/T041).
 import { Image } from 'astro:assets';
 import { sobre, sobreSecao } from '../../data/site';
-import fachada from '../../assets/provisorio/provisorio-fachada-avare.jpg';
+import showroom from '../../assets/fotos/sobre-showroom.jpg';
 ---
 
 <section id="sobre" class="sobre" aria-labelledby="sobre-titulo">
@@ -14,7 +14,7 @@ import fachada from '../../assets/provisorio/provisorio-fachada-avare.jpg';
       <p class="sobre__paragrafo" data-anim="reveal-lines">{sobre}</p>
     </div>
     <div class="sobre__foto" data-anim="parallax">
-      <Image class="sobre__imagem" src={fachada} alt="Fachada da loja de Avaré" width={720} loading="lazy" />
+      <Image class="sobre__imagem" src={showroom} alt={sobreSecao.fotoAlt} width={720} loading="lazy" />
     </div>
   </div>
 </section>

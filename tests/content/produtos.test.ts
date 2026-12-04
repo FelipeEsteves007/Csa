@@ -13,7 +13,10 @@ vi.mock('astro/loaders', () => ({ glob: (opts: unknown) => ({ name: 'glob-mock',
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const DIR = resolve(ROOT, 'src/content/produtos');
-const IDS = ['cama-com-enxoval', 'cama-estofada', 'colchoes'] as const;
+// DA-10: itens são exemplos; não fixamos ids nem quantidade, só o que importa (sem preço, imagem válida, ordem).
+const IDS: string[] = existsSync(DIR)
+  ? readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => basename(f, '.json')).sort()
+  : [];
 
 type Produto = {
   id: string;
@@ -47,9 +50,9 @@ beforeAll(async () => {
 });
 
 describe('T033 · src/content/produtos (CA05)', () => {
-  it('existem exatamente 3 JSON: cama-com-enxoval, cama-estofada, colchoes', () => {
+  it('existe ao menos 1 produto (JSON em src/content/produtos)', () => {
     expect(existsSync(DIR), 'pasta src/content/produtos ausente').toBe(true);
-    expect(arquivosJson().map((f) => basename(f, '.json')).sort()).toEqual([...IDS].sort());
+    expect(arquivosJson().length).toBeGreaterThanOrEqual(1);
   });
 
   it.each(IDS)('%s: `id` igual ao nome do arquivo', (id) => {
@@ -73,13 +76,15 @@ describe('T033 · src/content/produtos (CA05)', () => {
     expect(new Set(ordens).size).toBe(IDS.length);
   });
 
-  it.each(IDS)('%s: imagem relativa aponta para arquivo existente em src/assets/provisorio (prefixo provisorio-)', (id) => {
+  it.each(IDS)('%s: imagem relativa existe em src/assets/fotos/ ou em src/assets/provisorio/ (prefixo provisorio-)', (id) => {
     const img = ler(id).imagem;
     expect(img, 'imagem deve ser caminho relativo (../../assets/...)').toMatch(/^\.\.?\//);
     const p = resolve(DIR, img);
     expect(existsSync(p), `imagem não encontrada: ${p}`).toBe(true);
     expect(p).toMatch(/\.(jpe?g|png|webp|avif)$/i);
-    expect(p.replace(/\\/g, '/')).toContain('/src/assets/provisorio/');
+    const caminho = p.replace(/\\/g, '/');
+    if (caminho.includes('/src/assets/fotos/')) return;
+    expect(caminho, 'imagem deve estar em src/assets/fotos/ ou src/assets/provisorio/').toContain('/src/assets/provisorio/');
     expect(basename(p)).toMatch(/^provisorio-/);
   });
 
@@ -88,8 +93,11 @@ describe('T033 · src/content/produtos (CA05)', () => {
     expect(new Set(imgs).size).toBe(IDS.length);
   });
 
-  it.each(IDS)('%s: descricaoCurta marca a pendência da DA-10 (item de exemplo)', (id) => {
-    expect(ler(id).descricaoCurta).toMatch(/^PENDENTE:\s*\S/);
+  it.each(IDS)('%s: descricaoCurta, se houver, é texto não vazio (PENDENTE: ... ou real)', (id) => {
+    const d = ler(id).descricaoCurta;
+    if (d === undefined) return;
+    expect(typeof d).toBe('string');
+    expect(d.trim()).not.toBe('');
   });
 
   it.each(IDS)('%s: sem parceiroId (parceiros são da T034)', (id) => {

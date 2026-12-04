@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { rotulos } from '../../src/data/site';
@@ -22,7 +22,7 @@ const semScripts = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<sty
 const ARQUIVO = resolve(ROOT, 'src/components/sections/Destaques.astro');
 const DIR_PRODUTOS = resolve(ROOT, 'src/content/produtos');
 
-type Produto = { id: string; nome: string; categoria: string; ordem: number };
+type Produto = { id: string; nome: string; categoria: string; ordem: number; imagem: string };
 
 const produtos: Produto[] = (existsSync(DIR_PRODUTOS) ? readdirSync(DIR_PRODUTOS) : [])
   .filter((f) => f.endsWith('.json'))
@@ -143,7 +143,8 @@ describe('T033 — destaques: imagem otimizada', () => {
     expect(imgs, 'esperada exatamente 1 <img> por card').toHaveLength(1);
     const img = imgs[0];
     expect(String(img.src)).toMatch(/^\/_astro\/.+\.(webp|avif)(\?.*)?$/i);
-    expect(String(img.src)).toMatch(/provisorio-produto/);
+    const base = basename(p.imagem).replace(/\.[^.]+$/, '');
+    expect(String(img.src), `src deve conter o nome-base da imagem do JSON (${base})`).toContain(base);
     expect(img.alt).toBe(p.nome);
     expect(img.loading).toBe('lazy');
     expect(Number(img.width)).toBeGreaterThan(0);

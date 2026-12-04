@@ -192,4 +192,21 @@ describe('T015 · foto da fachada (CA02)', () => {
     if (!p.includes('/src/assets/provisorio/')) return; // foto oficial pode morar em outro lugar
     expect(basename(p)).toMatch(/^provisorio-/);
   });
+
+  // DA-6: fotos reais do cliente (Avaré, Itaí) em src/assets/fotos/; Cerqueira César ainda provisória.
+  const FACHADA: Record<Id, string> = {
+    avare: '../../assets/fotos/fachada-avare.jpg',
+    itai: '../../assets/fotos/fachada-itai.jpg',
+    'cerqueira-cesar': '../../assets/provisorio/provisorio-fachada-cerqueira-cesar.jpg',
+  };
+
+  it.each(IDS)('%s: fotoFachada é a combinada (DA-6) e o arquivo existe', (id) => {
+    expect(ler(id).fotoFachada).toBe(FACHADA[id]);
+    expect(existsSync(resolve(DIR, FACHADA[id])), `arquivo ausente: ${FACHADA[id]}`).toBe(true);
+  });
+
+  it('as três fachadas são arquivos diferentes', () => {
+    const arquivos = IDS.map((id) => resolve(DIR, ler(id).fotoFachada));
+    expect(new Set(arquivos).size).toBe(3);
+  });
 });

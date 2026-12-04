@@ -35,6 +35,8 @@ Dimensione o ciclo ao tamanho da tarefa (Constitution, Art. XI) — subagente cu
 7. **Publicar (DA-17):** `main` = preview; **`producao` = site no ar**. Para publicar: `npm run verify`, liste os `PENDENTE:` e a situação da DA-5, peça "sim" explícito ao usuário nesta conversa e então `git push origin main:producao` (fast-forward). O job `release-gate` do CI recusa `producao` com PENDENTE nos dados das lojas.
 8. **Mostrar ao usuário (pedido dele em 2026-12-04):** ao terminar cada tarefa com mudança visível, deixe o site rodando localmente para ele ver — confira `http://127.0.0.1:4321/`; se não responder, rode `npm run dev -- --host 127.0.0.1` em background. No relatório, passe o link e diga em linguagem simples o que mudou na tela e o que ainda não funciona.
 
+9. **Uma tarefa por conversa (pedido do usuário em 2026-12-04):** normalmente, depois de terminar uma tarefa e o usuário ver o site, ele dá `/clear` e chama `/lead` de novo para a próxima. Então, ao fechar a tarefa: tudo commitado e na `main`, `tasks.md`/`progress.md` atualizados e qualquer pendência ou "para depois" escrita no `progress.md` (não só na conversa) — a próxima conversa começa do zero. Não emende a próxima tarefa sem ele pedir; termine o relatório dizendo qual é a próxima.
+
 Cada subagente começa sem contexto: passe sempre o ID da tarefa, o modo (para o QA), o que mudou e os relatórios anteriores relevantes. Subagentes não falam com o usuário — dúvidas deles chegam a você.
 
 ## 2. Specs (spec antes do código)
