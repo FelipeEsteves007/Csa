@@ -2,15 +2,17 @@
   "id": "cerqueira-cesar",
   "cidade": "Cerqueira César",
   "nome": "Casa Móveis e Colchões Cerqueira César",
-  "endereco": "PENDENTE: endereço da loja de Cerqueira César (DA-5)",
+  "endereco": "R. Juvenal Coimbra, 145 - Centro, Cerqueira César - SP, 18760-039",
   "horario": [
-    "PENDENTE: horário de funcionamento da loja de Cerqueira César (DA-5)"
+    "Segunda a sexta: 9h às 18h",
+    "Sábado: 9h às 17h",
+    "Domingo: fechado"
   ],
-  "whatsapp": "PENDENTE: WhatsApp da loja de Cerqueira César (DA-5)",
-  "instagram": "PENDENTE: confirmar se @casamoveisecolchoes é o perfil da loja de Cerqueira César (DA-12)",
+  "whatsapp": "551437141610",
+  "instagram": "casamoveisecolchoes",
   "fotoFachada": "../../assets/provisorio/provisorio-fachada-cerqueira-cesar.jpg",
   "mapa": {
-    "linkComoChegar": "PENDENTE: link do Google Maps da loja de Cerqueira César (DA-5)"
+    "linkComoChegar": "https://maps.app.goo.gl/NBThbCU9XS2pXBWM6"
   },
   "ordem": 1
 }
