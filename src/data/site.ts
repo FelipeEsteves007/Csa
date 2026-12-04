@@ -84,3 +84,12 @@ export const hero = {
 export const sobreSecao = {
   titulo: 'Sobre a Casa',
 } as const;
+
+/**
+ * Textos da seção Destaques (T033; specs/design.md §2.2 item 03). Produtos vêm de src/content/produtos (DA-10).
+ * provisório — validar com o usuário (DA-13)
+ */
+export const destaquesSecao = {
+  titulo: 'Destaques da loja',
+  subtitulo: 'Alguns dos móveis e colchões que você encontra nas nossas lojas.',
+} as const;

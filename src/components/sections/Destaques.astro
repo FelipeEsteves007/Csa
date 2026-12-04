@@ -1,0 +1,163 @@
+---
+// T033 — Destaques (specs/design.md §1.2 e §2.2 item 03; CA01, CA05).
+// Lista estática, mobile-first: 1 coluna no celular, grade no desktop. A faixa horizontal com pin
+// no desktop é da T042 (gancho `data-destaques-faixa`). Visível sem JS: `data-anim` só declara.
+// Cards laranja com texto marrom (DA-15). Nenhum valor monetário (CA06). `descricaoCurta` não é exibida
+// enquanto for PENDENTE (DA-10).
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import WhatsAppButton from '../contact/WhatsAppButton.astro';
+import { destaquesSecao, rotulos } from '../../data/site';
+
+const produtos = (await getCollection('produtos')).sort((a, b) => a.data.ordem - b.data.ordem);
+const { titulo, subtitulo } = destaquesSecao;
+---
+
+<section id="destaques" class="destaques" aria-labelledby="destaques-titulo">
+  <div class="destaques__conteudo">
+    <div class="destaques__cabecalho">
+      <h2 id="destaques-titulo" class="destaques__titulo" data-anim="reveal-lines">{titulo}</h2>
+      {subtitulo && <p class="destaques__subtitulo">{subtitulo}</p>}
+    </div>
+    <ul class="destaques__lista" data-destaques-faixa data-anim="stagger">
+      {
+        produtos.map(({ id, data }) => (
+          <li class="destaques__card" data-produto-id={id}>
+            <Image class="destaques__imagem" src={data.imagem} alt={data.nome} width={640} loading="lazy" />
+            <div class="destaques__corpo">
+              <p class="destaques__categoria">{data.categoria}</p>
+              <h3 class="destaques__nome">{data.nome}</h3>
+              <WhatsAppButton
+                class="destaques__botao"
+                produto={data.nome}
+                ariaLabel={`${rotulos.whatsapp} sobre ${data.nome}`}
+              />
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* Fundo pêssego: separa visualmente do Sobre (creme) e dá base quente aos cards laranja. */
+  .destaques {
+    padding: var(--cm-espaco-8) var(--cm-espaco-2);
+    background-color: var(--cm-pessego);
+    color: var(--cm-marrom);
+  }
+
+  .destaques__conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-4);
+    width: 100%;
+    max-width: var(--cm-largura-max);
+    margin-inline: auto;
+  }
+
+  .destaques__cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-1);
+  }
+
+  .destaques__titulo {
+    font-family: var(--cm-fonte-titulo);
+    font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .destaques__subtitulo {
+    max-width: var(--cm-largura-texto);
+    font-size: 1.0625rem;
+  }
+
+  .destaques__lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cm-espaco-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Card laranja, texto marrom (DA-15). */
+  .destaques__card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--cm-raio-card);
+    background-color: var(--cm-laranja);
+    color: var(--cm-marrom);
+  }
+
+  .destaques__imagem {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .destaques__corpo {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--cm-espaco-1);
+    padding: var(--cm-espaco-3);
+  }
+
+  .destaques__categoria {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .destaques__nome {
+    font-family: var(--cm-fonte-titulo);
+    font-size: 1.375rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  /* O botão padrão é laranja e sumiria no card: variante secundária marrom com texto branco
+     (design.md §1.2; branco só sobre marrom — DA-15). `:global` porque o estilo escopado não chega ao filho; ancorado no card escopado. */
+  .destaques__card :global(.destaques__botao) {
+    margin-top: auto;
+    background-color: var(--cm-marrom);
+    color: var(--cm-branco);
+  }
+
+  .destaques__card :global(.destaques__botao):hover {
+    background-color: var(--cm-creme);
+    color: var(--cm-marrom);
+  }
+
+  .destaques__card :global(.destaques__botao):focus-visible {
+    outline-color: var(--cm-marrom);
+  }
+
+  @media (min-width: 40rem) {
+    .destaques__lista {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .destaques {
+      padding-inline: var(--cm-espaco-4);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .destaques__lista {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

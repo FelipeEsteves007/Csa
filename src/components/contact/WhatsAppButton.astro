@@ -11,9 +11,11 @@ interface Props {
   produto?: string;
   rotulo?: string;
   class?: string;
+  /** Nome acessível quando o rótulo visível não basta (ex.: cita o produto do card). */
+  ariaLabel?: string;
 }
 
-const { lojaId, produto, rotulo = rotulos.whatsapp, class: classe } = Astro.props;
+const { lojaId, produto, rotulo = rotulos.whatsapp, class: classe, ariaLabel } = Astro.props;
 
 let href: string | undefined;
 if (lojaId !== undefined) {
@@ -26,11 +28,11 @@ if (lojaId !== undefined) {
 
 {
   href ? (
-    <a class:list={['botao-whatsapp', classe]} href={href} target="_blank" rel="noopener noreferrer">
+    <a class:list={['botao-whatsapp', classe]} href={href} target="_blank" rel="noopener noreferrer" aria-label={ariaLabel || undefined}>
       {rotulo}
     </a>
   ) : (
-    <button type="button" class:list={['botao-whatsapp', classe]} data-abre-seletor data-produto={produto || undefined}>
+    <button type="button" class:list={['botao-whatsapp', classe]} data-abre-seletor data-produto={produto || undefined} aria-label={ariaLabel || undefined}>
       {rotulo}
     </button>
   )

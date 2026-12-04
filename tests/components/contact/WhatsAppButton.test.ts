@@ -80,6 +80,17 @@ describe('WhatsAppButton.astro — sem lojaId abre o seletor (CA03)', () => {
     expect(el.texto).not.toContain(ROTULO_PADRAO);
   });
 
+  it('sem ariaLabel não renderiza aria-label; com ariaLabel renderiza (botão e link)', async () => {
+    expect(esperaSeletor(await renderizar('WhatsAppButton', {})).attrs).not.toHaveProperty('aria-label');
+    const rotulo = 'Chamar no WhatsApp sobre Cama Teste & Ç';
+    const botao = unicoElemento(await renderizar('WhatsAppButton', { ariaLabel: rotulo }));
+    expect(botao.attrs['aria-label']).toBe(rotulo);
+    expect(botao.texto, 'texto visível continua o rótulo').toContain(ROTULO_PADRAO);
+    const link = unicoElemento(await renderizar('WhatsAppButton', { lojaId: 'loja-teste-a', ariaLabel: rotulo }));
+    expect(link.tag).toBe('a');
+    expect(link.attrs['aria-label']).toBe(rotulo);
+  });
+
   it('class é aplicada ao botão', async () => {
     const el = esperaSeletor(await renderizar('WhatsAppButton', { class: 'classe-teste-x' }));
     expect(tokens(el.attrs.class)).toContain('classe-teste-x');

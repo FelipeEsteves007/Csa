@@ -107,7 +107,7 @@
   - Pronto quando: renderiza `site.sobre` (ou `PENDENTE`) + foto.
   - CA: CA01
 
-- [ ] **T033 [P] Destaques**
+- [x] **T033 [P] Destaques**
   - Dep.: T030, T013, T016
   - Arquivos: `src/content/produtos/*`, `src/components/sections/Destaques.astro`
   - Pronto quando: lista só produtos da coleção, ordenados, com imagem otimizada, nome e categoria; **sem preço**; cada card tem botão WhatsApp.
