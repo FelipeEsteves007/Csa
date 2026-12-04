@@ -92,7 +92,7 @@
 
 ## Fase 3 — Seções (estático, mobile-first)
 
-- [ ] **T030 Header com navegação por âncoras**
+- [x] **T030 Header com navegação por âncoras**
   - Dep.: T012
   - Arquivos: `src/components/layout/Header.astro`
   - Pronto quando: menu laranja (A2), links para as seções, menu compacto no celular.

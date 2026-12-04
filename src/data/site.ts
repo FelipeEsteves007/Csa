@@ -47,3 +47,19 @@ export const flags = {
   experimentoCamadas: false,
   feedInstagram: false,
 } as const satisfies { experimentoCamadas: boolean; feedInstagram: boolean };
+
+/** Item do menu principal (T030): rótulo visível e âncora da seção. */
+export type ItemNavegacao = { rotulo: string; ancora: string };
+
+/**
+ * Menu do header, na ordem das seções (specs/design.md §2.2, sem o experimento X01).
+ * O logo leva a `#inicio` (Hero). "Depoimentos" só aparece se a coleção tiver itens (DA-1) — filtrado no Header.
+ */
+export const navegacao: readonly ItemNavegacao[] = [
+  { rotulo: 'Sobre', ancora: '#sobre' },
+  { rotulo: 'Destaques', ancora: '#destaques' },
+  { rotulo: 'Parceiros', ancora: '#parceiros' },
+  { rotulo: 'Pagamento e entrega', ancora: '#pagamento' },
+  { rotulo: 'Depoimentos', ancora: '#depoimentos' },
+  { rotulo: 'Lojas', ancora: '#lojas' },
+];

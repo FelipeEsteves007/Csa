@@ -179,3 +179,45 @@ describe('src/data/site.ts — nenhum preço no módulo (Constitution / CA06)', 
     for (const t of textos) expect(t, 'texto com cara de preço').not.toMatch(PRECO);
   });
 });
+
+// T030 — navegação do header (specs/design.md §2.2, sem o experimento X01).
+// Contrato: `navegacao` é uma lista readonly de { rotulo, ancora }, nesta ordem.
+
+const NAVEGACAO_ESPERADA = [
+  { rotulo: 'Sobre', ancora: '#sobre' },
+  { rotulo: 'Destaques', ancora: '#destaques' },
+  { rotulo: 'Parceiros', ancora: '#parceiros' },
+  { rotulo: 'Pagamento e entrega', ancora: '#pagamento' },
+  { rotulo: 'Depoimentos', ancora: '#depoimentos' },
+  { rotulo: 'Lojas', ancora: '#lojas' },
+];
+
+describe('src/data/site.ts — navegacao (T030)', () => {
+  async function carregarNavegacao(): Promise<unknown> {
+    return ((await import('../../src/data/site.ts')) as { navegacao?: unknown }).navegacao;
+  }
+
+  it('exporta `navegacao` com os itens e a ordem do design §2.2', async () => {
+    const navegacao = await carregarNavegacao();
+    expect(navegacao, 'export `navegacao` ausente').toBeDefined();
+    expect(Array.isArray(navegacao), '`navegacao` deve ser um array').toBe(true);
+    const itens = (navegacao as { rotulo: unknown; ancora: unknown }[]).map(({ rotulo, ancora }) => ({ rotulo, ancora }));
+    expect(itens).toEqual(NAVEGACAO_ESPERADA);
+  });
+
+  it('âncoras começam com #, são únicas e em kebab-case', async () => {
+    const navegacao = await carregarNavegacao();
+    expect(Array.isArray(navegacao), 'export `navegacao` ausente ou não é array').toBe(true);
+    const ancoras = (navegacao as { ancora: string }[]).map((i) => i.ancora);
+    for (const a of ancoras) expect(a, a).toMatch(/^#[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    expect(new Set(ancoras).size, 'âncoras repetidas').toBe(ancoras.length);
+  });
+
+  it('não inclui o experimento X01 nem a âncora #inicio (essa é do logo)', async () => {
+    const navegacao = await carregarNavegacao();
+    expect(Array.isArray(navegacao), 'export `navegacao` ausente ou não é array').toBe(true);
+    const ancoras = (navegacao as { ancora: string }[]).map((i) => i.ancora);
+    expect(ancoras).not.toContain('#inicio');
+    expect(ancoras.join(' ')).not.toMatch(/camadas|x01/i);
+  });
+});

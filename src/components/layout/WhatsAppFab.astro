@@ -49,12 +49,6 @@ import { rotulos } from '../../data/site';
     transform: scale(1.05);
   }
 
-  .fab-whatsapp:focus-visible {
-    outline: 3px solid var(--cm-marrom);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 7px var(--cm-branco);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .fab-whatsapp {
       transition: none;
@@ -63,13 +57,5 @@ import { rotulos } from '../../data/site';
     .fab-whatsapp:hover {
       transform: none;
     }
-  }
-</style>
-
-<style is:global>
-  /* Reserva espaço no fim do documento para o FAB nunca cobrir o fim do conteúdo
-     (56px de botão + 16px de margem + folga = 6rem, mais a área segura do aparelho). */
-  body {
-    padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
   }
 </style>

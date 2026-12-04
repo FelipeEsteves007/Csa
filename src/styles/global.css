@@ -25,6 +25,13 @@ body {
   color: var(--cm-marrom);
   background-color: var(--cm-pessego);
   -webkit-font-smoothing: antialiased;
+  /* O FAB de WhatsApp (fixo) nunca cobre o fim do conteúdo (T023). */
+  padding-bottom: calc(var(--cm-reserva-fab) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Rolagem por âncora não esconde o título atrás do header sticky (T030). */
+[id] {
+  scroll-margin-top: calc(var(--cm-altura-header) + var(--cm-espaco-2));
 }
 
 img,

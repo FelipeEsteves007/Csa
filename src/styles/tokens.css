@@ -30,4 +30,9 @@
   --cm-espaco-8: 4rem;
   --cm-largura-max: 72rem;
   --cm-largura-texto: 65ch;
+
+  /* Layout fixo: altura do header sticky (T030) e reserva no fim da página para o FAB (T023:
+     56px de botão + 16px de margem + folga) */
+  --cm-altura-header: 4rem;
+  --cm-reserva-fab: 6rem;
 }

@@ -1,0 +1,197 @@
+---
+// T030 — Header com navegação por âncoras (specs/design.md §1.2 e §2.2; DA-1, DA-15).
+// Laranja com texto marrom. Sem JS: links sempre visíveis (quebram linha no celular).
+// Com JS e abaixo de 48rem: menu compacto aberto pelo botão (src/scripts/menu.ts).
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { navegacao, seo } from '../../data/site';
+import simbolo from '../../assets/provisorio/provisorio-simbolo.png';
+
+const temDepoimentos = (await getCollection('depoimentos')).length > 0;
+const itens = navegacao.filter((item) => temDepoimentos || item.ancora !== '#depoimentos');
+---
+
+<header class="cabecalho" data-header>
+  <div class="cabecalho__barra">
+    <a class="cabecalho__logo" href="#inicio">
+      <Image src={simbolo} alt={seo.nomeSite} width={48} height={48} loading="eager" />
+    </a>
+    <nav class="cabecalho__nav" aria-label="Principal">
+      <button
+        type="button"
+        class="cabecalho__botao"
+        data-menu-toggle
+        aria-controls="menu-principal"
+        aria-expanded="false"
+      >
+        <span class="cabecalho__icone" aria-hidden="true"></span>
+        Menu
+      </button>
+      <ul id="menu-principal" class="cabecalho__lista">
+        {
+          itens.map((item) => (
+            <li>
+              <a class="cabecalho__link" href={item.ancora}>
+                {item.rotulo}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import { iniciarMenu } from '../../scripts/menu';
+
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  if (header) iniciarMenu(header);
+</script>
+
+<style>
+  /* Acima do conteúdo e do FAB (z-index 50): o menu aberto nunca fica atrás dele. */
+  .cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background-color: var(--cm-laranja);
+    color: var(--cm-marrom);
+  }
+
+  .cabecalho__barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cm-espaco-1) var(--cm-espaco-2);
+    max-width: var(--cm-largura-max);
+    min-height: var(--cm-altura-header);
+    margin-inline: auto;
+    padding: var(--cm-espaco-1) var(--cm-espaco-2);
+  }
+
+  .cabecalho__logo {
+    display: block;
+    flex-shrink: 0;
+    border-radius: var(--cm-raio-pilula);
+  }
+
+  .cabecalho__logo img {
+    width: 3rem;
+    height: 3rem;
+    object-fit: contain;
+    border-radius: var(--cm-raio-pilula);
+  }
+
+  .cabecalho__nav {
+    min-width: 0;
+  }
+
+  .cabecalho__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--cm-espaco-1);
+    padding: 0;
+    list-style: none;
+  }
+
+  .cabecalho__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: var(--cm-espaco-1);
+    border-radius: var(--cm-espaco-1);
+    color: var(--cm-marrom);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .cabecalho__link:hover {
+    background-color: var(--cm-laranja-claro);
+  }
+
+  /* Botão só existe visualmente no modo compacto (com JS e < 48rem). */
+  .cabecalho__botao {
+    display: none;
+    align-items: center;
+    gap: var(--cm-espaco-1);
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 var(--cm-espaco-2);
+    border: 2px solid var(--cm-marrom);
+    border-radius: var(--cm-raio-pilula);
+    background: transparent;
+    color: var(--cm-marrom);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .cabecalho__icone,
+  .cabecalho__icone::before,
+  .cabecalho__icone::after {
+    display: block;
+    width: 1.125rem;
+    height: 2px;
+    background-color: currentColor;
+  }
+
+  .cabecalho__icone {
+    position: relative;
+  }
+
+  .cabecalho__icone::before,
+  .cabecalho__icone::after {
+    content: '';
+    position: absolute;
+    left: 0;
+  }
+
+  .cabecalho__icone::before {
+    top: -6px;
+  }
+
+  .cabecalho__icone::after {
+    top: 6px;
+  }
+
+  @media (max-width: 47.99rem) {
+    /* Sem JS: o nav ocupa a linha de baixo e os links quebram linha. */
+    .cabecalho__nav {
+      flex-basis: 100%;
+    }
+
+    .cabecalho[data-menu-js] .cabecalho__nav {
+      flex-basis: auto;
+    }
+
+    .cabecalho[data-menu-js] .cabecalho__botao {
+      display: inline-flex;
+    }
+
+    .cabecalho[data-menu-js] .cabecalho__lista {
+      display: none;
+    }
+
+    .cabecalho[data-menu-js][data-menu-aberto] .cabecalho__lista {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0;
+      max-height: calc(100dvh - var(--cm-altura-header));
+      overflow-y: auto;
+      padding: var(--cm-espaco-1) var(--cm-espaco-2) var(--cm-espaco-2);
+      background-color: var(--cm-laranja);
+      box-shadow: 0 8px 16px color-mix(in srgb, var(--cm-marrom) 25%, transparent);
+    }
+
+    .cabecalho[data-menu-js][data-menu-aberto] .cabecalho__link {
+      display: flex;
+      width: 100%;
+    }
+  }
+</style>
