@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { INSTAGRAM_REGEX } from './scripts/instagram';
 import { WHATSAPP_REGEX } from './scripts/whatsapp';
 
 // Schemas de conteúdo — modelo em specs/design.md §4. Todos em modo .strict().
@@ -25,7 +26,7 @@ export function lojaSchema<I extends z.ZodType>(image: ImageFn<I>) {
       // formato internacional, só dígitos: 55 + DDD + número (12–13 dígitos)
       whatsapp: z.union([z.string().regex(WHATSAPP_REGEX), pendente]),
       // handle sem @
-      instagram: z.union([z.string().regex(/^[A-Za-z0-9._]{1,30}$/), pendente]),
+      instagram: z.union([z.string().regex(INSTAGRAM_REGEX), pendente]),
       fotoFachada: image(),
       mapa: z
         .object({

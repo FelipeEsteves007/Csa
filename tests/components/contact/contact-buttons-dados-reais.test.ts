@@ -1,0 +1,81 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import { buildWhatsAppUrl, hasWhatsApp } from '../../../src/scripts/whatsapp';
+import { elementos, renderizar, tokens, unicoElemento } from './helpers';
+
+// T022 — Botões de WhatsApp e Instagram com os DADOS REAIS de src/content/lojas/*.json (CA03, CA04).
+//
+// Por que mock: no Vitest a Container API não enxerga o data store do Astro (getEntry devolve
+// undefined mesmo após `astro sync`). Então `astro:content` é substituído por uma coleção montada
+// a partir dos próprios JSON reais. O teste segue os dados: hoje (WhatsApp PENDENTE nas três lojas,
+// DA-5; Instagram PENDENTE em Itaí DA-2 e Cerqueira César DA-12) espera seletor / nada; quando o
+// dado real chegar, passa a exigir o link — sem precisar editar este arquivo.
+
+const DIR_LOJAS = join(process.cwd(), 'src', 'content', 'lojas');
+
+type LojaReal = { id: string; nome: string; cidade: string; whatsapp: string; instagram: string };
+
+function lerLojasReais(): LojaReal[] {
+  return readdirSync(DIR_LOJAS)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => JSON.parse(readFileSync(join(DIR_LOJAS, f), 'utf8')) as LojaReal);
+}
+
+vi.mock('astro:content', async (original) => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const { colecaoFalsa } = await import('./helpers');
+  const dir = path.join(process.cwd(), 'src', 'content', 'lojas');
+  const lojas = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => {
+      const data = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      return { id: data.id as string, collection: 'lojas' as const, data };
+    });
+  return { ...(await original<object>()), ...colecaoFalsa(lojas) };
+});
+
+const LOJAS = lerLojasReais();
+// Mesmo formato do schema de lojas (src/content.config.ts).
+const HANDLE_VALIDO = /^[A-Za-z0-9._]{1,30}$/;
+
+describe('dados reais — as três lojas existem', () => {
+  it('cerqueira-cesar, itai e avare', () => {
+    expect(LOJAS.map((l) => l.id).sort()).toEqual(['avare', 'cerqueira-cesar', 'itai']);
+  });
+});
+
+describe.each(LOJAS.map((l) => [l.id, l] as const))('dados reais — loja %s', (_id, loja) => {
+  it('WhatsAppButton com lojaId: link direto se o número é válido, senão seletor (CA03)', async () => {
+    const html = await renderizar('WhatsAppButton', { lojaId: loja.id });
+    const el = unicoElemento(html);
+    if (hasWhatsApp(loja)) {
+      expect(el.tag).toBe('a');
+      expect(el.attrs.href).toBe(buildWhatsAppUrl(loja));
+      expect(el.attrs.target).toBe('_blank');
+      expect(tokens(el.attrs.rel)).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
+    } else {
+      expect(el.tag, `WhatsApp de ${loja.id} é PENDENTE: deve cair no seletor`).toBe('button');
+      expect(el.attrs).toHaveProperty('data-abre-seletor');
+      expect(html).not.toMatch(/wa\.me/);
+    }
+    expect(html).not.toMatch(/PENDENTE/);
+  });
+
+  it('InstagramButton: perfil da loja em nova aba se o handle é válido, senão nada (CA04)', async () => {
+    const html = await renderizar('InstagramButton', { lojaId: loja.id });
+    if (HANDLE_VALIDO.test(loja.instagram)) {
+      const el = unicoElemento(html);
+      expect(el.tag).toBe('a');
+      expect(el.attrs.href).toBe(`https://www.instagram.com/${loja.instagram}/`);
+      expect(el.attrs.target).toBe('_blank');
+      expect(tokens(el.attrs.rel)).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
+    } else {
+      expect(elementos(html), `Instagram de ${loja.id} é PENDENTE: não renderiza`).toHaveLength(0);
+      expect(html).not.toMatch(/instagram\.com/);
+    }
+    expect(html).not.toMatch(/PENDENTE/);
+  });
+});

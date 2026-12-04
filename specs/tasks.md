@@ -79,7 +79,7 @@
   - Pronto quando: lista as três lojas; abre WhatsApp da escolhida em nova aba; foco preso no modal, fecha com Esc e clique fora; no celular aparece como folha inferior.
   - CA: CA03
 
-- [ ] **T022 [P] Botões de WhatsApp e Instagram**
+- [x] **T022 [P] Botões de WhatsApp e Instagram**
   - Dep.: T021
   - Arquivos: `src/components/contact/WhatsAppButton.astro`, `InstagramButton.astro`
   - Pronto quando: botão WhatsApp sem loja definida abre o seletor; com `lojaId` vai direto; botão Instagram abre `instagram.com/<handle>` em nova aba com `rel="noopener"`.

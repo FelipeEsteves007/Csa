@@ -1,0 +1,54 @@
+---
+// T022 — Botão do Instagram da loja (CA04). Abre o perfil em nova aba.
+// Handle PENDENTE: não renderiza nada (nem link quebrado, nem texto "PENDENTE").
+import { getEntry } from 'astro:content';
+import { rotulos } from '../../data/site';
+import { buildInstagramUrl, hasInstagram } from '../../scripts/instagram';
+
+interface Props {
+  lojaId: string;
+  rotulo?: string;
+  class?: string;
+}
+
+const { lojaId, rotulo = rotulos.instagram, class: classe } = Astro.props;
+
+const entrada = await getEntry('lojas', lojaId);
+if (!entrada) throw new Error(`InstagramButton: loja "${lojaId}" não existe em src/content/lojas.`);
+const loja = entrada.data;
+
+const href = hasInstagram(loja) ? buildInstagramUrl(loja) : undefined;
+// Nome acessível começa pelo texto visível (WCAG 2.5.3) e diz qual das lojas é.
+const nomeAcessivel = /instagram/i.test(rotulo)
+  ? `${rotulo} – ${loja.nome}`
+  : `${rotulo} – Instagram ${loja.nome}`;
+---
+
+{
+  href && (
+    <a class:list={['botao-instagram', classe]} href={href} target="_blank" rel="noopener noreferrer" aria-label={nomeAcessivel}>
+      {rotulo}
+    </a>
+  )
+}
+
+<style>
+  /* Botão secundário: marrom com texto branco (specs/design.md §1.2). */
+  .botao-instagram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: var(--cm-espaco-1) var(--cm-espaco-3);
+    border-radius: var(--cm-raio-pilula);
+    background-color: var(--cm-marrom);
+    color: var(--cm-branco);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .botao-instagram:focus-visible {
+    outline: 3px solid var(--cm-laranja-queimado);
+    outline-offset: 2px;
+  }
+</style>

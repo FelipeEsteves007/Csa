@@ -1,0 +1,65 @@
+---
+// T022 — Botão "Chamar no WhatsApp" (CA03; specs/design.md §5.1).
+// Sem `lojaId` (ou WhatsApp da loja PENDENTE): abre o seletor de loja (T021) via `data-abre-seletor`.
+// Com `lojaId` de WhatsApp válido: link direto para o wa.me da loja.
+import { getEntry } from 'astro:content';
+import { rotulos } from '../../data/site';
+import { buildWhatsAppUrl, hasWhatsApp } from '../../scripts/whatsapp';
+
+interface Props {
+  lojaId?: string;
+  produto?: string;
+  rotulo?: string;
+  class?: string;
+}
+
+const { lojaId, produto, rotulo = rotulos.whatsapp, class: classe } = Astro.props;
+
+let href: string | undefined;
+if (lojaId !== undefined) {
+  const entrada = await getEntry('lojas', lojaId);
+  if (!entrada) throw new Error(`WhatsAppButton: loja "${lojaId}" não existe em src/content/lojas.`);
+  const loja = entrada.data;
+  if (hasWhatsApp(loja)) href = buildWhatsAppUrl(loja, produto ? { produto } : undefined);
+}
+---
+
+{
+  href ? (
+    <a class:list={['botao-whatsapp', classe]} href={href} target="_blank" rel="noopener noreferrer">
+      {rotulo}
+    </a>
+  ) : (
+    <button type="button" class:list={['botao-whatsapp', classe]} data-abre-seletor data-produto={produto || undefined}>
+      {rotulo}
+    </button>
+  )
+}
+
+<style>
+  /* Botão principal: laranja com texto marrom (DA-15). */
+  .botao-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: var(--cm-espaco-1) var(--cm-espaco-3);
+    border: 0;
+    border-radius: var(--cm-raio-pilula);
+    background-color: var(--cm-laranja);
+    color: var(--cm-marrom);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .botao-whatsapp:hover {
+    background-color: var(--cm-laranja-claro);
+  }
+
+  .botao-whatsapp:focus-visible {
+    outline: 3px solid var(--cm-marrom);
+    outline-offset: 2px;
+  }
+</style>

@@ -33,6 +33,12 @@ export function whatsappMensagem(loja: LojaMensagem, contexto?: ContextoMensagem
   return contexto?.produto ? `${base} Tenho interesse em: ${contexto.produto}.` : base;
 }
 
+/** Textos padrão dos botões de contato (T022). */
+export const rotulos = {
+  whatsapp: 'Chamar no WhatsApp',
+  instagram: 'Instagram',
+} as const;
+
 /** Linktree da empresa (observado na entrevista). */
 export const linktree = 'https://linktr.ee/casamoveiscolchoes';
 
