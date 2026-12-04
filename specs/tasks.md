@@ -124,7 +124,7 @@
   - Pronto quando: cartão, crediário, entrega e montagem exibidos a partir de `site.ts`.
   - CA: CA08
 
-- [ ] **T036 [P] Depoimentos**
+- [x] **T036 [P] Depoimentos**
   - Dep.: T030, T013
   - Pronto quando: renderiza depoimentos com origem; **seção oculta se a coleção estiver vazia** (DA-1).
   - CA: CA01

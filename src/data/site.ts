@@ -115,3 +115,17 @@ export const pagamentoSecao = {
   tituloPagamento: 'Formas de pagamento',
   tituloServicos: 'Entrega e montagem',
 } as const;
+
+/**
+ * Textos da seção Depoimentos (T036; specs/design.md §2.2 item 06). A seção só aparece se
+ * src/content/depoimentos tiver itens (DA-1). `origens` = rótulo legível de cada origem do schema.
+ * provisório — validar com o usuário (DA-13)
+ */
+export const depoimentosSecao = {
+  titulo: 'O que dizem nossos clientes',
+  origens: {
+    google: 'via Google',
+    instagram: 'via Instagram',
+    loja: 'na loja',
+  },
+} as const;

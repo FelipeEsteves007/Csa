@@ -1,0 +1,145 @@
+---
+// T036 — Depoimentos (specs/design.md §2.2 item 06 e §4.4; SPEC CA01; DA-1).
+// Coleção vazia → nada é renderizado (nem a seção nem o título). Ordem estável por `id`.
+// Mobile-first: 1 coluna no celular, 2 a partir de 40rem, 3 a partir de 64rem (como Destaques).
+// Visível sem JS: `data-anim` só declara (cards em cascata — T041). Cores só por tokens.
+import { getCollection } from 'astro:content';
+import { depoimentosSecao } from '../../data/site';
+
+const depoimentos = (await getCollection('depoimentos')).sort((a, b) => a.id.localeCompare(b.id, 'pt'));
+const lojas = new Map((await getCollection('lojas')).map((l) => [l.id, l.data.nome]));
+const { titulo, origens } = depoimentosSecao;
+
+const itens = depoimentos.map(({ id, data }) => ({
+  id,
+  autor: data.autor,
+  texto: data.texto,
+  cidade: data.cidade,
+  origem: origens[data.origem],
+  loja: data.lojaId ? lojas.get(data.lojaId) : undefined,
+}));
+---
+
+{
+  itens.length > 0 && (
+    <section id="depoimentos" class="depoimentos" aria-labelledby="depoimentos-titulo">
+      <div class="depoimentos__conteudo">
+        <div class="depoimentos__cabecalho">
+          <h2 id="depoimentos-titulo" class="depoimentos__titulo" data-anim="reveal-lines">
+            {titulo}
+          </h2>
+        </div>
+        <div class="depoimentos__lista" data-anim="stagger">
+          {itens.map((item) => (
+            <figure class="depoimentos__item" data-depoimento={item.id}>
+              <blockquote class="depoimentos__texto">
+                <p>{item.texto}</p>
+              </blockquote>
+              <figcaption class="depoimentos__legenda">
+                <span class="depoimentos__autor">{item.autor}</span>
+                {item.cidade && <span class="depoimentos__cidade">{item.cidade}</span>}
+                <span class="depoimentos__origem">
+                  {item.origem}
+                  {item.loja && <span class="depoimentos__loja"> · {item.loja}</span>}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  /* Fundo creme, texto marrom; cards brancos com borda pêssego (como Parceiros). */
+  .depoimentos {
+    padding: var(--cm-espaco-8) var(--cm-espaco-2);
+    background-color: var(--cm-creme);
+    color: var(--cm-marrom);
+  }
+
+  .depoimentos__conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-4);
+    width: 100%;
+    max-width: var(--cm-largura-max);
+    margin-inline: auto;
+  }
+
+  .depoimentos__cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-1);
+  }
+
+  .depoimentos__titulo {
+    font-family: var(--cm-fonte-titulo);
+    font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .depoimentos__lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cm-espaco-3);
+  }
+
+  .depoimentos__item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--cm-espaco-3);
+    min-width: 0;
+    margin: 0;
+    padding: var(--cm-espaco-3);
+    border: 1px solid var(--cm-pessego);
+    border-left: 4px solid var(--cm-laranja);
+    border-radius: var(--cm-raio-card);
+    background-color: var(--cm-branco);
+  }
+
+  .depoimentos__texto {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .depoimentos__legenda {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .depoimentos__autor {
+    font-family: var(--cm-fonte-titulo);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .depoimentos__origem {
+    font-weight: 600;
+  }
+
+  @media (min-width: 40rem) {
+    .depoimentos__lista {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .depoimentos {
+      padding-inline: var(--cm-espaco-4);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .depoimentos__lista {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>
