@@ -85,7 +85,7 @@
   - Pronto quando: botão WhatsApp sem loja definida abre o seletor; com `lojaId` vai direto; botão Instagram abre `instagram.com/<handle>` em nova aba com `rel="noopener"`.
   - CA: CA03, CA04
 
-- [ ] **T023 [P] Botão flutuante de WhatsApp**
+- [x] **T023 [P] Botão flutuante de WhatsApp**
   - Dep.: T022
   - Arquivos: `src/components/layout/WhatsAppFab.astro`
   - Pronto quando: fixo no canto inferior direito, não cobre conteúdo essencial no celular, abre o seletor.
