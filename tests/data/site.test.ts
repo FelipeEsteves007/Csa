@@ -269,3 +269,17 @@ describe('src/data/site.ts — hero (T031)', () => {
     expect(String(hero.destaque).trim()).not.toBe(String(hero.titulo).trim());
   });
 });
+
+// T034 — textos da seção Parceiros vivem em site.ts (export `parceirosSecao`).
+describe('src/data/site.ts — parceirosSecao', () => {
+  it('exporta titulo, subtitulo e nomeProvisorio como textos não vazios, sem PENDENTE', async () => {
+    const mod = (await import('../../src/data/site.ts')) as { parceirosSecao?: Record<string, unknown> };
+    expect(mod.parceirosSecao, 'export `parceirosSecao` ausente').toBeDefined();
+    for (const campo of ['titulo', 'subtitulo', 'nomeProvisorio']) {
+      const valor = mod.parceirosSecao?.[campo];
+      expect(typeof valor, campo).toBe('string');
+      expect((valor as string).trim(), campo).not.toBe('');
+      expect(valor as string, campo).not.toMatch(/PENDENTE/i);
+    }
+  });
+});

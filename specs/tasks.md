@@ -113,7 +113,7 @@
   - Pronto quando: lista só produtos da coleção, ordenados, com imagem otimizada, nome e categoria; **sem preço**; cada card tem botão WhatsApp.
   - CA: CA01, CA05
 
-- [ ] **T034 [P] Parceiros**
+- [x] **T034 [P] Parceiros**
   - Dep.: T030, T033
   - Arquivos: `src/content/parceiros/*`, `src/components/sections/Parceiros.astro`
   - Pronto quando: logo + ≥ 1 produto por parceiro (DA-10).

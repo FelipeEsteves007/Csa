@@ -94,3 +94,15 @@ export const destaquesSecao = {
   titulo: 'Destaques da loja',
   subtitulo: 'Alguns dos móveis e colchões que você encontra nas nossas lojas.',
 } as const;
+
+/**
+ * Textos da seção Parceiros (T034; specs/design.md §2.2 item 04). Marcas vêm de src/content/parceiros (DA-10).
+ * `nomeProvisorio` é exibido no lugar de nomes ainda PENDENTE.
+ * provisório — validar com o usuário (DA-13)
+ */
+export const parceirosSecao = {
+  titulo: 'Marcas parceiras',
+  subtitulo:
+    'Trabalhamos com fabricantes de confiança. Conheça algumas das marcas que você encontra nas nossas lojas.',
+  nomeProvisorio: 'Marca parceira',
+} as const;

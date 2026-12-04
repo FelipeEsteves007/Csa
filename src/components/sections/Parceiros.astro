@@ -1,0 +1,181 @@
+---
+// T034 — Parceiros (specs/design.md §2.2 item 04 e §4.3; SPEC F06, CA07).
+// Cada marca: logo + produtos associados (ids de src/content/produtos). Mobile-first: 1 coluna no celular,
+// marcas lado a lado no desktop. Visível sem JS: `data-anim` só declara (cascata dos logos — Fase 4).
+// Nome ainda PENDENTE (DA-10) é trocado por `parceirosSecao.nomeProvisorio`: "PENDENTE" nunca vai ao HTML.
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { parceirosSecao } from '../../data/site';
+
+const parceiros = (await getCollection('parceiros')).sort((a, b) => a.data.ordem - b.data.ordem);
+const produtos = new Map((await getCollection('produtos')).map((p) => [p.id, p.data]));
+const { titulo, subtitulo, nomeProvisorio } = parceirosSecao;
+
+const nomeExibido = (nome: string) => (/^PENDENTE/.test(nome) ? nomeProvisorio : nome);
+
+const itens = parceiros.map(({ id, data }) => ({
+  id,
+  nome: nomeExibido(data.nome),
+  logo: data.logo,
+  produtos: data.produtos.map((pid) => {
+    const produto = produtos.get(pid);
+    if (!produto) throw new Error(`Parceiro "${id}": produto "${pid}" não existe em src/content/produtos`);
+    return { ...produto, id: pid };
+  }),
+}));
+---
+
+<section id="parceiros" class="parceiros" aria-labelledby="parceiros-titulo">
+  <div class="parceiros__conteudo">
+    <div class="parceiros__cabecalho">
+      <h2 id="parceiros-titulo" class="parceiros__titulo" data-anim="reveal-lines">{titulo}</h2>
+      {subtitulo && <p class="parceiros__subtitulo">{subtitulo}</p>}
+    </div>
+    <div class="parceiros__lista" data-anim="stagger">
+      {
+        itens.map((parceiro) => (
+          <article class="parceiros__item" data-parceiro={parceiro.id}>
+            <div class="parceiros__marca">
+              <Image
+                class="parceiros__logo"
+                src={parceiro.logo}
+                alt={`Logo de ${parceiro.nome}`}
+                width={240}
+                loading="lazy"
+              />
+              <h3 class="parceiros__nome">{parceiro.nome}</h3>
+            </div>
+            <ul class="parceiros__produtos">
+              {parceiro.produtos.map((produto) => (
+                <li class="parceiros__produto" data-produto-id={produto.id}>
+                  <Image
+                    class="parceiros__produto-imagem"
+                    src={produto.imagem}
+                    alt={produto.nome}
+                    width={320}
+                    loading="lazy"
+                  />
+                  <span class="parceiros__produto-nome">{produto.nome}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Fundo creme: alterna com o pêssego da Destaques. Texto marrom. */
+  .parceiros {
+    padding: var(--cm-espaco-8) var(--cm-espaco-2);
+    background-color: var(--cm-creme);
+    color: var(--cm-marrom);
+  }
+
+  .parceiros__conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-4);
+    width: 100%;
+    max-width: var(--cm-largura-max);
+    margin-inline: auto;
+  }
+
+  .parceiros__cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-1);
+  }
+
+  .parceiros__titulo {
+    font-family: var(--cm-fonte-titulo);
+    font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .parceiros__subtitulo {
+    max-width: var(--cm-largura-texto);
+    font-size: 1.0625rem;
+  }
+
+  .parceiros__lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cm-espaco-3);
+  }
+
+  .parceiros__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-3);
+    min-width: 0;
+    padding: var(--cm-espaco-3);
+    border: 1px solid var(--cm-pessego);
+    border-radius: var(--cm-raio-card);
+    background-color: var(--cm-branco);
+  }
+
+  .parceiros__marca {
+    display: flex;
+    align-items: center;
+    gap: var(--cm-espaco-2);
+  }
+
+  .parceiros__logo {
+    display: block;
+    flex: 0 0 auto;
+    width: 7.5rem;
+    height: auto;
+  }
+
+  .parceiros__nome {
+    font-family: var(--cm-fonte-titulo);
+    font-size: 1.375rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .parceiros__produtos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cm-espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .parceiros__produto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-1);
+    min-width: 0;
+  }
+
+  .parceiros__produto-imagem {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: calc(var(--cm-raio-card) / 2);
+  }
+
+  .parceiros__produto-nome {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 48rem) {
+    .parceiros {
+      padding-inline: var(--cm-espaco-4);
+    }
+
+    .parceiros__lista {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

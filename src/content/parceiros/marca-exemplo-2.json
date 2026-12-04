@@ -1,0 +1,7 @@
+{
+  "id": "marca-exemplo-2",
+  "nome": "PENDENTE: marca parceira real 2 (DA-10)",
+  "logo": "../../assets/provisorio/provisorio-logo-parceiro.svg",
+  "produtos": ["camas-e-colchoes"],
+  "ordem": 2
+}
