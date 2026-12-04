@@ -102,7 +102,7 @@
   - Pronto quando: logo, chamada, botão WhatsApp, botão "Ver lojas", indicador "role para continuar".
   - CA: CA01
 
-- [ ] **T032 [P] Sobre**
+- [x] **T032 [P] Sobre**
   - Dep.: T030, T014
   - Pronto quando: renderiza `site.sobre` (ou `PENDENTE`) + foto.
   - CA: CA01

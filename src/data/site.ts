@@ -76,3 +76,11 @@ export const hero = {
   verLojas: 'Ver lojas',
   rolarParaContinuar: 'Role para continuar',
 } as const;
+
+/**
+ * Textos da seção Sobre (T032; specs/design.md §2.2 item 02). O texto institucional é `sobre` (DA-11).
+ * provisório — validar com o usuário (DA-13)
+ */
+export const sobreSecao = {
+  titulo: 'Sobre a Casa',
+} as const;

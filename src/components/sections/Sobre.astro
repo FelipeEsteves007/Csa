@@ -1,0 +1,88 @@
+---
+// T032 — Sobre (specs/design.md §1.2 e §2.2 item 02; CA01).
+// Fundo creme, texto marrom. Texto institucional `sobre` vem de site.ts (PENDENTE até DA-11).
+// Visível sem JS: `data-anim` só declara a animação (T040/T041).
+import { Image } from 'astro:assets';
+import { sobre, sobreSecao } from '../../data/site';
+import fachada from '../../assets/provisorio/provisorio-fachada-avare.jpg';
+---
+
+<section id="sobre" class="sobre" aria-labelledby="sobre-titulo">
+  <div class="sobre__conteudo">
+    <div class="sobre__texto">
+      <h2 id="sobre-titulo" class="sobre__titulo" data-anim="reveal-lines">{sobreSecao.titulo}</h2>
+      <p class="sobre__paragrafo" data-anim="reveal-lines">{sobre}</p>
+    </div>
+    <div class="sobre__foto" data-anim="parallax">
+      <Image class="sobre__imagem" src={fachada} alt="Fachada da loja de Avaré" width={720} loading="lazy" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .sobre {
+    padding: var(--cm-espaco-8) var(--cm-espaco-2);
+    background-color: var(--cm-creme);
+    color: var(--cm-marrom);
+  }
+
+  .sobre__conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-4);
+    width: 100%;
+    max-width: var(--cm-largura-max);
+    margin-inline: auto;
+  }
+
+  .sobre__texto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-2);
+    min-width: 0;
+  }
+
+  .sobre__titulo {
+    font-family: var(--cm-fonte-titulo);
+    font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .sobre__paragrafo {
+    max-width: var(--cm-largura-texto);
+    font-size: 1.0625rem;
+    overflow-wrap: anywhere;
+  }
+
+  .sobre__foto {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--cm-raio-card);
+  }
+
+  .sobre__imagem {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  @media (min-width: 48rem) {
+    .sobre {
+      padding-inline: var(--cm-espaco-4);
+    }
+
+    .sobre__conteudo {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--cm-espaco-6);
+    }
+
+    .sobre__texto,
+    .sobre__foto {
+      flex: 1 1 0;
+    }
+  }
+</style>
