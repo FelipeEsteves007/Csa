@@ -283,3 +283,17 @@ describe('src/data/site.ts — parceirosSecao', () => {
     }
   });
 });
+
+// T035 — textos da seção Pagamento, entrega e montagem (export `pagamentoSecao`).
+describe('src/data/site.ts — pagamentoSecao', () => {
+  it('exporta titulo, subtitulo, tituloPagamento e tituloServicos como textos não vazios, sem PENDENTE', async () => {
+    const mod = (await import('../../src/data/site.ts')) as { pagamentoSecao?: Record<string, unknown> };
+    expect(mod.pagamentoSecao, 'export `pagamentoSecao` ausente').toBeDefined();
+    for (const campo of ['titulo', 'subtitulo', 'tituloPagamento', 'tituloServicos']) {
+      const valor = mod.pagamentoSecao?.[campo];
+      expect(typeof valor, campo).toBe('string');
+      expect((valor as string).trim(), campo).not.toBe('');
+      expect(valor as string, campo).not.toMatch(/PENDENTE/i);
+    }
+  });
+});

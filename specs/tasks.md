@@ -119,7 +119,7 @@
   - Pronto quando: logo + ≥ 1 produto por parceiro (DA-10).
   - CA: CA07
 
-- [ ] **T035 [P] Pagamento, entrega e montagem**
+- [x] **T035 [P] Pagamento, entrega e montagem**
   - Dep.: T030, T014
   - Pronto quando: cartão, crediário, entrega e montagem exibidos a partir de `site.ts`.
   - CA: CA08

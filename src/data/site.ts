@@ -106,3 +106,16 @@ export const parceirosSecao = {
     'Trabalhamos com fabricantes de confiança. Conheça algumas das marcas que você encontra nas nossas lojas.',
   nomeProvisorio: 'Marca parceira',
 } as const;
+
+/**
+ * Textos da seção Pagamento, entrega e montagem (T035; specs/design.md §2.2 item 05). Itens vêm de
+ * `pagamento` e `servicos` acima. Bandeiras, parcelas e área de entrega seguem PENDENTES (DA-11): o
+ * subtítulo não promete condições.
+ * provisório — validar com o usuário (DA-13)
+ */
+export const pagamentoSecao = {
+  titulo: 'Pagamento, entrega e montagem',
+  subtitulo: 'Facilidades para você levar o que precisa. Consulte as condições com a loja pelo WhatsApp.',
+  tituloPagamento: 'Formas de pagamento',
+  tituloServicos: 'Entrega e montagem',
+} as const;
