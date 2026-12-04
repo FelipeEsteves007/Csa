@@ -84,3 +84,8 @@ desktop.ini
 !.vscode/extensions.json
 .idea/
 *.swp
+
+# Playwright (T021)
+test-results/
+playwright-report/
+blob-report/

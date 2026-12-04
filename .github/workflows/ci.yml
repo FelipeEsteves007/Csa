@@ -17,6 +17,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - run: npm run verify
 
   # Trava de produção (DA-5 / DA-17): só roda na branch producao. Aviso no CI;

@@ -73,7 +73,7 @@
   - Pronto quando: `buildWhatsAppUrl(loja, contexto?)` retorna `https://wa.me/<digitos>?text=<encoded>`; valida que o número tem só dígitos; mensagem vem de `site.whatsappMensagem`.
   - CA: CA03
 
-- [ ] **T021 Seletor de loja (modal)**
+- [x] **T021 Seletor de loja (modal)**
   - Dep.: T020, T015
   - Arquivos: `src/components/contact/StoreSelector.astro`, `tests/e2e/store-selector.spec.ts` (Playwright — DA-18; instalar `@playwright/test` como dev dependency nesta tarefa e incluir no CI)
   - Pronto quando: lista as três lojas; abre WhatsApp da escolhida em nova aba; foco preso no modal, fecha com Esc e clique fora; no celular aparece como folha inferior.

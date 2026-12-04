@@ -1,0 +1,161 @@
+---
+// T021 — Seletor de loja (CA03, CA22; specs/design.md §5.1). Sem formulário (CA09).
+import { getCollection } from 'astro:content';
+import { opcoesSeletor } from '../../scripts/store-selector';
+
+const lojas = (await getCollection('lojas')).map((entrada) => entrada.data);
+const whatsappPorId = new Map<string, string>(lojas.map((loja) => [loja.id, loja.whatsapp]));
+const opcoes = opcoesSeletor(lojas);
+---
+
+<dialog id="seletor-loja" class="seletor" aria-labelledby="seletor-loja-titulo">
+  <div class="seletor__topo">
+    <h2 id="seletor-loja-titulo" class="seletor__titulo">Escolha a loja</h2>
+    <button type="button" class="seletor__fechar" data-fecha-seletor aria-label="Fechar">
+      <span aria-hidden="true">×</span>
+    </button>
+  </div>
+  <ul class="seletor__lista">
+    {
+      opcoes.map((opcao) => (
+        <li>
+          {opcao.href ? (
+            <a
+              class="seletor__loja"
+              href={opcao.href}
+              target="_blank"
+              rel="noopener"
+              data-loja-whatsapp={whatsappPorId.get(opcao.id)}
+              data-loja-nome={opcao.nome}
+              data-loja-cidade={opcao.cidade}
+            >
+              <span class="seletor__cidade">{opcao.cidade}</span>
+              <span class="seletor__nome">{opcao.nome}</span>
+            </a>
+          ) : (
+            <div class="seletor__loja seletor__loja--indisponivel" aria-disabled="true">
+              <span class="seletor__cidade">{opcao.cidade}</span>
+              <span class="seletor__nome">{opcao.nome}</span>
+              <span class="seletor__aviso">WhatsApp desta loja ainda não disponível.</span>
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</dialog>
+
+<script>
+  import { iniciarSeletorLoja } from '../../scripts/store-selector';
+
+  const dialog = document.getElementById('seletor-loja');
+  if (dialog instanceof HTMLDialogElement) iniciarSeletorLoja(dialog);
+</script>
+
+<style>
+  .seletor {
+    margin: auto;
+    width: min(28rem, calc(100% - 2 * var(--cm-espaco-2)));
+    max-width: none;
+    padding: var(--cm-espaco-3);
+    border: 0;
+    border-radius: var(--cm-raio-card);
+    background-color: var(--cm-creme);
+    color: var(--cm-marrom);
+  }
+
+  .seletor::backdrop {
+    background-color: color-mix(in srgb, var(--cm-marrom) 55%, transparent);
+  }
+
+  .seletor__topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cm-espaco-2);
+    margin-bottom: var(--cm-espaco-2);
+  }
+
+  .seletor__titulo {
+    font-family: var(--cm-fonte-titulo);
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .seletor__fechar {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: var(--cm-raio-pilula);
+    background-color: var(--cm-pessego);
+    color: var(--cm-marrom);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .seletor__lista {
+    display: grid;
+    gap: var(--cm-espaco-1);
+    padding: 0;
+    list-style: none;
+  }
+
+  .seletor__loja {
+    display: grid;
+    gap: 0.125rem;
+    padding: var(--cm-espaco-2);
+    border-radius: var(--cm-raio-card);
+    background-color: var(--cm-laranja);
+    color: var(--cm-marrom); /* DA-15: texto sobre laranja é marrom */
+    text-decoration: none;
+  }
+
+  .seletor__loja--indisponivel {
+    background-color: var(--cm-pessego);
+  }
+
+  .seletor__cidade {
+    font-weight: 600;
+    font-size: 1.125rem;
+  }
+
+  .seletor__nome,
+  .seletor__aviso {
+    font-size: 0.875rem;
+  }
+
+  .seletor__aviso {
+    font-style: italic;
+  }
+
+  .seletor__fechar:focus-visible,
+  .seletor__loja:focus-visible {
+    outline: 3px solid var(--cm-marrom);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 40rem) {
+    .seletor {
+      margin: auto 0 0;
+      width: 100%;
+      max-height: 85dvh;
+      border-radius: var(--cm-raio-card) var(--cm-raio-card) 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .seletor[open] {
+      animation: seletor-entrada 200ms ease-out;
+    }
+
+    @keyframes seletor-entrada {
+      from {
+        opacity: 0;
+        transform: translateY(1rem);
+      }
+    }
+  }
+</style>
