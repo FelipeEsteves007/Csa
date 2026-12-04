@@ -129,7 +129,7 @@
   - Pronto quando: renderiza depoimentos com origem; **seção oculta se a coleção estiver vazia** (DA-1).
   - CA: CA01
 
-- [ ] **T037 Mapa sob demanda**
+- [x] **T037 Mapa sob demanda**
   - Dep.: T015
   - Arquivos: `src/components/map/LazyMap.astro`, `src/scripts/lazy-map.ts`
   - Pronto quando: `dist/index.html` não contém `<iframe` nem URL do Google Maps (teste automatizado); iframe só após clique em "Ver mapa" (DA-16); link "Como chegar" funciona sem JS.

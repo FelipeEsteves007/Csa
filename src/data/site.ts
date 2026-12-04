@@ -29,10 +29,18 @@ export function whatsappMensagem(): string {
   return 'Olá! Vim pelo site.';
 }
 
-/** Textos padrão dos botões de contato (T022). */
+/** Textos padrão dos botões de contato (T022) e do mapa (T037). */
 export const rotulos = {
   whatsapp: 'Chamar no WhatsApp',
   instagram: 'Instagram',
+  verMapa: 'Ver mapa',
+  comoChegar: 'Como chegar',
+  /** Título do iframe do mapa (passado pronto ao script por `data-mapa-titulo`). */
+  tituloMapa: (cidade: string) => `Mapa da loja de ${cidade}`,
+  /** Nome acessível do botão "Ver mapa" (começa pelo texto visível, WCAG 2.5.3). */
+  verMapaDe: (cidade: string) => `Ver mapa da loja de ${cidade}`,
+  /** Nome acessível do link "Como chegar". */
+  comoChegarA: (cidade: string) => `Como chegar à loja de ${cidade}`,
 } as const;
 
 /** Linktree da empresa (observado na entrevista). */
