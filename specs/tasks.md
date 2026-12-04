@@ -169,6 +169,12 @@
   - Pronto quando: fundo transiciona pêssego → creme → marrom ao chegar em Lojas, conforme A2.
   - CA: CA12, CA13
 
+- [ ] **T044 [P] Acabamento visual com degradês (DA-20)**
+  - Dep.: T010, T035 (pode ser feita antes da Fase 4; seções novas já nascem com os tokens)
+  - Arquivos: `src/styles/tokens.css`, componentes de `src/components/**`
+  - Pronto quando: degradês **só como tokens** em `tokens.css` (`--cm-degrade-*`, combinando apenas cores da paleta A2) e aplicados de forma suave nos fundos das seções, no Hero e nos destaques laranja (botões/pílulas/cards); texto sobre degradê mantém contraste AA medido no **pior ponto** do degradê (sobre laranja, texto marrom — DA-15); nenhum degradê animado em propriedade que force repintura pesada (sem animar `background`); visual aprovado pelo usuário no preview.
+  - CA: CA13, CA21
+
 ## Fase 5 — Experimento X01 (montagem em camadas)
 
 - [ ] **T050 Protótipo isolado**
@@ -240,7 +246,7 @@
 | CA09 | T039 |
 | CA10, CA11 | T037 |
 | CA12 | T041–T043 |
-| CA13 | T010, T043 |
+| CA13 | T010, T043, T044 |
 | CA14 | T039 |
 | CA15 | T040 |
 | CA16 | T062 |
