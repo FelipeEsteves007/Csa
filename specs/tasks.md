@@ -191,13 +191,44 @@
   - Pronto quando: quarto ilustrado em SVG (cores só por tokens) se enche de móveis conforme a rolagem — vazio (piso, parede, janela) → cama → colchão montando em camadas (reaproveita as 5 da T050) → criado-mudo e luminária → guarda-roupa → tapete e quadro, luminária acende (quarto completo). **Computador (modo completo, ≥ 48rem):** ilustração no palco fixo do fundo, tom sobre tom, avançando um móvel por seção do Hero até Depoimentos (Lojas cobre como cortina); texto de todas as seções mantém AA medido sobre o ponto mais escuro do desenho. **Celular, reduced-motion e sem JS:** nada fixo; seção própria entre Destaques e Parceiros (celular: móveis entram em cascata ao rolar; reduzido/sem JS: quarto completo estático). Só `transform`/`opacity` animados; módulo carregado por `import()` só com a flag. Com a flag desligada, nada do experimento no HTML/CSS/JS.
   - CA: CA20
 
-- [ ] **T051 Revisão com o usuário → DA-4**
+- [x] **T051 Revisão com o usuário → DA-4**
   - Dep.: T050, T053
   - Pronto quando: usuário aprova/reprova; decisão (e tema: colchão ou quarto) registrada em `open-decisions.md`.
+  - Resultado: quarto como cena 3D de abertura (DA-4, DA-22); segue na Fase 8.
 
-- [ ] **T052 Integrar ou remover**
-  - Dep.: T051
-  - Pronto quando: aprovado → posicionado entre Destaques e Parceiros e testado no celular; reprovado → código removido.
+- [ ] **T052 Remover os protótipos T050/T053**
+  - Dep.: T082
+  - Pronto quando: `experiments/`, `quarto.ts`, `FundoPalco` (se só servia ao X01) e as flags `experimentoCamadas`/`experimentoQuarto` saem do código e dos testes; `npm run verify` verde.
+
+## Fase 8 — Visual premium (DA-22)
+
+> Alvo visual: `specs/referencia/` (página aprovada pelo usuário em 2026-12-07; abrir `index.html` com servidor local; imagens vêm de `src/assets/`). Portar o **efeito**, não o código: componentes Astro, TS estrito, cores só em `tokens.css`, textos em `site.ts`/`content`. Three.js aprovado (versão fixa), carregado por `import()` só no navegador, nunca na abertura antes do texto do Hero aparecer.
+
+- [ ] **T080 Nova paleta, header, botões e footer**
+  - Dep.: —
+  - Arquivos: `tokens.css`, `global.css`, `Header.astro`, `Footer.astro`, `ui/`
+  - Pronto quando: paleta da referência em tokens (contraste AA medido; DA-15 mantida: nada de branco sobre laranja); header com o símbolo da loja, menu só Destaques + Lojas e botão "Fale com a loja"; footer sem slogan e sem logo gigante; botões no novo estilo. Demais seções continuam funcionando com a nova paleta.
+
+- [ ] **T081 Destaques, Lojas e demais seções no novo visual**
+  - Dep.: T080
+  - Pronto quando: Destaques e Lojas como na referência (Lojas: "Visite uma de nossas lojas." + "Escolha a mais perto de você e fale direto com ela pelo WhatsApp."); Sobre, Parceiros, Pagamento e Depoimentos restilizados no mesmo padrão; CA01–CA14 seguem passando.
+
+- [ ] **T082 Cena 3D do quarto (abertura)**
+  - Dep.: T080
+  - Arquivos: `sections/Hero.astro` (ou `QuartoCena.astro`), `src/scripts/quarto-3d.ts`; `three` em `dependencies` (versão fixa)
+  - Pronto quando: quarto vazio → cama → colchão em camadas → criado-mudo e luminária → guarda-roupa → tapete e quadro, luz acende, com paleta por etapa e textos por etapa, como na referência; Three.js por `import()`; **sem WebGL, com "reduzir movimento", sem JS ou celular fraco:** imagem estática do quarto pronto + textos, sem pin. Botão do WhatsApp sempre visível.
+
+- [ ] **T083 Seção "Frete e montagem grátis"**
+  - Dep.: T082
+  - Pronto quando: seção entre a abertura e Destaques; maquete 3D (van sai da loja e para em frente à casa, móvel montado com a luminária por último); texto "Frete e montagem grátis" sem condição (DA-11); mesma regra de versão estática da T082; Three.js compartilhado com a T082 (um só carregamento).
+
+- [ ] **T084 Desempenho e celular de verdade**
+  - Dep.: T081–T083
+  - Pronto quando: Lighthouse mobile ≥ 90 (DA-9) com a cena 3D; testado com emulação de celular fraco e reduced-motion no Playwright; nenhum corte da maquete em 360 px nem em 1440 px.
+
+- [ ] **T085 Revisão visual com o usuário**
+  - Dep.: T084
+  - Pronto quando: usuário vê o site local e aprova ("é isso") ou pede ajustes.
 
 ## Fase 6 — Qualidade & Deploy
 
@@ -261,4 +292,4 @@
 | CA17 | T060 |
 | CA18 | T003, T065 |
 | CA19 | T065 |
-| CA20 | T050, T053 |
+| CA20 | T050, T053, T082, T083 |
