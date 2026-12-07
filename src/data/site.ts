@@ -41,6 +41,10 @@ export const rotulos = {
   verMapaDe: (cidade: string) => `Ver mapa da loja de ${cidade}`,
   /** Nome acessível do link "Como chegar". */
   comoChegarA: (cidade: string) => `Como chegar à loja de ${cidade}`,
+  /** Botão do menu compacto do header (T030). */
+  menu: 'Menu',
+  /** Nome acessível do <nav> do header (T030). */
+  navegacaoPrincipal: 'Principal',
 } as const;
 
 /** Linktree da empresa (observado na entrevista). */
@@ -67,6 +71,11 @@ export const navegacao: readonly ItemNavegacao[] = [
   { rotulo: 'Depoimentos', ancora: '#depoimentos' },
   { rotulo: 'Lojas', ancora: '#lojas' },
 ];
+
+/** Itens do menu visíveis: "Depoimentos" só se a coleção tiver itens (DA-1). Usado no Header e no Footer. */
+export function navegacaoVisivel(temDepoimentos: boolean): readonly ItemNavegacao[] {
+  return navegacao.filter((item) => temDepoimentos || item.ancora !== '#depoimentos');
+}
 
 /**
  * Textos do Hero (T031; specs/design.md §2.2 item 01). O <h1> é `titulo` + `destaque` (destaque em ênfase).
@@ -153,4 +162,16 @@ export const lojasSecao = {
   fotoAlt: (cidade: string) => `Fachada da loja de ${cidade}`,
   /** Nome acessível do WhatsApp do card (começa pelo texto visível, WCAG 2.5.3). */
   whatsappDe: (cidade: string) => `${rotulos.whatsapp} – ${cidade}`,
+} as const;
+
+/**
+ * Textos do rodapé (T039; specs/design.md §2.2). Cidades vêm de src/content/lojas.
+ * provisório — validar com o usuário (DA-13)
+ */
+export const rodape = {
+  tituloNavegacao: 'Navegação',
+  tituloLojas: 'Nossas lojas',
+  /** Nome acessível do <nav> do rodapé (diferente do "Principal" do header). */
+  ariaNavegacao: 'Rodapé',
+  direitos: (ano: number) => `© ${ano} ${seo.nomeSite}. Todos os direitos reservados.`,
 } as const;

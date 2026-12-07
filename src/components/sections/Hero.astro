@@ -89,7 +89,8 @@ import logo from '../../assets/provisorio/provisorio-logo.svg';
     margin-top: var(--cm-espaco-1);
   }
 
-  .hero__botao {
+  /* :global alcança o botão do WhatsAppButton (componente filho, fora do escopo deste arquivo). */
+  .hero__acoes :global(.hero__botao) {
     min-height: 3rem;
   }
 

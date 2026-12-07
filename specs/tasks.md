@@ -140,7 +140,7 @@
   - Pronto quando: três cards (fundo marrom, cards laranja) com endereço, horário, foto, mapa, WhatsApp direto da loja e Instagram da loja.
   - CA: CA02, CA03, CA04
 
-- [ ] **T039 Rodapé + montagem da página**
+- [x] **T039 Rodapé + montagem da página**
   - Dep.: T031–T038
   - Arquivos: `src/components/layout/Footer.astro`, `src/pages/index.astro`
   - Pronto quando: todas as seções na ordem do design §2.2; nenhum `<form>` na página; sem rolagem horizontal de 360 a 1920 px.

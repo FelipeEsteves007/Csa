@@ -4,11 +4,11 @@
 // Com JS e abaixo de 48rem: menu compacto aberto pelo botão (src/scripts/menu.ts).
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import { navegacao, seo } from '../../data/site';
+import { navegacaoVisivel, rotulos, seo } from '../../data/site';
 import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
 
 const temDepoimentos = (await getCollection('depoimentos')).length > 0;
-const itens = navegacao.filter((item) => temDepoimentos || item.ancora !== '#depoimentos');
+const itens = navegacaoVisivel(temDepoimentos);
 ---
 
 <header class="cabecalho" data-header>
@@ -16,7 +16,7 @@ const itens = navegacao.filter((item) => temDepoimentos || item.ancora !== '#dep
     <a class="cabecalho__logo" href="#inicio">
       <Image src={simbolo} alt={seo.nomeSite} width={48} height={48} loading="eager" />
     </a>
-    <nav class="cabecalho__nav" aria-label="Principal">
+    <nav class="cabecalho__nav" aria-label={rotulos.navegacaoPrincipal}>
       <button
         type="button"
         class="cabecalho__botao"
@@ -25,7 +25,7 @@ const itens = navegacao.filter((item) => temDepoimentos || item.ancora !== '#dep
         aria-expanded="false"
       >
         <span class="cabecalho__icone" aria-hidden="true"></span>
-        Menu
+        {rotulos.menu}
       </button>
       <ul id="menu-principal" class="cabecalho__lista">
         {

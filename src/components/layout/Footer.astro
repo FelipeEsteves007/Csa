@@ -1,0 +1,164 @@
+---
+// T039 — Rodapé (SPEC M02, CA01/CA09; specs/design.md §2.2: estático).
+// Marrom (continua a seção Lojas) com filete laranja no topo; texto branco/creme só sobre marrom (DA-15).
+// Sem telefone/WhatsApp escrito: contato é pelo FAB e pelos cards das lojas.
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { navegacaoVisivel, rodape, seo } from '../../data/site';
+import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
+
+const temDepoimentos = (await getCollection('depoimentos')).length > 0;
+const itens = navegacaoVisivel(temDepoimentos);
+const cidades = (await getCollection('lojas')).sort((a, b) => a.data.ordem - b.data.ordem).map((l) => l.data.cidade);
+const ano = new Date().getFullYear();
+---
+
+<footer class="rodape" data-footer>
+  <div class="rodape__conteudo">
+    <div class="rodape__colunas">
+      <div class="rodape__marca">
+        <Image class="rodape__simbolo" src={simbolo} alt="" width={48} height={48} />
+        <p class="rodape__nome">{seo.nomeSite}</p>
+      </div>
+      <div class="rodape__coluna">
+        <h2 class="rodape__titulo">{rodape.tituloNavegacao}</h2>
+        <nav aria-label={rodape.ariaNavegacao}>
+          <ul class="rodape__lista">
+            {
+              itens.map((item) => (
+                <li>
+                  <a class="rodape__link" href={item.ancora}>
+                    {item.rotulo}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+      <div class="rodape__coluna">
+        <h2 class="rodape__titulo">{rodape.tituloLojas}</h2>
+        <ul class="rodape__lista">
+          {
+            cidades.map((cidade) => (
+              <li>
+                <a class="rodape__link" href="#lojas">
+                  {cidade}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+    <p class="rodape__direitos">{rodape.direitos(ano)}</p>
+  </div>
+</footer>
+
+<style>
+  /* Cobre a reserva do FAB que o body deixa no fim (margem negativa + padding igual):
+     o fundo marrom vai até o fim da página e o conteúdo fica acima da área do FAB. */
+  .rodape {
+    --rodape-reserva: calc(var(--cm-reserva-fab) + env(safe-area-inset-bottom, 0px));
+
+    margin-bottom: calc(-1 * var(--rodape-reserva));
+    padding: var(--cm-espaco-6) var(--cm-espaco-2) calc(var(--rodape-reserva) + var(--cm-espaco-2));
+    border-top: 4px solid var(--cm-laranja);
+    background-color: var(--cm-marrom);
+    color: var(--cm-creme);
+  }
+
+  .rodape__conteudo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-4);
+    width: 100%;
+    max-width: var(--cm-largura-max);
+    margin-inline: auto;
+  }
+
+  .rodape__colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cm-espaco-4);
+  }
+
+  .rodape__marca {
+    display: flex;
+    align-items: center;
+    gap: var(--cm-espaco-2);
+    min-width: 0;
+  }
+
+  .rodape__simbolo {
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    border-radius: var(--cm-raio-pilula);
+  }
+
+  .rodape__nome {
+    min-width: 0;
+    font-family: var(--cm-fonte-titulo);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--cm-branco);
+  }
+
+  .rodape__coluna {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-1);
+    min-width: 0;
+  }
+
+  .rodape__titulo {
+    font-family: var(--cm-fonte-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cm-laranja-claro);
+  }
+
+  .rodape__lista {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rodape__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--cm-creme);
+    text-decoration: none;
+  }
+
+  .rodape__link:hover {
+    color: var(--cm-branco);
+    text-decoration: underline;
+  }
+
+  .rodape__direitos {
+    padding-top: var(--cm-espaco-3);
+    border-top: 1px solid color-mix(in srgb, var(--cm-creme) 20%, transparent);
+    font-size: 0.875rem;
+    overflow-wrap: break-word;
+  }
+
+  @media (min-width: 48rem) {
+    .rodape {
+      padding-inline: var(--cm-espaco-4);
+    }
+
+    .rodape__colunas {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .rodape__marca {
+      align-items: flex-start;
+    }
+  }
+</style>
