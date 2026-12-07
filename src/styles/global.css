@@ -34,6 +34,29 @@ body {
   scroll-margin-top: calc(var(--cm-altura-header) + var(--cm-espaco-2));
 }
 
+/* Lenis (T040): CSS recomendado pela biblioteca (lenis/dist/lenis.css), só o necessário.
+   Com Lenis ativo a rolagem é dele: nada de scroll-behavior nativo concorrendo. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis {
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
 img,
 picture,
 video,
@@ -86,6 +109,13 @@ a {
   outline: 3px solid var(--cm-marrom);
   outline-offset: 0;
   box-shadow: 0 0 0 6px var(--cm-branco);
+}
+
+/* Seção que recebeu foco por âncora (T040, motion.ts): não é controle, então sem anel. */
+[data-foco-ancora]:focus,
+[data-foco-ancora]:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

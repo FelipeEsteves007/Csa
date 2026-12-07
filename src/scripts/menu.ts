@@ -2,7 +2,10 @@
 // Sem JS a lista fica sempre visível; este script liga o modo compacto (`data-menu-js` no header),
 // que o CSS só aplica abaixo de 48rem. Aberto/fechado = `aria-expanded` do botão + `data-menu-aberto`.
 
-/** Liga o botão `[data-menu-toggle]` do header: alterna, fecha com Esc (foco volta ao botão) e ao clicar num link. */
+/**
+ * Liga o botão `[data-menu-toggle]` do header: alterna, fecha com Esc (foco volta ao botão), ao clicar num link,
+ * ao clicar fora do header e quando a janela passa de 48rem (T040).
+ */
 export function iniciarMenu(header: HTMLElement): void {
   const botao = header.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const idLista = botao?.getAttribute('aria-controls');
@@ -29,5 +32,16 @@ export function iniciarMenu(header: HTMLElement): void {
     if (evento.key !== 'Escape' || !aberto()) return;
     definir(false);
     botao.focus();
+  });
+
+  document.addEventListener('click', (evento) => {
+    if (!aberto()) return;
+    if (evento.target instanceof Node && header.contains(evento.target)) return;
+    definir(false);
+  });
+
+  const largo = window.matchMedia('(min-width: 48rem)');
+  largo.addEventListener('change', () => {
+    if (largo.matches) definir(false);
   });
 }

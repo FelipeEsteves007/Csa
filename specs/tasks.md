@@ -148,9 +148,9 @@
 
 ## Fase 4 — Motion
 
-- [ ] **T040 Inicialização de motion com degradação**
+- [x] **T040 Inicialização de motion com degradação**
   - Dep.: T039
-  - Arquivos: `src/scripts/motion.ts`
+  - Arquivos: `src/scripts/motion.ts` (+ carga em `src/layouts/Base.astro`, CSS do Lenis em `src/styles/global.css`, fechamento do menu em `src/scripts/menu.ts`)
   - Pronto quando: Lenis + ScrollTrigger sincronizados; com `prefers-reduced-motion` nada de Lenis/pin; abaixo de um breakpoint móvel, pins/horizontal desativados; página continua legível com JS desligado.
   - CA: CA15
 
