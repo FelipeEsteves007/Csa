@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIST_INDEX = join(RAIZ, 'dist', 'index.html');
-const CONHECIDOS = ['reveal-lines', 'stagger', 'parallax', 'horizontal'];
+const CONHECIDOS = ['reveal-lines', 'stagger', 'parallax', 'horizontal', 'fundo'];
 
 const html = existsSync(DIST_INDEX) ? readFileSync(DIST_INDEX, 'utf8') : '';
 const tags = [...html.matchAll(/<[a-z][^>]*\sdata-anim(?:\s*=\s*"[^"]*")?[^>]*>/gi)].map((m) => m[0]);

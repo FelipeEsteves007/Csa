@@ -1,0 +1,56 @@
+---
+// T043 — Palco do fundo animado (SPEC CA12; design §2.2): fixo atrás de todo o conteúdo, com três
+// camadas empilhadas cuja opacidade o motion.ts muda pela rolagem. Decorativo (aria-hidden, sem texto).
+// Sem JS ou em reduced-motion fica escondido e cada seção mostra sua cor sólida; só aparece quando o
+// motion marca `<html data-fundo-ativo>`, que também deixa as seções com fundo transparente.
+---
+
+<div class="fundo" data-anim="fundo" aria-hidden="true">
+  <div class="fundo__camada fundo__camada--pessego" data-fundo-camada="pessego"></div>
+  <div class="fundo__camada fundo__camada--creme" data-fundo-camada="creme"></div>
+  <div class="fundo__camada fundo__camada--marrom" data-fundo-camada="marrom"></div>
+</div>
+
+<style>
+  /* z-index -1: acima do fundo da página e abaixo de todo o conteúdo (header 60, FAB 50, diálogo no
+     top layer). Altura de "viewport grande": não sobra faixa quando a barra do navegador do celular some. */
+  .fundo {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    pointer-events: none;
+  }
+
+  :global(html[data-fundo-ativo]) .fundo {
+    display: block;
+  }
+
+  .fundo__camada {
+    position: absolute;
+    inset: 0;
+  }
+
+  .fundo__camada--pessego {
+    background-color: var(--cm-pessego);
+  }
+
+  .fundo__camada--creme {
+    background-color: var(--cm-creme);
+    opacity: 0;
+  }
+
+  .fundo__camada--marrom {
+    background-color: var(--cm-marrom);
+    opacity: 0;
+  }
+
+  /* Com o palco ativo, a cor vem dele: as seções deixam o fundo sólido (mantido sem JS/reduzido). */
+  :global(html[data-fundo-ativo] main section[data-fundo]) {
+    background-color: transparent;
+  }
+</style>

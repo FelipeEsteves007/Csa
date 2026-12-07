@@ -12,6 +12,8 @@ import { expect, test, type Page } from '@playwright/test';
 // As animações de entrada só chegam na T041+: na T040 todo [data-anim] precisa estar visível sempre.
 
 const ANIM = '[data-anim]';
+// T043: o palco de fundo é decorativo (aria-hidden) e fica display:none em reduced-motion/sem JS (ver fundo.spec.ts).
+const ANIM_CONTEUDO = '[data-anim]:not([data-anim="fundo"])';
 const TOGGLE = '[data-menu-toggle]';
 
 function ehCelular(): boolean {
@@ -34,7 +36,7 @@ async function rolarAteOFim(page: Page): Promise<void> {
 }
 
 /** Lista [data-anim] que NÃO está plenamente visível (opacity != 1, visibility/display escondidos ou deslocado). */
-async function animsEscondidos(page: Page): Promise<string[]> {
+async function animsEscondidos(page: Page, seletor: string = ANIM): Promise<string[]> {
   return page.evaluate((seletor) => {
     const ruins: string[] = [];
     document.querySelectorAll<HTMLElement>(seletor).forEach((el) => {
@@ -52,11 +54,11 @@ async function animsEscondidos(page: Page): Promise<string[]> {
       }
     });
     return ruins;
-  }, ANIM);
+  }, seletor);
 }
 
-async function contarAnims(page: Page): Promise<number> {
-  return page.locator(ANIM).count();
+async function contarAnims(page: Page, seletor: string = ANIM): Promise<number> {
+  return page.locator(seletor).count();
 }
 
 test.describe('T040 — modo de motion', () => {
@@ -92,10 +94,10 @@ test.describe('T040 — prefers-reduced-motion', () => {
   test('todo [data-anim] visível e sem deslocamento, inclusive após rolar até o fim', async ({ page }) => {
     await abrirPagina(page);
     await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduzido');
-    expect(await contarAnims(page), 'nenhum [data-anim] na página').toBeGreaterThan(0);
-    expect(await animsEscondidos(page)).toEqual([]);
+    expect(await contarAnims(page, ANIM_CONTEUDO), 'nenhum [data-anim] na página').toBeGreaterThan(0);
+    expect(await animsEscondidos(page, ANIM_CONTEUDO)).toEqual([]);
     await rolarAteOFim(page);
-    expect(await animsEscondidos(page)).toEqual([]);
+    expect(await animsEscondidos(page, ANIM_CONTEUDO)).toEqual([]);
   });
 
 });
@@ -106,8 +108,8 @@ test.describe('T040 — sem JavaScript', () => {
   test('todo [data-anim] com opacity 1 e visível; sem data-motion', async ({ page }) => {
     await abrirPagina(page);
     await expect(page.locator('html')).not.toHaveAttribute('data-motion', /.*/);
-    expect(await contarAnims(page), 'nenhum [data-anim] na página').toBeGreaterThan(0);
-    expect(await animsEscondidos(page)).toEqual([]);
+    expect(await contarAnims(page, ANIM_CONTEUDO), 'nenhum [data-anim] na página').toBeGreaterThan(0);
+    expect(await animsEscondidos(page, ANIM_CONTEUDO)).toEqual([]);
     await expect(page.locator('html')).not.toHaveClass(/(^|\s)lenis(\s|$)/);
   });
 });

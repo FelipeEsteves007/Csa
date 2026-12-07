@@ -27,9 +27,9 @@ async function carregar(): Promise<AnimModule> {
 }
 
 describe('T041 — TIPOS_ANIMACAO', () => {
-  it('lista exatamente horizontal (T042), parallax, reveal-lines e stagger', async () => {
+  it('lista exatamente fundo (T043), horizontal (T042), parallax, reveal-lines e stagger', async () => {
     const { TIPOS_ANIMACAO } = await carregar();
-    expect([...TIPOS_ANIMACAO].sort()).toEqual(['horizontal', 'parallax', 'reveal-lines', 'stagger']);
+    expect([...TIPOS_ANIMACAO].sort()).toEqual(['fundo', 'horizontal', 'parallax', 'reveal-lines', 'stagger']);
   });
 });
 

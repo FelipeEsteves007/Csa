@@ -15,7 +15,7 @@ const produtos = (await getCollection('produtos')).sort((a, b) => a.data.ordem -
 const { titulo, subtitulo } = destaquesSecao;
 ---
 
-<section id="destaques" class="destaques" aria-labelledby="destaques-titulo">
+<section id="destaques" data-fundo="pessego" class="destaques" aria-labelledby="destaques-titulo">
   <div class="destaques__palco" data-anim="horizontal">
     <div class="destaques__conteudo">
       <div class="destaques__cabecalho">

@@ -5,6 +5,7 @@
 // As animações de entrada/faixa/fundo (T041–T043) entram por `registrarAnimacao`.
 // T041: revelação de títulos por linha, cascata e parallax leve, declarados por `data-anim`.
 // T042: faixa horizontal dos Destaques (pin + scrub), só no modo completo.
+// T043: transição de fundo entre seções (pêssego → creme → marrom) por opacidade de camadas fixas.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -38,7 +39,7 @@ export function recursosDoModo(modo: ModoMotion): RecursosMotion {
 }
 
 /** Valores de `data-anim` que o motion entende (design §2.2). */
-export const TIPOS_ANIMACAO = ['reveal-lines', 'stagger', 'parallax', 'horizontal'] as const;
+export const TIPOS_ANIMACAO = ['reveal-lines', 'stagger', 'parallax', 'horizontal', 'fundo'] as const;
 export type TipoAnimacao = (typeof TIPOS_ANIMACAO)[number];
 
 function ehTipoAnimacao(tipo: string): tipo is TipoAnimacao {
@@ -47,13 +48,29 @@ function ehTipoAnimacao(tipo: string): tipo is TipoAnimacao {
 
 /**
  * Se o tipo roda no modo. Sem `entradas` (reduzido) nada roda; parallax só no completo; horizontal
- * segue `recursos.horizontal` (só completo); tipo desconhecido nunca.
+ * segue `recursos.horizontal` (só completo); fundo (T043) em completo e móvel; tipo desconhecido nunca.
  */
 export function animacaoAtiva(modo: ModoMotion, tipo: string): boolean {
   const recursos = recursosDoModo(modo);
   if (!ehTipoAnimacao(tipo) || !recursos.entradas) return false;
   if (tipo === 'horizontal') return recursos.horizontal;
   return tipo === 'parallax' ? modo === 'completo' : true;
+}
+
+/** T043: cores de fundo das seções (`data-fundo`), na ordem das camadas do palco (de baixo para cima). */
+export const CORES_FUNDO = ['pessego', 'creme', 'marrom'] as const;
+export type CorFundo = (typeof CORES_FUNDO)[number];
+
+export function ehCorFundo(valor: string): valor is CorFundo {
+  return (CORES_FUNDO as readonly string[]).includes(valor);
+}
+
+/**
+ * T043: opacidade de cada camada para mostrar `cor`. Pêssego é a base (sempre 1); creme e marrom ficam
+ * por cima e só uma delas aparece por vez.
+ */
+export function opacidadesFundo(cor: CorFundo): Record<CorFundo, number> {
+  return { pessego: 1, creme: cor === 'creme' ? 1 : 0, marrom: cor === 'marrom' ? 1 : 0 };
 }
 
 const animacoes: Animacao[] = [];
@@ -202,7 +219,7 @@ function montarMotion(doc: Document): void {
 
       const limpezas: Array<() => void> = [];
       if (recursos.lenis) limpezas.push(criarLenis(doc));
-      for (const animacao of [animarEntradas, ...animacoes]) {
+      for (const animacao of [animarEntradas, animarFundo, ...animacoes]) {
         const limpeza = animacao({ modo, recursos, doc });
         if (limpeza) limpezas.push(limpeza);
       }
@@ -319,7 +336,8 @@ function faixaHorizontal(el: HTMLElement): void {
   });
 }
 
-const EXECUTORES: Record<TipoAnimacao, (el: HTMLElement) => void> = {
+/** 'fundo' não é por elemento: o palco único é montado por `animarFundo` (T043). */
+const EXECUTORES: Record<Exclude<TipoAnimacao, 'fundo'>, (el: HTMLElement) => void> = {
   'reveal-lines': revelarLinhas,
   stagger: cascata,
   parallax,
@@ -338,8 +356,71 @@ function animarEntradas({ modo, doc }: ContextoMotion): void {
   // Ordem do documento: o pin dos Destaques nasce antes dos gatilhos das seções abaixo dele.
   doc.querySelectorAll<HTMLElement>('[data-anim]').forEach((el) => {
     const tipo = el.dataset.anim ?? '';
-    if (!ehTipoAnimacao(tipo) || !animacaoAtiva(modo, tipo)) return;
+    if (!ehTipoAnimacao(tipo) || tipo === 'fundo' || !animacaoAtiva(modo, tipo)) return;
     if (tipo === 'stagger' && cascataDentroDeFaixa(modo, el)) return;
     EXECUTORES[tipo](el);
   });
+}
+
+// ---------------------------------------------------------------------------------------------
+// T043 — transição de fundo entre seções. O palco `[data-anim="fundo"]` (FundoPalco.astro) fica fixo
+// atrás do conteúdo com três camadas empilhadas (pêssego, creme, marrom); só a opacidade delas muda.
+// Sem JS ou em reduzido o palco fica escondido e cada seção mantém sua cor sólida (CSS). Com o fundo
+// montado, `<html data-fundo-ativo>` mostra o palco e deixa as seções transparentes.
+
+/**
+ * A troca para a cor de uma seção começa com o topo dela em 85% da altura da tela (como as entradas):
+ * a seção anterior, se for mais baixa que a tela, mantém a cor dela enquanto ocupa a maior parte da vista...
+ */
+const FUNDO_INICIO = 0.85;
+/** ...e termina com o topo em 60% da altura: antes do meio da tela (texto branco da Lojas, contraste). */
+const FUNDO_FIM = 0.6;
+
+/** Progresso (0–1) da troca de fundo de uma seção, pela posição do topo dela na tela. */
+function progressoFundo(topo: number, altura: number): number {
+  const p = (FUNDO_INICIO * altura - topo) / ((FUNDO_INICIO - FUNDO_FIM) * altura);
+  return Math.min(1, Math.max(0, p));
+}
+
+/**
+ * Lê as posições reais das seções (já com o pin-spacer dos Destaques no desktop) e mistura, em ordem,
+ * as opacidades de cada seção pelo progresso dela: reversível, e certo mesmo abrindo a página já rolada
+ * (âncora) ou depois de um salto. Um único ScrollTrigger (página inteira) reaplica a cada rolagem/refresh.
+ */
+function animarFundo({ modo, doc }: ContextoMotion): void | (() => void) {
+  if (!animacaoAtiva(modo, 'fundo')) return;
+  const janela = doc.defaultView;
+  const palco = doc.querySelector<HTMLElement>('[data-anim="fundo"]');
+  if (!janela || !palco) return;
+  const camadas = CORES_FUNDO.map((cor) => palco.querySelector<HTMLElement>(`[data-fundo-camada="${cor}"]`));
+  if (camadas.some((camada) => !camada)) return;
+  const secoes = Array.from(doc.querySelectorAll<HTMLElement>('main section[data-fundo]')).flatMap((secao) => {
+    const cor = secao.dataset.fundo ?? '';
+    return ehCorFundo(cor) ? [{ secao, cor }] : [];
+  });
+  if (secoes.length === 0) return;
+
+  const aplicar = (): void => {
+    const altura = janela.innerHeight;
+    const atual = opacidadesFundo(secoes[0].cor);
+    for (const { secao, cor } of secoes.slice(1)) {
+      const p = progressoFundo(secao.getBoundingClientRect().top, altura);
+      if (p <= 0) break; // as seções seguintes estão ainda mais abaixo
+      const alvo = opacidadesFundo(cor);
+      for (const c of CORES_FUNDO) atual[c] += (alvo[c] - atual[c]) * p;
+    }
+    CORES_FUNDO.forEach((c, i) => {
+      camadas[i]!.style.opacity = String(atual[c]);
+    });
+  };
+
+  // Estado da posição atual antes de mostrar o palco: sem piscar outra cor no carregamento.
+  aplicar();
+  doc.documentElement.setAttribute('data-fundo-ativo', '');
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: aplicar, onRefresh: aplicar });
+
+  return () => {
+    doc.documentElement.removeAttribute('data-fundo-ativo');
+    for (const camada of camadas) camada!.style.removeProperty('opacity');
+  };
 }

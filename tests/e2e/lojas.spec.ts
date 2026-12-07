@@ -82,7 +82,7 @@ test.describe('T038 — lojas: estrutura e cores', () => {
     }
   });
 
-  test('seção em fundo marrom com título branco; cards laranja com texto marrom (DA-15)', async ({ page }) => {
+  test('título branco; cards laranja com texto marrom (DA-15)', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     const [marrom, laranja, branco] = [
       await corDoToken(page, '--cm-marrom'),
@@ -90,7 +90,6 @@ test.describe('T038 — lojas: estrutura e cores', () => {
       await corDoToken(page, '--cm-branco'),
     ];
     await page.locator(SECAO).scrollIntoViewIfNeeded();
-    await expect(page.locator(SECAO)).toHaveCSS('background-color', marrom);
     await expect(page.locator(`${SECAO} h2`)).toHaveCSS('color', branco);
     for (const loja of LOJAS) {
       await expect(card(page, loja.id)).toHaveCSS('background-color', laranja);
@@ -98,6 +97,58 @@ test.describe('T038 — lojas: estrutura e cores', () => {
       await expect(card(page, loja.id).getByRole('heading', { level: 3 })).toHaveCSS('color', marrom);
       await expect(card(page, loja.id).locator('address, ul').first()).toHaveCSS('color', marrom);
     }
+  });
+
+  // T043: com motion ativo a seção é transparente e o marrom vem do palco; o título é branco (contraste crítico).
+  test('com animação: seção transparente e camada marrom (--cm-marrom) ≥ 0,99 quando #lojas passa da metade da tela', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    await expect(page.locator('html')).toHaveAttribute('data-motion', /completo|movel/);
+    await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
+    const marrom = await page.evaluate(() => {
+      const el = document.createElement('span');
+      el.style.backgroundColor = 'var(--cm-marrom)';
+      document.body.append(el);
+      const cor = getComputedStyle(el).backgroundColor;
+      el.remove();
+      return cor;
+    });
+    await expect(page.locator(SECAO)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate((s) => {
+        const topo = document.querySelector(s)!.getBoundingClientRect().top - 0.4 * window.innerHeight;
+        window.scrollTo({ top: Math.max(0, window.scrollY + topo), behavior: 'instant' as ScrollBehavior });
+      }, SECAO);
+      await page.waitForTimeout(150);
+    }
+    const camada = page.locator('[data-anim="fundo"] [data-fundo-camada="marrom"]');
+    await expect(camada).toHaveCSS('background-color', marrom);
+    await expect
+      .poll(() => camada.evaluate((el) => Number(getComputedStyle(el).opacity)), { timeout: 8000, intervals: [100, 200, 400] })
+      .toBeGreaterThanOrEqual(0.99);
+  });
+
+  test.describe('fundo sólido (reduced-motion e sem JS)', () => {
+    test.describe('reduced-motion', () => {
+      test.use({ reducedMotion: 'reduce' });
+      test('seção em fundo marrom sólido', async ({ page }) => {
+        await page.goto('/', { waitUntil: 'load' });
+        await expect(page.locator(SECAO)).toHaveCSS('background-color', await page.evaluate(() => {
+          const el = document.createElement('span');
+          el.style.backgroundColor = 'var(--cm-marrom)';
+          document.body.append(el);
+          const cor = getComputedStyle(el).backgroundColor;
+          el.remove();
+          return cor;
+        }));
+      });
+    });
+    test.describe('sem JavaScript', () => {
+      test.use({ javaScriptEnabled: false });
+      test('seção em fundo marrom sólido', async ({ page }) => {
+        await page.goto('/', { waitUntil: 'load' });
+        await expect(page.locator(SECAO)).toHaveCSS('background-color', 'rgb(58, 35, 24)');
+      });
+    });
   });
 
   test('botões de WhatsApp e Instagram têm alvo de toque de pelo menos 44 px', async ({ page }) => {

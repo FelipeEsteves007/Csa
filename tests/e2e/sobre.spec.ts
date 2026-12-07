@@ -53,12 +53,51 @@ test.describe('T032 — sobre', () => {
       .toBe(true);
   });
 
-  test('fundo creme (--cm-creme) com texto marrom (--cm-marrom)', async ({ page }) => {
+  test('texto marrom (--cm-marrom)', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
-    const creme = await corDoToken(page, '--cm-creme', 'backgroundColor');
     const marrom = await corDoToken(page, '--cm-marrom', 'color');
-    await expect(page.locator(SOBRE)).toHaveCSS('background-color', creme);
     await expect(page.locator(SOBRE)).toHaveCSS('color', marrom);
+  });
+
+  // T043: com motion ativo a seção é transparente e o creme vem da camada do palco de fundo.
+  test('com animação: seção transparente e camada creme (--cm-creme) com opacidade ≈ 1 quando a Sobre ocupa a tela', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'load' });
+    await expect(page.locator('html')).toHaveAttribute('data-motion', /completo|movel/);
+    await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
+    const creme = await corDoToken(page, '--cm-creme', 'backgroundColor');
+    await expect(page.locator(SOBRE)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate((s) => {
+        const topo = document.querySelector(s)!.getBoundingClientRect().top - 0.2 * window.innerHeight;
+        window.scrollTo({ top: Math.max(0, window.scrollY + topo), behavior: 'instant' as ScrollBehavior });
+      }, SOBRE);
+      await page.waitForTimeout(150);
+    }
+    const camada = page.locator('[data-anim="fundo"] [data-fundo-camada="creme"]');
+    await expect(camada).toHaveCSS('background-color', creme);
+    await expect
+      .poll(() => camada.evaluate((el) => Number(getComputedStyle(el).opacity)), { timeout: 8000, intervals: [100, 200, 400] })
+      .toBeGreaterThan(0.99);
+  });
+
+  test.describe('reduced-motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('fundo creme sólido na própria seção', async ({ page }) => {
+      await page.goto('/', { waitUntil: 'load' });
+      const creme = await corDoToken(page, '--cm-creme', 'backgroundColor');
+      await expect(page.locator(SOBRE)).toHaveCSS('background-color', creme);
+    });
+  });
+
+  test.describe('fundo sem JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('fundo creme sólido na própria seção', async ({ page }) => {
+      await page.goto('/', { waitUntil: 'load' });
+      // sem JS não dá para criar o span de medição: valor do token em tokens.css (--cm-creme: #F7F0E6)
+      await expect(page.locator(SOBRE)).toHaveCSS('background-color', 'rgb(247, 240, 230)');
+    });
   });
 
   test('sem rolagem horizontal causada pela seção', async ({ page }) => {

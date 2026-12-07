@@ -28,7 +28,7 @@ const grupos = [
 ].map((g) => ({ ...g, itens: g.itens.map((texto) => ({ texto, icone: iconeDe(texto) })) }));
 ---
 
-<section id="pagamento" class="pagamento" aria-labelledby="pagamento-titulo">
+<section id="pagamento" data-fundo="pessego" class="pagamento" aria-labelledby="pagamento-titulo">
   <div class="pagamento__conteudo">
     <div class="pagamento__cabecalho">
       <h2 id="pagamento-titulo" class="pagamento__titulo" data-anim="reveal-lines">{titulo}</h2>

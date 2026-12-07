@@ -165,7 +165,7 @@
   - Pronto quando: no desktop a rolagem vertical move a faixa horizontal (pin); no celular vira lista/carrossel simples.
   - CA: CA12
 
-- [ ] **T043 [P] Transições de fundo entre seções**
+- [x] **T043 [P] Transições de fundo entre seções**
   - Dep.: T040
   - Pronto quando: fundo transiciona pêssego → creme → marrom ao chegar em Lojas, conforme A2.
   - CA: CA12, CA13
