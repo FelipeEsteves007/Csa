@@ -3,8 +3,10 @@
 // aprimora: marca `<html data-motion>`, liga o Lenis sincronizado com o ScrollTrigger e reavalia
 // o modo (via gsap.matchMedia) quando muda `prefers-reduced-motion` ou a janela cruza 48rem.
 // As animações de entrada/faixa/fundo (T041–T043) entram por `registrarAnimacao`.
+// T041: revelação de títulos por linha, cascata e parallax leve, declarados por `data-anim`.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 
 export type ModoMotion = 'reduzido' | 'movel' | 'completo';
@@ -34,6 +36,20 @@ export function recursosDoModo(modo: ModoMotion): RecursosMotion {
   }
 }
 
+/** Valores de `data-anim` que o motion entende (design §2.2). */
+export const TIPOS_ANIMACAO = ['reveal-lines', 'stagger', 'parallax'] as const;
+export type TipoAnimacao = (typeof TIPOS_ANIMACAO)[number];
+
+function ehTipoAnimacao(tipo: string): tipo is TipoAnimacao {
+  return (TIPOS_ANIMACAO as readonly string[]).includes(tipo);
+}
+
+/** Se o tipo roda no modo. Sem `entradas` (reduzido) nada roda; parallax só no completo; tipo desconhecido nunca. */
+export function animacaoAtiva(modo: ModoMotion, tipo: string): boolean {
+  if (!ehTipoAnimacao(tipo) || !recursosDoModo(modo).entradas) return false;
+  return tipo === 'parallax' ? modo === 'completo' : true;
+}
+
 const animacoes: Animacao[] = [];
 
 /** Ponto de extensão para T041–T043: registre antes de `iniciarMotion`. */
@@ -61,6 +77,7 @@ function criarLenis(doc: Document): () => void {
 
   return () => {
     gsap.ticker.remove(raf);
+    gsap.ticker.lagSmoothing(500, 33); // padrão do gsap
     lenis.destroy();
     if (lenisAtual === lenis) lenisAtual = null;
   };
@@ -75,10 +92,16 @@ function ligarAncoras(doc: Document): void {
     const link = evento.target instanceof Element ? evento.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
     const hash = link?.getAttribute('href') ?? '';
     if (hash.length < 2) return;
-    const alvo = doc.getElementById(decodeURIComponent(hash.slice(1)));
+    let id: string;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return; // hash malformado: deixa o navegador decidir
+    }
+    const alvo = doc.getElementById(id);
     if (!alvo) return;
     evento.preventDefault();
-    history.pushState(null, '', hash);
+    if (doc.location.hash !== hash) history.pushState(null, '', hash);
     lenis.scrollTo(alvo);
     focarAlvo(alvo);
   });
@@ -120,10 +143,19 @@ function ligarSeletor(doc: Document): void {
 
 /** Liga o motion no cliente. Reavalia o modo ao mudar reduced-motion ou cruzar 48rem. */
 export function iniciarMotion(doc: Document = document): void {
+  try {
+    montarMotion(doc);
+  } finally {
+    // Estado inicial já aplicado (ou reduzido/erro): libera o Hero escondido pelo script do <head>.
+    doc.documentElement.removeAttribute('data-motion-carregando');
+  }
+}
+
+function montarMotion(doc: Document): void {
   const janela = doc.defaultView;
   if (!janela) return;
 
-  gsap.registerPlugin(ScrollTrigger);
+  gsap.registerPlugin(ScrollTrigger, SplitText);
   ligarAncoras(doc);
   ligarSeletor(doc);
 
@@ -137,17 +169,17 @@ export function iniciarMotion(doc: Document = document): void {
     },
     (contexto) => {
       const condicoes = contexto.conditions ?? {};
+      // A condição `movel` já é a consulta de mídia do corte: basta uma largura de cada lado dele.
       const modo = decidirModoMotion({
         reduzido: Boolean(condicoes.reduzido),
-        // A condição `movel` é a mesma consulta de mídia do corte; innerWidth é só fallback coerente.
-        largura: condicoes.movel ? Math.min(janela.innerWidth, BREAKPOINT_MOVEL_PX - 1) : Math.max(janela.innerWidth, BREAKPOINT_MOVEL_PX),
+        largura: condicoes.movel ? BREAKPOINT_MOVEL_PX - 1 : BREAKPOINT_MOVEL_PX,
       });
       const recursos = recursosDoModo(modo);
       doc.documentElement.dataset.motion = modo;
 
       const limpezas: Array<() => void> = [];
       if (recursos.lenis) limpezas.push(criarLenis(doc));
-      for (const animacao of animacoes) {
+      for (const animacao of [animarEntradas, ...animacoes]) {
         const limpeza = animacao({ modo, recursos, doc });
         if (limpeza) limpezas.push(limpeza);
       }
@@ -157,4 +189,91 @@ export function iniciarMotion(doc: Document = document): void {
       };
     },
   );
+}
+
+// ---------------------------------------------------------------------------------------------
+// T041 — entradas (reveal-lines, stagger) e parallax. Estado escondido só é aplicado aqui, no
+// registro (gsap.from com immediateRender): sem JS ou em reduzido nada some. Tudo roda dentro do
+// contexto do matchMedia, que reverte tweens, ScrollTriggers e SplitText ao trocar de modo.
+
+/** Começa quando o topo do alvo passa de 85% da tela; o que já está visível (Hero) anima na hora. */
+const INICIO_ENTRADA = 'top 85%';
+
+/** Título/parágrafo revelado por linha: cada linha sobe de dentro de uma máscara (overflow clip). */
+function revelarLinhas(el: HTMLElement): void {
+  const ehTitulo = /^H[1-6]$/.test(el.tagName);
+  let concluida = false;
+  const split = SplitText.create(el, {
+    type: 'lines',
+    mask: 'lines',
+    linesClass: 'cm-linha',
+    // Título: aria-label com o texto original (linhas ficam aria-hidden). Parágrafo: sem aria
+    // (aria-label em <p> não é lido); as linhas mantêm o texto e os espaços, leitura normal.
+    aria: ehTitulo ? 'auto' : 'none',
+    // Redivide ao mudar a largura ou carregar a fonte; a animação recomeça do mesmo ponto.
+    autoSplit: true,
+    onSplit: (self) => {
+      if (concluida) return;
+      return gsap.from(self.lines, {
+        yPercent: 110,
+        opacity: 0,
+        duration: 0.9,
+        ease: 'power3.out',
+        stagger: 0.1,
+        scrollTrigger: { trigger: el, start: INICIO_ENTRADA, once: true },
+        onComplete: () => {
+          concluida = true;
+          // Terminou: devolve o HTML original (sem linhas, sem aria-label extra, sem redivisão).
+          requestAnimationFrame(() => split.revert());
+        },
+      });
+    },
+  });
+}
+
+/** Filhos diretos entram em sequência, subindo pouco. */
+function cascata(el: HTMLElement): void {
+  const itens = Array.from(el.children);
+  if (itens.length === 0) return;
+  gsap.from(itens, {
+    y: 28,
+    opacity: 0,
+    duration: 0.7,
+    ease: 'power3.out',
+    stagger: 0.1,
+    clearProps: 'transform,opacity',
+    scrollTrigger: { trigger: el, start: INICIO_ENTRADA, once: true },
+  });
+}
+
+/**
+ * Parallax leve na imagem (filho), nunca no contêiner `[data-anim]`, que tem overflow hidden.
+ * A imagem é ampliada um pouco para as bordas não aparecerem ao deslocar ±8%.
+ */
+function parallax(el: HTMLElement): void {
+  const imagem = el.querySelector('img');
+  if (!imagem) return;
+  gsap.fromTo(
+    imagem,
+    { yPercent: -8, scale: 1.2 },
+    {
+      yPercent: 8,
+      scale: 1.2,
+      ease: 'none',
+      scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true },
+    },
+  );
+}
+
+const EXECUTORES: Record<TipoAnimacao, (el: HTMLElement) => void> = {
+  'reveal-lines': revelarLinhas,
+  stagger: cascata,
+  parallax,
+};
+
+function animarEntradas({ modo, doc }: ContextoMotion): void {
+  doc.querySelectorAll<HTMLElement>('[data-anim]').forEach((el) => {
+    const tipo = el.dataset.anim ?? '';
+    if (ehTipoAnimacao(tipo) && animacaoAtiva(modo, tipo)) EXECUTORES[tipo](el);
+  });
 }

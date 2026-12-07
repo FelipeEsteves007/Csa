@@ -154,9 +154,10 @@
   - Pronto quando: Lenis + ScrollTrigger sincronizados; com `prefers-reduced-motion` nada de Lenis/pin; abaixo de um breakpoint móvel, pins/horizontal desativados; página continua legível com JS desligado.
   - CA: CA15
 
-- [ ] **T041 [P] Revelação de títulos e entradas em cascata**
+- [x] **T041 [P] Revelação de títulos e entradas em cascata**
   - Dep.: T040
-  - Pronto quando: títulos revelam por linha (R2), cards/ícones entram em cascata; usa só `transform`/`opacity`.
+  - Arquivos: `src/scripts/motion.ts` (ou módulo de animações registrado por `registrarAnimacao`), CSS de estado inicial em `src/styles/global.css`
+  - Pronto quando: títulos revelam por linha (R2), cards/ícones entram em cascata; foto da Sobre com leve parallax (`data-anim="parallax"`, design §2.2 — incluído em 2026-12-07, não tinha tarefa); usa só `transform`/`opacity`; com reduced-motion ou sem JS tudo visível e parado.
   - CA: CA12
 
 - [ ] **T042 [P] Faixa horizontal dos destaques (desktop)**

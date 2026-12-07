@@ -19,6 +19,18 @@ const urlCanonica = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* T041: antes da primeira pintura, esconde só os [data-anim] do Hero (global.css) enquanto o
+        motion.ts não aplica o estado inicial (evita aparecer, sumir e animar). Sem JS não roda; em
+        reduced-motion não marca. Rede de segurança: se o motion não carregar, reaparece em 2,5s. */}
+    <script is:inline>
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var raiz = document.documentElement;
+        raiz.setAttribute('data-motion-carregando', '');
+        setTimeout(function () {
+          raiz.removeAttribute('data-motion-carregando');
+        }, 2500);
+      }
+    </script>
     <Font cssVariable="--font-inter" preload={[{ weight: 400, style: 'normal' }]} />
     <Font cssVariable="--font-fraunces" preload={[{ weight: 600, style: 'normal' }]} />
     <title>{title}</title>

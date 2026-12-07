@@ -118,6 +118,21 @@ a {
   box-shadow: none;
 }
 
+/* T041: máscara de cada linha revelada (criada pelo motion.ts só durante a animação) com folga
+   para descendentes e itálico não serem cortados; as margens negativas anulam a folga no layout. */
+.cm-linha-mask {
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+  padding-inline-end: 0.15em;
+  margin-inline-end: -0.15em;
+}
+
+/* T041: só o Hero, só enquanto o script do <head> marca o atributo (com JS, sem reduced-motion);
+   motion.ts remove ao aplicar o estado inicial das animações, ou o próprio script em 2,5s. */
+html[data-motion-carregando] #inicio [data-anim] {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
