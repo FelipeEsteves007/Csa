@@ -128,6 +128,7 @@ const itens = lojas.map((entrada) => {
     overflow: hidden;
     border-radius: var(--cm-raio-card);
     background-color: var(--cm-laranja);
+    background-image: var(--cm-degrade-laranja);
     color: var(--cm-marrom);
   }
 
@@ -198,11 +199,13 @@ const itens = lojas.map((entrada) => {
      Instagram fica contornado em marrom. Contorno de foco marrom: o laranja-queimado não contrasta com o card. */
   .loja__contatos :global(.botao-whatsapp) {
     background-color: var(--cm-marrom);
+    background-image: none;
     color: var(--cm-branco);
   }
 
   .loja__contatos :global(.botao-whatsapp:hover) {
     background-color: var(--cm-marrom);
+    filter: none;
     color: var(--cm-branco);
     text-decoration: underline;
   }

@@ -33,6 +33,7 @@ import { rotulos } from '../../data/site';
     border: 0;
     border-radius: var(--cm-raio-pilula);
     background-color: var(--cm-laranja);
+    background-image: var(--cm-degrade-laranja);
     color: var(--cm-marrom);
     box-shadow: 0 4px 12px color-mix(in srgb, var(--cm-marrom) 30%, transparent);
     cursor: pointer;
@@ -44,8 +45,9 @@ import { rotulos } from '../../data/site';
     height: 1.75rem;
   }
 
+  /* Hover clareia por filter: o degradê (background-image) cobriria uma troca de background-color. */
   .fab-whatsapp:hover {
-    background-color: var(--cm-laranja-claro);
+    filter: brightness(1.08);
     transform: scale(1.05);
   }
 

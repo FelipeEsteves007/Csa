@@ -14,7 +14,7 @@ type MotionModule = {
   animacaoAtiva: (modo: Modo, tipo: string) => boolean;
   CORES_FUNDO: readonly string[];
   ehCorFundo: (valor: string) => boolean;
-  opacidadesFundo: (cor: CorFundo) => Record<CorFundo, number>;
+  opacidadesFundo: (cor: CorFundo) => Record<string, number>;
 };
 
 async function carregar(): Promise<Partial<MotionModule>> {
@@ -47,14 +47,14 @@ describe('T043 — tipo de animação "fundo"', () => {
 });
 
 describe('T043 — CORES_FUNDO e ehCorFundo', () => {
-  it('CORES_FUNDO é pessego, creme, marrom (nessa ordem)', async () => {
+  it('CORES_FUNDO começa por pessego, creme (nessa ordem); marrom, se existir, vem por último', async () => {
     const { CORES_FUNDO } = await carregar();
-    expect(CORES_FUNDO).toEqual(['pessego', 'creme', 'marrom']);
+    expect([['pessego', 'creme'], ['pessego', 'creme', 'marrom']]).toContainEqual([...CORES_FUNDO!]);
   });
 
-  it('aceita as três cores', async () => {
+  it('aceita pêssego e creme', async () => {
     const { ehCorFundo } = await carregar();
-    for (const c of ['pessego', 'creme', 'marrom']) expect(ehCorFundo!(c), c).toBe(true);
+    for (const c of ['pessego', 'creme']) expect(ehCorFundo!(c), c).toBe(true);
   });
 
   it('rejeita vazio, cor desconhecida e variação de caixa', async () => {
@@ -63,20 +63,39 @@ describe('T043 — CORES_FUNDO e ehCorFundo', () => {
   });
 });
 
-describe('T043 — opacidadesFundo (camadas empilhadas)', () => {
+// Correção pós-T043: o palco só alterna entre fundos CLAROS. Seção marrom (Lojas) tem fundo sólido próprio
+// e entra como cortina; se a camada marrom existir, nunca passa de 0. A forma fica a critério do dev.
+describe('T043 — opacidadesFundo (camadas empilhadas, só fundos claros)', () => {
+  const marrom = (o: Record<string, number>): number => o.marrom ?? 0;
+
   it('pessego: só a base', async () => {
     const { opacidadesFundo } = await carregar();
-    expect(opacidadesFundo!('pessego')).toEqual({ pessego: 1, creme: 0, marrom: 0 });
+    const o = opacidadesFundo!('pessego');
+    expect(o.pessego).toBe(1);
+    expect(o.creme).toBe(0);
+    expect(marrom(o)).toBe(0);
   });
 
   it('creme: base + creme', async () => {
     const { opacidadesFundo } = await carregar();
-    expect(opacidadesFundo!('creme')).toEqual({ pessego: 1, creme: 1, marrom: 0 });
+    const o = opacidadesFundo!('creme');
+    expect(o.pessego).toBe(1);
+    expect(o.creme).toBe(1);
+    expect(marrom(o)).toBe(0);
   });
 
-  it('marrom: base + marrom (creme some)', async () => {
+  it('a opacidade marrom é 0 (ou inexistente) para QUALQUER cor, inclusive "marrom"', async () => {
     const { opacidadesFundo } = await carregar();
-    expect(opacidadesFundo!('marrom')).toEqual({ pessego: 1, creme: 0, marrom: 1 });
+    for (const c of ['pessego', 'creme', 'marrom'] as CorFundo[]) expect(marrom(opacidadesFundo!(c)), c).toBe(0);
+  });
+
+  it('seção marrom não entra na mistura do palco: o resultado não tem nada visível além de pêssego/creme', async () => {
+    const { opacidadesFundo } = await carregar();
+    const o = opacidadesFundo!('marrom');
+    expect(o.pessego).toBe(1);
+    expect(o.creme).toBeGreaterThanOrEqual(0);
+    expect(o.creme).toBeLessThanOrEqual(1);
+    expect(marrom(o)).toBe(0);
   });
 
   it('pêssego é sempre 1 e os valores ficam entre 0 e 1', async () => {
@@ -89,5 +108,12 @@ describe('T043 — opacidadesFundo (camadas empilhadas)', () => {
         expect(v).toBeLessThanOrEqual(1);
       }
     }
+  });
+
+  it('misturar creme em qualquer proporção nunca produz marrom (interpolação pêssego↔creme)', async () => {
+    const { opacidadesFundo } = await carregar();
+    const a = opacidadesFundo!('pessego');
+    const b = opacidadesFundo!('creme');
+    for (let p = 0; p <= 1.0001; p += 0.1) expect(marrom({ marrom: (a.marrom ?? 0) + ((b.marrom ?? 0) - (a.marrom ?? 0)) * p })).toBe(0);
   });
 });

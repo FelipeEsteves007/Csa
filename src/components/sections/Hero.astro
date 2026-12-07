@@ -47,7 +47,16 @@ import logo from '../../assets/provisorio/provisorio-logo.svg';
     min-height: calc(100svh - var(--cm-altura-header));
     padding: var(--cm-espaco-4) var(--cm-espaco-2) var(--cm-espaco-2);
     background-color: var(--cm-pessego);
+    background-image: var(--cm-degrade-hero);
     color: var(--cm-marrom);
+  }
+
+  /* T044: com o palco de fundo ativo o Hero continua com o próprio degradê (aparência igual com e
+     sem motion); só a cor sólida some, como nas outras seções. O toque laranja-claro do degradê
+     fica no canto superior direito, longe do .hero__destaque (regra em tokens.css): se mudar a
+     ordem logo/título ou a largura do logo, refaça a conta de contraste. */
+  :global(html[data-fundo-ativo]) .hero {
+    background-image: var(--cm-degrade-hero);
   }
 
   .hero__conteudo {

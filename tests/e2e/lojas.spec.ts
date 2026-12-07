@@ -99,32 +99,31 @@ test.describe('T038 — lojas: estrutura e cores', () => {
     }
   });
 
-  // T043: com motion ativo a seção é transparente e o marrom vem do palco; o título é branco (contraste crítico).
-  test('com animação: seção transparente e camada marrom (--cm-marrom) ≥ 0,99 quando #lojas passa da metade da tela', async ({ page }) => {
+  // Correção pós-T043: com motion ativo, #lojas mantém o marrom sólido próprio (título branco, contraste crítico)
+  // e entra como cortina; a camada marrom do palco, se existir, fica sempre em 0.
+  test('com animação: #lojas tem o marrom sólido do token e a camada marrom do palco (se existir) fica em 0', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     await expect(page.locator('html')).toHaveAttribute('data-motion', /completo|movel/);
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    const marrom = await page.evaluate(() => {
-      const el = document.createElement('span');
-      el.style.backgroundColor = 'var(--cm-marrom)';
-      document.body.append(el);
-      const cor = getComputedStyle(el).backgroundColor;
-      el.remove();
-      return cor;
-    });
-    await expect(page.locator(SECAO)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    for (let i = 0; i < 3; i++) {
-      await page.evaluate((s) => {
-        const topo = document.querySelector(s)!.getBoundingClientRect().top - 0.4 * window.innerHeight;
-        window.scrollTo({ top: Math.max(0, window.scrollY + topo), behavior: 'instant' as ScrollBehavior });
-      }, SECAO);
-      await page.waitForTimeout(150);
+    const marrom = await corDoToken(page, '--cm-marrom');
+    await expect(page.locator(SECAO)).toHaveCSS('background-color', marrom);
+    for (const f of [0.9, 0.6, 0.4, 0]) {
+      for (let i = 0; i < 3; i++) {
+        await page.evaluate(
+          ({ s, f }) => {
+            const topo = document.querySelector(s)!.getBoundingClientRect().top - f * window.innerHeight;
+            window.scrollTo({ top: Math.max(0, window.scrollY + topo), behavior: 'instant' as ScrollBehavior });
+          },
+          { s: SECAO, f },
+        );
+        await page.waitForTimeout(150);
+      }
+      await expect(page.locator(SECAO)).toHaveCSS('background-color', marrom);
+      const camada = page.locator('[data-anim="fundo"] [data-fundo-camada="marrom"]');
+      if ((await camada.count()) > 0) {
+        expect(await camada.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(0.01);
+      }
     }
-    const camada = page.locator('[data-anim="fundo"] [data-fundo-camada="marrom"]');
-    await expect(camada).toHaveCSS('background-color', marrom);
-    await expect
-      .poll(() => camada.evaluate((el) => Number(getComputedStyle(el).opacity)), { timeout: 8000, intervals: [100, 200, 400] })
-      .toBeGreaterThanOrEqual(0.99);
   });
 
   test.describe('fundo sólido (reduced-motion e sem JS)', () => {

@@ -14,6 +14,20 @@
   --cm-marrom: #3A2318;
   --cm-branco: #FFFFFF;
 
+  /* Degradês (T044, DA-20): só entre cores vizinhas da paleta, aplicados como background-image
+     sobre o background-color sólido (fallback). Contraste no pior ponto (DA-15): nos claros e no
+     laranja o texto é marrom (pior ponto 4,84:1 no laranja). Regra do laranja-queimado: nenhum
+     texto laranja-queimado pode ficar sobre parada laranja-claro ou laranja, nem na transição
+     delas (queimado/laranja-claro = 1,95:1); sobre pêssego/creme ele tem >= 3,45:1.
+     Hero: o toque laranja-claro é um círculo no canto SUPERIOR direito; abaixo de 3:1 só nos
+     primeiros ~7,5rem do raio de 10rem. O título nunca chega lá: no celular fica abaixo do logo
+     (>= 9,5rem do topo) e no desktop à esquerda do logo (>= 15rem da borda direita).
+     Nunca animar background: a troca de fundo (T043) é só por opacidade das camadas. */
+  --cm-degrade-pessego: radial-gradient(ellipse at 0% 0%, var(--cm-creme) 0%, var(--cm-pessego) 60%);
+  --cm-degrade-creme: radial-gradient(ellipse at 100% 100%, var(--cm-pessego) 0%, var(--cm-creme) 60%);
+  --cm-degrade-hero: radial-gradient(circle at 100% 0%, var(--cm-laranja-claro) 0%, var(--cm-pessego) 10rem, var(--cm-creme) 100%);
+  --cm-degrade-laranja: linear-gradient(135deg, var(--cm-laranja-claro) 0%, var(--cm-laranja) 100%);
+
   /* Tipografia (T011; famílias em teste — DA-13). --font-* vêm de <Font> (astro.config.mjs) */
   --cm-fonte-titulo: var(--font-fraunces), Georgia, serif;
   --cm-fonte-texto: var(--font-inter), system-ui, sans-serif;

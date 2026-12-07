@@ -72,14 +72,14 @@ describe('T043 — palco de fundo', () => {
     expect(interno.replace(/<[^>]*>/g, '').trim()).toBe('');
   });
 
-  it('o palco tem três [data-fundo-camada]: pessego, creme, marrom (nessa ordem)', () => {
+  it('o palco tem as camadas pessego, creme (nessa ordem); uma camada marrom é opcional (Lojas tem fundo próprio)', () => {
     expect(palcos.length).toBeGreaterThan(0);
     const { interno } = elemento(limpo, palcos[0].index!);
     const camadas = [...interno.matchAll(/<[a-z][^>]*\sdata-fundo-camada\s*=\s*"([^"]*)"[^>]*>/gi)].map((m) => m[1]);
-    expect(camadas).toEqual(['pessego', 'creme', 'marrom']);
+    expect([['pessego', 'creme'], ['pessego', 'creme', 'marrom']]).toContainEqual(camadas);
   });
 
-  it('o palco tem só essas três camadas como filhos (nenhum outro elemento)', () => {
+  it('o palco tem só as camadas como filhos (nenhum outro elemento)', () => {
     expect(palcos.length).toBeGreaterThan(0);
     const { interno } = elemento(limpo, palcos[0].index!);
     let resto = interno;
@@ -92,7 +92,7 @@ describe('T043 — palco de fundo', () => {
       filhos++;
       resto = resto.slice(e.fim);
     }
-    expect(filhos).toBe(3);
+    expect([2, 3]).toContain(filhos);
   });
 });
 

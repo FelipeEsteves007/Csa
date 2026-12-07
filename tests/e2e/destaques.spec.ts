@@ -23,9 +23,28 @@ test.describe('T033 — destaques', () => {
 
     const cards = secao.locator('li[data-produto-id]');
     await expect(cards).toHaveCount(TOTAL);
+    // Desktop com faixa horizontal presa (data-motion="completo"): os cards da direita só entram na viewport
+    // ao rolar pela trava; as imagens são lazy, então o visitante só as "alcança" rolando até o card.
+    const faixaAtiva = (await page.locator('html').getAttribute('data-motion')) === 'completo';
+    if (faixaAtiva) {
+      // espera a rolagem da âncora assentar (Lenis) antes de avançar pela trava
+      await expect.poll(() => page.evaluate((s) => Math.abs(document.querySelector(s)!.getBoundingClientRect().top), SECAO), { timeout: 8000 }).toBeLessThan(120);
+    }
+    const cardNaViewport = (i: number) =>
+      cards.nth(i).evaluate((el) => {
+        const b = el.getBoundingClientRect();
+        return b.width > 0 && b.left >= -1 && b.right <= window.innerWidth + 1;
+      });
     for (let i = 0; i < TOTAL; i++) {
+      if (faixaAtiva) {
+        for (let passo = 0; passo < 80 && !(await cardNaViewport(i)); passo++) {
+          await page.evaluate(() => window.scrollBy({ top: 120, behavior: 'instant' as ScrollBehavior }));
+          await page.waitForTimeout(50);
+        }
+        expect(await cardNaViewport(i), `card ${i} não entrou na viewport ao rolar pela trava`).toBe(true);
+      }
       const img = cards.nth(i).locator('img');
-      await img.scrollIntoViewIfNeeded();
+      if (!faixaAtiva) await img.scrollIntoViewIfNeeded();
       await expect(img).toBeVisible();
       await expect
         .poll(() => img.evaluate((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0))

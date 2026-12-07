@@ -1,6 +1,9 @@
 ---
-// T043 — Palco do fundo animado (SPEC CA12; design §2.2): fixo atrás de todo o conteúdo, com três
-// camadas empilhadas cuja opacidade o motion.ts muda pela rolagem. Decorativo (aria-hidden, sem texto).
+// T043 — Palco do fundo animado (SPEC CA12; design §2.2): fixo atrás de todo o conteúdo. O motion.ts só
+// muda a opacidade das camadas claras (pêssego e creme) pela rolagem. Decorativo (aria-hidden, sem texto).
+// Seções marrons (Lojas) não passam pelo palco: mantêm o próprio fundo sólido e entram por cima como
+// cortina (o palco tem uma cor só para a tela inteira; marrom nele apagaria a seção clara). A camada
+// marrom fica fixa em opacidade 0 (o motion não a controla).
 // Sem JS ou em reduced-motion fica escondido e cada seção mostra sua cor sólida; só aparece quando o
 // motion marca `<html data-fundo-ativo>`, que também deixa as seções com fundo transparente.
 ---
@@ -35,22 +38,34 @@
     inset: 0;
   }
 
+  /* T044: degradê fixo dentro da camada (só a opacidade da camada muda). */
   .fundo__camada--pessego {
     background-color: var(--cm-pessego);
+    background-image: var(--cm-degrade-pessego);
   }
 
   .fundo__camada--creme {
     background-color: var(--cm-creme);
+    background-image: var(--cm-degrade-creme);
     opacity: 0;
   }
 
+  /* Nunca aparece: seção marrom tem fundo próprio (ver acima). Marrom sólido, sem degradê. */
   .fundo__camada--marrom {
     background-color: var(--cm-marrom);
     opacity: 0;
   }
 
-  /* Com o palco ativo, a cor vem dele: as seções deixam o fundo sólido (mantido sem JS/reduzido). */
+  /* Com o palco ativo, a cor das seções claras vem dele: elas deixam o fundo (cor e degradê, mantidos
+     sem JS/reduzido). O Hero mantém o próprio degradê (Hero.astro, regra mais específica que esta). */
   :global(html[data-fundo-ativo] main section[data-fundo]) {
     background-color: transparent;
+    background-image: none;
+  }
+
+  /* Seção marrom (Lojas) mantém o marrom sólido e cobre o palco como cortina ao subir. */
+  :global(html[data-fundo-ativo] main section[data-fundo][data-fundo='marrom']) {
+    background-color: var(--cm-marrom);
+    background-image: none;
   }
 </style>

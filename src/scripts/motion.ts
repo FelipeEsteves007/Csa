@@ -5,7 +5,7 @@
 // As animações de entrada/faixa/fundo (T041–T043) entram por `registrarAnimacao`.
 // T041: revelação de títulos por linha, cascata e parallax leve, declarados por `data-anim`.
 // T042: faixa horizontal dos Destaques (pin + scrub), só no modo completo.
-// T043: transição de fundo entre seções (pêssego → creme → marrom) por opacidade de camadas fixas.
+// T043: transição de fundo entre seções (pêssego ↔ creme) por opacidade de camadas fixas; Lojas (marrom) entra como cortina.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -57,8 +57,11 @@ export function animacaoAtiva(modo: ModoMotion, tipo: string): boolean {
   return tipo === 'parallax' ? modo === 'completo' : true;
 }
 
-/** T043: cores de fundo das seções (`data-fundo`), na ordem das camadas do palco (de baixo para cima). */
-export const CORES_FUNDO = ['pessego', 'creme', 'marrom'] as const;
+/**
+ * T043: cores que o palco mistura, na ordem das camadas (de baixo para cima). Só fundos claros: seções
+ * `data-fundo="marrom"` (Lojas) têm fundo sólido próprio e entram como cortina, fora da mistura.
+ */
+export const CORES_FUNDO = ['pessego', 'creme'] as const;
 export type CorFundo = (typeof CORES_FUNDO)[number];
 
 export function ehCorFundo(valor: string): valor is CorFundo {
@@ -66,11 +69,11 @@ export function ehCorFundo(valor: string): valor is CorFundo {
 }
 
 /**
- * T043: opacidade de cada camada para mostrar `cor`. Pêssego é a base (sempre 1); creme e marrom ficam
- * por cima e só uma delas aparece por vez.
+ * T043: opacidade de cada camada para mostrar `cor`. Pêssego é a base (sempre 1); creme fica por cima.
+ * Cor fora do palco (ex.: marrom) não acende nada além da base.
  */
 export function opacidadesFundo(cor: CorFundo): Record<CorFundo, number> {
-  return { pessego: 1, creme: cor === 'creme' ? 1 : 0, marrom: cor === 'marrom' ? 1 : 0 };
+  return { pessego: 1, creme: cor === 'creme' ? 1 : 0 };
 }
 
 const animacoes: Animacao[] = [];
@@ -364,16 +367,17 @@ function animarEntradas({ modo, doc }: ContextoMotion): void {
 
 // ---------------------------------------------------------------------------------------------
 // T043 — transição de fundo entre seções. O palco `[data-anim="fundo"]` (FundoPalco.astro) fica fixo
-// atrás do conteúdo com três camadas empilhadas (pêssego, creme, marrom); só a opacidade delas muda.
+// atrás do conteúdo com duas camadas empilhadas (pêssego, creme); só a opacidade delas muda. Seções
+// marrons ficam fora da mistura (o palco segue com a última cor clara) e mantêm o próprio fundo sólido.
 // Sem JS ou em reduzido o palco fica escondido e cada seção mantém sua cor sólida (CSS). Com o fundo
-// montado, `<html data-fundo-ativo>` mostra o palco e deixa as seções transparentes.
+// montado, `<html data-fundo-ativo>` mostra o palco e deixa as seções claras transparentes.
 
 /**
  * A troca para a cor de uma seção começa com o topo dela em 85% da altura da tela (como as entradas):
  * a seção anterior, se for mais baixa que a tela, mantém a cor dela enquanto ocupa a maior parte da vista...
  */
 const FUNDO_INICIO = 0.85;
-/** ...e termina com o topo em 60% da altura: antes do meio da tela (texto branco da Lojas, contraste). */
+/** ...e termina com o topo em 60% da altura: a seção clara seguinte já domina a tela antes de chegar ao meio. */
 const FUNDO_FIM = 0.6;
 
 /** Progresso (0–1) da troca de fundo de uma seção, pela posição do topo dela na tela. */
