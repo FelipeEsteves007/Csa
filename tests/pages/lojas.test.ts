@@ -62,6 +62,7 @@ function card(id: string): string {
 
 const texto = (h: string) =>
   h
+    .replace(/<br\s*\/?>/gi, ' ')
     .replace(/<[^>]*>/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&#39;|&apos;/g, "'")
@@ -92,7 +93,15 @@ describe('T038 — Lojas: seção na página', () => {
     expect(lojasSecao, 'export `lojasSecao` ausente em site.ts').toBeDefined();
     const h2 = [...secao().matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)];
     expect(h2).toHaveLength(1);
-    expect(texto(h2[0][1])).toBe(lojasSecao!.titulo);
+    // titulo pode conter "\n" (quebra da referência); compara normalizado.
+    expect(texto(h2[0][1])).toBe(lojasSecao!.titulo.replace(/\s+/g, ' ').trim());
+  });
+
+  it('T081: h2 = "Visite uma de nossas lojas." e o subtítulo aparece na seção', () => {
+    const h2 = [...secao().matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)];
+    expect(h2).toHaveLength(1);
+    expect(texto(h2[0][1])).toBe('Visite uma de nossas lojas.');
+    expect(texto(secao())).toContain('Escolha a mais perto de você e fale direto com ela pelo WhatsApp.');
   });
 
   it('um card <article data-loja> por loja, na ordem de `ordem`', () => {

@@ -4,8 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 // T043 — Palco e declaração de fundo no HTML publicado (SPEC CA12; design §2.2).
-//   - exatamente um palco [data-anim="fundo"], aria-hidden, fora de <main>, sem texto, com 3 camadas;
-//   - cada <section> de <main> declara data-fundo (pessego|creme|marrom) no próprio <section>.
+//   - exatamente um palco [data-anim="fundo"], aria-hidden, fora de <main>, sem texto, só com as camadas claras;
+//   - cada <section> de <main> declara data-fundo no próprio <section>.
+// T081 (DA-22, paleta nova): camadas do palco linho (base) e papel; seções escuras = cacau (fundo próprio, cortina);
+// o Hero segue pessego até a T082 (fundo próprio, fora da mistura).
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIST_INDEX = join(RAIZ, 'dist', 'index.html');
@@ -18,13 +20,14 @@ const main = abreMain >= 0 && fechaMain > abreMain ? limpo.slice(abreMain, fecha
 
 const ESPERADO: Record<string, string> = {
   inicio: 'pessego',
-  sobre: 'creme',
-  destaques: 'pessego',
-  parceiros: 'creme',
-  pagamento: 'pessego',
-  depoimentos: 'creme',
-  lojas: 'marrom',
+  sobre: 'papel',
+  destaques: 'cacau',
+  parceiros: 'linho',
+  pagamento: 'cacau',
+  depoimentos: 'papel',
+  lojas: 'linho',
 };
+const CORES_VALIDAS = ['linho', 'papel', 'cacau', 'pessego'];
 
 /** Tag de abertura + conteúdo interno de um elemento, por contagem de profundidade da mesma tag. */
 function elemento(fonte: string, inicio: number): { abertura: string; interno: string; fim: number } {
@@ -72,11 +75,11 @@ describe('T043 — palco de fundo', () => {
     expect(interno.replace(/<[^>]*>/g, '').trim()).toBe('');
   });
 
-  it('o palco tem as camadas pessego, creme (nessa ordem); uma camada marrom é opcional (Lojas tem fundo próprio)', () => {
+  it('T081: o palco tem as camadas linho, papel (nessa ordem) e nenhuma escura (seções cacau têm fundo próprio)', () => {
     expect(palcos.length).toBeGreaterThan(0);
     const { interno } = elemento(limpo, palcos[0].index!);
     const camadas = [...interno.matchAll(/<[a-z][^>]*\sdata-fundo-camada\s*=\s*"([^"]*)"[^>]*>/gi)].map((m) => m[1]);
-    expect([['pessego', 'creme'], ['pessego', 'creme', 'marrom']]).toContainEqual(camadas);
+    expect(camadas).toEqual(['linho', 'papel']);
   });
 
   it('o palco tem só as camadas como filhos (nenhum outro elemento)', () => {
@@ -92,7 +95,7 @@ describe('T043 — palco de fundo', () => {
       filhos++;
       resto = resto.slice(e.fim);
     }
-    expect([2, 3]).toContain(filhos);
+    expect(filhos).toBe(2);
   });
 });
 
@@ -102,10 +105,10 @@ describe('T043 — data-fundo nas seções', () => {
   });
 
   it('toda <section> de <main> tem data-fundo com cor válida', () => {
-    for (const s of sections) expect(['pessego', 'creme', 'marrom'], s).toContain(attr(s, 'data-fundo'));
+    for (const s of sections) expect(CORES_VALIDAS, s).toContain(attr(s, 'data-fundo'));
   });
 
-  it('as cores seguem o mapa: inicio, destaques, pagamento = pessego; sobre, parceiros, depoimentos = creme; lojas = marrom', () => {
+  it('as cores seguem o mapa: inicio = pessego (até a T082); sobre, depoimentos = papel; parceiros, lojas = linho; destaques, pagamento = cacau', () => {
     const ids = sections.map((s) => attr(s, 'id'));
     for (const obrigatoria of ['inicio', 'sobre', 'destaques', 'parceiros', 'pagamento', 'lojas']) {
       expect(ids, `section#${obrigatoria} ausente`).toContain(obrigatoria);

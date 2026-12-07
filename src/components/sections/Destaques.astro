@@ -1,36 +1,42 @@
 ---
-// T033 — Destaques (specs/design.md §1.2 e §2.2 item 03; CA01, CA05).
-// Lista estática, mobile-first: 1 coluna no celular, grade no desktop. Visível sem JS: `data-anim` só declara.
-// T042 (faixa horizontal com pin no desktop, gancho `data-destaques-faixa`): com `html[data-motion="completo"]` (só desktop, com JS e sem reduced-motion) a lista vira uma
-// linha de cards; o `data-anim="horizontal"` fica no palco (dentro da seção), o motion.ts prende a
-// seção inteira e desloca o `[data-faixa-trilho]`. Seção e trilho não têm `data-anim`: o pin deixa um
-// translateY na seção ao terminar e o trilho anda em translateX. Sem o atributo no <html>, nada muda.
-// Cards laranja com texto marrom (DA-15). Nenhum valor monetário (CA06). `descricaoCurta` não é exibida
-// enquanto for PENDENTE (DA-10). Sem botão de WhatsApp: produtos são só para ver (DA-7).
+// T033 + T081 — Destaques (specs/design.md §2.2 item 03; CA01, CA05; alvo visual specs/referencia/ `.feat`, DA-22).
+// Fundo cacau, texto linho. Lista estática, mobile-first: apresentação e, abaixo, 1 coluna no celular e grade no
+// desktop. Visível sem JS: `data-anim` só declara.
+// T042 (faixa horizontal com pin no desktop, gancho `data-destaques-faixa`): com `html[data-motion="completo"]` (só
+// desktop, com JS e sem reduced-motion) a apresentação e os cards viram UMA linha (como na referência: o texto
+// sai pela esquerda junto com os cards). O `data-anim="horizontal"` fica no palco (dentro da seção); o motion.ts
+// prende a seção inteira, desloca o `[data-faixa-trilho]` e enche a barra `[data-faixa-progresso]`. Seção e trilho
+// não têm `data-anim`: o pin deixa um translateY na seção ao terminar e o trilho anda em translateX.
+// Cards alternam dois formatos (canto arredondado grande / arco no topo) e duas alturas, como na referência.
+// Nenhum valor monetário (CA06). `descricaoCurta` não é exibida enquanto for PENDENTE (DA-10). Sem botão nem
+// link de contato: produtos são só para ver (DA-7).
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import { destaquesSecao } from '../../data/site';
 
 const produtos = (await getCollection('produtos')).sort((a, b) => a.data.ordem - b.data.ordem);
-const { titulo, subtitulo } = destaquesSecao;
+const { titulo, subtitulo, dica } = destaquesSecao;
 ---
 
-<section id="destaques" data-fundo="pessego" class="destaques" aria-labelledby="destaques-titulo">
+<section id="destaques" data-fundo="cacau" class="destaques" aria-labelledby="destaques-titulo">
   <div class="destaques__palco" data-anim="horizontal">
-    <div class="destaques__conteudo">
-      <div class="destaques__cabecalho">
-        <h2 id="destaques-titulo" class="destaques__titulo" data-anim="reveal-lines">{titulo}</h2>
-        {subtitulo && <p class="destaques__subtitulo">{subtitulo}</p>}
-      </div>
+    <div class="destaques__janela">
       <div class="destaques__trilho" data-faixa-trilho>
+        <div class="destaques__intro">
+          <h2 id="destaques-titulo" class="destaques__titulo" data-anim="reveal-lines">{titulo}</h2>
+          {subtitulo && <p class="destaques__subtitulo">{subtitulo}</p>}
+          <p class="destaques__dica">{dica}</p>
+        </div>
         <ul class="destaques__lista" data-destaques-faixa data-anim="stagger">
           {
-            produtos.map(({ id, data }) => (
-              <li class="destaques__card" data-produto-id={id}>
-                <Image class="destaques__imagem" src={data.imagem} alt={data.nome} width={640} loading="lazy" />
+            produtos.map(({ id, data }, indice) => (
+              <li class:list={['destaques__card', { 'destaques__card--alto': indice % 2 === 1 }]} data-produto-id={id}>
+                <div class="destaques__midia">
+                  <Image class="destaques__imagem" src={data.imagem} alt={data.nome} width={640} loading="lazy" />
+                </div>
                 <div class="destaques__corpo">
-                  <p class="destaques__categoria">{data.categoria}</p>
                   <h3 class="destaques__nome">{data.nome}</h3>
+                  <p class="destaques__categoria">{data.categoria}</p>
                 </div>
               </li>
             ))
@@ -38,106 +44,129 @@ const { titulo, subtitulo } = destaquesSecao;
         </ul>
       </div>
     </div>
+    <div class="destaques__progresso" aria-hidden="true"><span data-faixa-progresso></span></div>
   </div>
 </section>
 
 <style>
-  /* Fundo pêssego: separa visualmente do Sobre (creme) e dá base quente aos cards laranja. */
+  /* Fundo cacau sólido (sem degradê), texto linho (13,5:1). */
   .destaques {
-    padding: var(--cm-espaco-8) var(--cm-espaco-2);
-    background-color: var(--cm-pessego);
-    background-image: var(--cm-degrade-pessego);
-    color: var(--cm-marrom);
+    --destaques-margem: clamp(1rem, 4vw, 3.5rem);
+
+    position: relative;
+    padding: var(--cm-espaco-8) var(--destaques-margem);
+    background-color: var(--cm-cacau);
+    color: var(--cm-linho);
   }
 
-  .destaques__conteudo {
+  .destaques__trilho {
     display: flex;
     flex-direction: column;
-    gap: var(--cm-espaco-4);
+    gap: var(--cm-espaco-6);
     width: 100%;
     max-width: var(--cm-largura-max);
     margin-inline: auto;
   }
 
-  .destaques__cabecalho {
+  .destaques__intro {
     display: flex;
     flex-direction: column;
-    gap: var(--cm-espaco-1);
+    align-items: flex-start;
+    gap: var(--cm-espaco-3);
+    min-width: 0;
   }
 
   .destaques__titulo {
-    font-family: var(--cm-fonte-titulo);
-    font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    max-width: 12ch;
+    font-size: clamp(2.75rem, 1.6rem + 4.6vw, 6.25rem);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+    color: var(--cm-linho);
   }
 
   .destaques__subtitulo {
-    max-width: var(--cm-largura-texto);
+    max-width: 38ch;
     font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  /* Só faz sentido na faixa horizontal (computador com animação). */
+  .destaques__dica {
+    display: none;
+    margin-top: var(--cm-espaco-2);
+    color: var(--cm-laranja);
+    font-size: 0.875rem;
+    font-weight: 600;
   }
 
   .destaques__lista {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--cm-espaco-3);
+    gap: var(--cm-espaco-6) var(--cm-espaco-4);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* Card laranja, texto marrom (DA-15). */
   .destaques__card {
     display: flex;
     flex-direction: column;
     min-width: 0;
+  }
+
+  /* Canto inferior direito bem arredondado; no card alto, arco no topo (referência). */
+  .destaques__midia {
     overflow: hidden;
-    border-radius: var(--cm-raio-card);
-    background-color: var(--cm-laranja);
-    background-image: var(--cm-degrade-laranja);
-    color: var(--cm-marrom);
+    aspect-ratio: 4 / 5;
+    border-radius: 0.375rem 0.375rem 8rem 0.375rem;
+    background-color: var(--cm-cafe);
+    box-shadow: 0 2.5rem 5rem -1.875rem color-mix(in srgb, var(--cm-cafe) 85%, transparent);
+  }
+
+  .destaques__card--alto .destaques__midia {
+    border-radius: 999px 999px 0.375rem 0.375rem;
   }
 
   .destaques__imagem {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
+    height: 100%;
     object-fit: cover;
+    transform: scale(1.08);
+    transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .destaques__card:hover .destaques__imagem {
+    transform: scale(1.02);
   }
 
   .destaques__corpo {
     display: flex;
-    flex: 1 1 auto;
     flex-direction: column;
-    align-items: flex-start;
-    gap: var(--cm-espaco-1);
-    padding: var(--cm-espaco-3);
-  }
-
-  .destaques__categoria {
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    gap: 0.375rem;
+    padding: var(--cm-espaco-3) 0.25rem 0;
   }
 
   .destaques__nome {
-    font-family: var(--cm-fonte-titulo);
-    font-size: 1.375rem;
-    font-weight: 600;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
     overflow-wrap: anywhere;
+  }
+
+  .destaques__categoria {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .destaques__progresso {
+    display: none;
   }
 
   @media (min-width: 40rem) {
     .destaques__lista {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 48rem) {
-    .destaques {
-      padding-inline: var(--cm-espaco-4);
     }
   }
 
@@ -147,25 +176,87 @@ const { titulo, subtitulo } = destaquesSecao;
     }
   }
 
-  /* T042 — faixa horizontal (só no modo completo, ver motion.ts). A seção (presa) corta o que passa da
-     tela (CA14: sem rolagem horizontal da página); a linha de cards tem a largura do conteúdo e
-     o JS a desloca até o último card encostar na borda direita do contêiner. A largura do card
-     também respeita a altura da tela, para a seção presa caber inteira na viewport. */
+  @media (prefers-reduced-motion: reduce) {
+    .destaques__imagem {
+      transition: none;
+    }
+  }
+
+  /* T042 — faixa horizontal (só no modo completo, ver motion.ts). A seção (presa) ocupa a tela e corta o que
+     passa dela (CA14: sem rolagem horizontal da página); apresentação + cards formam uma linha com a largura do
+     conteúdo, e o JS a desloca até o último card encostar na margem direita. A largura do card também respeita a
+     altura da tela, para a seção presa caber inteira abaixo do header: imagem 4:5 (altura 1,25 × largura) + texto
+     (~6rem) + desnível entre cards (8vh) + header e barra (~8,5rem). */
   :global(html[data-motion='completo']) .destaques {
+    --destaques-card: clamp(13rem, min(28vw, calc((92vh - 14.5rem) / 1.25)), 26rem);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: var(--cm-altura-header) 0 var(--cm-espaco-6);
     overflow: clip;
   }
 
   :global(html[data-motion='completo']) .destaques__trilho {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 3rem);
     width: max-content;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: var(--destaques-margem);
+  }
+
+  :global(html[data-motion='completo']) .destaques__intro {
+    flex: 0 0 min(32rem, 80vw);
+    padding-right: 4vw;
+  }
+
+  :global(html[data-motion='completo']) .destaques__dica {
+    display: inline-block;
   }
 
   :global(html[data-motion='completo']) .destaques__lista {
     display: flex;
     flex-wrap: nowrap;
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 3rem);
   }
 
   :global(html[data-motion='completo']) .destaques__card {
     flex: 0 0 auto;
-    width: clamp(14rem, min(34vw, calc((100vh - 20rem) * 1.1)), 28rem);
+    width: var(--destaques-card);
+    margin-top: 8vh;
+  }
+
+  /* Alto: mais estreito e com arco (3 : 4,4), mesma altura de imagem; sobe em vez de descer. */
+  :global(html[data-motion='completo']) .destaques__card--alto {
+    width: calc(var(--destaques-card) * 0.85);
+    margin-top: 0;
+    margin-bottom: 8vh;
+  }
+
+  :global(html[data-motion='completo']) .destaques__card--alto .destaques__midia {
+    aspect-ratio: 3 / 4.4;
+  }
+
+  :global(html[data-motion='completo']) .destaques__progresso {
+    display: block;
+    position: absolute;
+    right: var(--destaques-margem);
+    bottom: var(--cm-espaco-4);
+    left: var(--destaques-margem);
+    height: 1px;
+    background-color: color-mix(in srgb, var(--cm-linho) 14%, transparent);
+  }
+
+  .destaques__progresso span {
+    display: block;
+    height: 100%;
+    background-color: var(--cm-laranja);
+    transform: scaleX(0);
+    transform-origin: left;
   }
 </style>

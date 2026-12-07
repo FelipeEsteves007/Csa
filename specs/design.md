@@ -26,7 +26,9 @@ Valores aproximados extraídos das imagens do Instagram; ajustar quando chegar o
 | `--cm-marrom` | `#3A2318` | Texto principal, seção de lojas, botões secundários |
 | `--cm-branco` | `#FFFFFF` | Texto sobre laranja/marrom |
 
-Aplicação (conforme mockup A2 aprovado):
+> **Substituído pela Fase 8 (DA-22, 2026-12-07):** a aplicação abaixo é a do mockup A2. Hoje vale a página de referência aprovada (`specs/referencia/`): header/footer café, Destaques e Pagamento em cacau com texto linho, Sobre/Depoimentos em papel, Parceiros/Lojas em linho com cards papel; laranja só em pílulas/destaques com texto marrom (DA-15 mantida).
+
+Aplicação (conforme mockup A2 aprovado — histórico):
 - Menu superior em laranja com **texto marrom** (DA-15).
 - Hero em pêssego, título marrom com destaque em laranja.
 - Botão principal (WhatsApp) laranja com **texto marrom**; secundário marrom com texto branco.
@@ -73,7 +75,7 @@ Ordem das seções **(proposta — em teste, ver DA-13)**:
 | 04 | **Parceiros** | Logos entram em cascata; ao focar um parceiro, seus produtos aparecem. | R2 |
 | 05 | **Pagamento, entrega e montagem** | Ícones/itens entram em cascata. | R2 |
 | 06 | **Depoimentos** | Cards em cascata ou carrossel. **[DA-1]** | R2 |
-| 07 | **Lojas** | Fundo transiciona para marrom; três cards de loja entram em sequência; mapa sob demanda. | R1, R3 |
+| 07 | **Lojas** | Fundo linho (Fase 8; antes: transição para marrom); três cards de loja entram em sequência; mapa sob demanda. | R1, R3 |
 | — | **Rodapé** | Estático. | — |
 
 ### 2.3 Regras de movimento

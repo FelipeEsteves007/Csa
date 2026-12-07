@@ -20,4 +20,18 @@ describe('site.lojasSecao', () => {
     if (s?.subtitulo !== undefined) expect(s.subtitulo.trim()).not.toBe('');
     if (s?.eyebrow !== undefined) expect(s.eyebrow.trim()).not.toBe('');
   });
+
+  // T081 — textos decididos pelo usuário. O título pode conter "\n" (quebra de linha da referência,
+  // renderizada como <br>); o teste compara o texto com espaços/quebras normalizados.
+  it('T081: título = "Visite uma de nossas lojas." (quebra de linha normalizada)', () => {
+    expect(s?.titulo, '`lojasSecao.titulo` ausente').toBeDefined();
+    expect(s!.titulo!.replace(/\s+/g, ' ').trim()).toBe('Visite uma de nossas lojas.');
+  });
+
+  it('T081: subtítulo = "Escolha a mais perto de você e fale direto com ela pelo WhatsApp."', () => {
+    expect(s?.subtitulo, '`lojasSecao.subtitulo` ausente').toBeDefined();
+    expect(s!.subtitulo!.replace(/\s+/g, ' ').trim()).toBe(
+      'Escolha a mais perto de você e fale direto com ela pelo WhatsApp.',
+    );
+  });
 });

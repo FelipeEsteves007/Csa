@@ -16,7 +16,8 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const srcDir = join(RAIZ, 'src');
 const tokensPath = join(srcDir, 'styles', 'tokens.css');
 
-const PALETA = ['creme', 'pessego', 'laranja-claro', 'laranja', 'laranja-queimado', 'marrom', 'branco'];
+// T081: + cores da paleta da referência (T080, DA-22), já com contraste medido em tokens.test.ts.
+const PALETA = ['creme', 'pessego', 'laranja-claro', 'laranja', 'laranja-queimado', 'marrom', 'branco', 'cafe', 'cacau', 'linho', 'papel'];
 
 function semComentarios(texto: string): string {
   return texto.replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
@@ -233,13 +234,14 @@ describe('T044 — degradês aplicados (Hero, fundos, destaques) e presentes no 
   });
 
   // Fundos claros: cada componente usa o token do degradê da sua cor-base.
+  // T081 (DA-22): fundos claros na paleta nova (papel/linho). Destaques e Pagamento passaram a cacau sólido
+  // (seções escuras, sem degradê — verificado em "estados sem degradê no CSS publicado").
   const FUNDOS: Array<[string, string[], string[]]> = [
-    ['Sobre', ['sections', 'Sobre.astro'], ['creme']],
-    ['Destaques', ['sections', 'Destaques.astro'], ['pessego']],
-    ['Parceiros', ['sections', 'Parceiros.astro'], ['creme']],
-    ['Pagamento', ['sections', 'Pagamento.astro'], ['pessego']],
-    ['Depoimentos', ['sections', 'Depoimentos.astro'], ['creme']],
-    ['FundoPalco (camadas pêssego e creme)', ['layout', 'FundoPalco.astro'], ['pessego', 'creme']],
+    ['Sobre', ['sections', 'Sobre.astro'], ['papel']],
+    ['Parceiros', ['sections', 'Parceiros.astro'], ['linho']],
+    ['Depoimentos', ['sections', 'Depoimentos.astro'], ['papel']],
+    ['Lojas', ['sections', 'Lojas.astro'], ['linho']],
+    ['FundoPalco (camadas linho e papel)', ['layout', 'FundoPalco.astro'], ['linho', 'papel']],
   ];
   it.each(FUNDOS)('fundo claro: %s usa --cm-degrade-<cor-base>', (_nome, caminho, tokens) => {
     const css = semComentarios(ler(comp(...caminho)));
@@ -250,13 +252,12 @@ describe('T044 — degradês aplicados (Hero, fundos, destaques) e presentes no 
     }
   });
 
-  // Destaques laranja: botão, FAB, cards do seletor, cards de Destaques e de Lojas.
+  // Destaques laranja: botão, FAB e cards do seletor. T081: os cards de Destaques (sobre cacau) e de Lojas
+  // (papel) deixaram de ser laranja no novo visual (referência aprovada, DA-22).
   const LARANJAS: Array<[string, string[]]> = [
     ['WhatsAppButton', ['contact', 'WhatsAppButton.astro']],
     ['WhatsAppFab', ['layout', 'WhatsAppFab.astro']],
     ['StoreSelector (cards)', ['contact', 'StoreSelector.astro']],
-    ['Destaques (cards)', ['sections', 'Destaques.astro']],
-    ['Lojas (cards)', ['sections', 'Lojas.astro']],
   ];
   it.each(LARANJAS)('destaque laranja: %s usa --cm-degrade-laranja', (_nome, caminho) => {
     const css = semComentarios(ler(comp(...caminho)));
@@ -313,19 +314,19 @@ describe('T044 / DA-15 — estados sem degradê no CSS publicado', () => {
     }
   });
 
-  it('seção Lojas (e a camada marrom do palco, se existir) são marrom sólido, sem degradê que misture claros', () => {
+  // T081 (DA-22): as seções escuras agora são Destaques e Pagamento (cacau); Lojas passou a linho (clara).
+  it('seções escuras (.destaques, .pagamento) são cacau sólido, sem degradê; o palco não tem camada escura', () => {
     const css = cssDoBuild();
     for (const [nome, sel] of [
-      ['camada marrom', /\.fundo__camada--marrom/],
-      ['seção .lojas', /^\s*\.lojas\[[^\]]+\]\s*$/],
+      ['seção .destaques', /^\s*\.destaques\[[^\]]+\]\s*$/],
+      ['seção .pagamento', /^\s*\.pagamento\[[^\]]+\]\s*$/],
     ] as const) {
       const r = corpos(css, sel);
-      // a camada marrom do palco é opcional (Lojas tem fundo próprio); a seção .lojas é obrigatória
-      if (nome === 'camada marrom' && r.length === 0) continue;
       expect(r.length, `regra ${nome} ausente`).toBeGreaterThan(0);
-      expect(r.some((c) => /background-color\s*:\s*var\(--cm-marrom\)/.test(c)), `${nome}: fundo marrom sólido`).toBe(true);
+      expect(r.some((c) => /background-color\s*:\s*var\(--cm-cacau\)/.test(c)), `${nome}: fundo cacau sólido`).toBe(true);
       for (const c of r) expect(c, `${nome}: sem degradê`).not.toMatch(TEM_GRADIENTE);
     }
+    expect(corpos(css, /\.fundo__camada--(?:cacau|cafe|marrom)/), 'camada escura no palco').toEqual([]);
   });
 
   it('o Hero mantém o degradê com o palco ativo: regra html[data-fundo-ativo] .hero com --cm-degrade-hero, mais específica que a que zera as seções', () => {

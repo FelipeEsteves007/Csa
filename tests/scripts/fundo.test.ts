@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 // T043 — Transições de fundo entre seções (SPEC CA12; design §2.2). Lógica PURA de src/scripts/motion.ts.
 //   - 'fundo' é um tipo de animação: roda em completo e móvel, nunca em reduzido;
-//   - cores de fundo válidas: pessego, creme, marrom;
-//   - camadas empilhadas (pêssego embaixo, creme no meio, marrom em cima): só opacidade.
+//   - T081 (DA-22, paleta nova): o palco mistura só os fundos claros linho (base) e papel; seções escuras
+//     (cacau) e o Hero (pessego, até a T082) ficam fora da mistura, com fundo próprio;
+//   - camadas empilhadas (linho embaixo, papel em cima): só opacidade.
 // Import dinâmico: cada teste falha sozinho enquanto o export não existir.
 
 type Modo = 'reduzido' | 'movel' | 'completo';
-type CorFundo = 'pessego' | 'creme' | 'marrom';
+type CorFundo = 'linho' | 'papel' | 'cacau' | 'pessego';
 
 type MotionModule = {
   TIPOS_ANIMACAO: readonly string[];
@@ -47,73 +48,64 @@ describe('T043 — tipo de animação "fundo"', () => {
 });
 
 describe('T043 — CORES_FUNDO e ehCorFundo', () => {
-  it('CORES_FUNDO começa por pessego, creme (nessa ordem); marrom, se existir, vem por último', async () => {
+  it('T081: CORES_FUNDO = linho, papel (nessa ordem: base primeiro)', async () => {
     const { CORES_FUNDO } = await carregar();
-    expect([['pessego', 'creme'], ['pessego', 'creme', 'marrom']]).toContainEqual([...CORES_FUNDO!]);
+    expect([...CORES_FUNDO!]).toEqual(['linho', 'papel']);
   });
 
-  it('aceita pêssego e creme', async () => {
+  it('aceita linho e papel', async () => {
     const { ehCorFundo } = await carregar();
-    for (const c of ['pessego', 'creme']) expect(ehCorFundo!(c), c).toBe(true);
+    for (const c of ['linho', 'papel']) expect(ehCorFundo!(c), c).toBe(true);
   });
 
-  it('rejeita vazio, cor desconhecida e variação de caixa', async () => {
+  it('rejeita vazio, cor desconhecida, cor escura/fora da mistura e variação de caixa', async () => {
     const { ehCorFundo } = await carregar();
-    for (const c of ['', 'laranja', 'Creme', 'MARROM', ' pessego', 'pêssego', 'branco']) expect(ehCorFundo!(c), JSON.stringify(c)).toBe(false);
+    for (const c of ['', 'laranja', 'Linho', 'PAPEL', ' linho', 'cacau', 'cafe', 'marrom', 'pessego', 'creme', 'branco'])
+      expect(ehCorFundo!(c), JSON.stringify(c)).toBe(false);
   });
 });
 
-// Correção pós-T043: o palco só alterna entre fundos CLAROS. Seção marrom (Lojas) tem fundo sólido próprio
-// e entra como cortina; se a camada marrom existir, nunca passa de 0. A forma fica a critério do dev.
+// Correção pós-T043 (mantida na T081): o palco só alterna entre fundos CLAROS. Seção escura (cacau) tem fundo
+// sólido próprio e entra como cortina; nenhuma camada escura existe no palco.
 describe('T043 — opacidadesFundo (camadas empilhadas, só fundos claros)', () => {
-  const marrom = (o: Record<string, number>): number => o.marrom ?? 0;
+  const ESCURAS = ['cacau', 'cafe', 'marrom'];
+  const escura = (o: Record<string, number>): number => ESCURAS.reduce((soma, c) => soma + (o[c] ?? 0), 0);
 
-  it('pessego: só a base', async () => {
+  it('linho: só a base', async () => {
     const { opacidadesFundo } = await carregar();
-    const o = opacidadesFundo!('pessego');
-    expect(o.pessego).toBe(1);
-    expect(o.creme).toBe(0);
-    expect(marrom(o)).toBe(0);
+    const o = opacidadesFundo!('linho');
+    expect(o.linho).toBe(1);
+    expect(o.papel).toBe(0);
+    expect(escura(o)).toBe(0);
   });
 
-  it('creme: base + creme', async () => {
+  it('papel: base + papel', async () => {
     const { opacidadesFundo } = await carregar();
-    const o = opacidadesFundo!('creme');
-    expect(o.pessego).toBe(1);
-    expect(o.creme).toBe(1);
-    expect(marrom(o)).toBe(0);
+    const o = opacidadesFundo!('papel');
+    expect(o.linho).toBe(1);
+    expect(o.papel).toBe(1);
+    expect(escura(o)).toBe(0);
   });
 
-  it('a opacidade marrom é 0 (ou inexistente) para QUALQUER cor, inclusive "marrom"', async () => {
+  it('seção escura (cacau) não entra na mistura do palco: o resultado não tem nada visível além de linho/papel', async () => {
     const { opacidadesFundo } = await carregar();
-    for (const c of ['pessego', 'creme', 'marrom'] as CorFundo[]) expect(marrom(opacidadesFundo!(c)), c).toBe(0);
+    const o = opacidadesFundo!('cacau');
+    expect(o.linho).toBe(1);
+    expect(o.papel).toBeGreaterThanOrEqual(0);
+    expect(o.papel).toBeLessThanOrEqual(1);
+    expect(escura(o)).toBe(0);
   });
 
-  it('seção marrom não entra na mistura do palco: o resultado não tem nada visível além de pêssego/creme', async () => {
-    const { opacidadesFundo } = await carregar();
-    const o = opacidadesFundo!('marrom');
-    expect(o.pessego).toBe(1);
-    expect(o.creme).toBeGreaterThanOrEqual(0);
-    expect(o.creme).toBeLessThanOrEqual(1);
-    expect(marrom(o)).toBe(0);
-  });
-
-  it('pêssego é sempre 1 e os valores ficam entre 0 e 1', async () => {
+  it('linho é sempre 1 e os valores ficam entre 0 e 1', async () => {
     const { opacidadesFundo, CORES_FUNDO } = await carregar();
     for (const c of CORES_FUNDO as CorFundo[]) {
       const o = opacidadesFundo!(c);
-      expect(o.pessego, c).toBe(1);
+      expect(o.linho, c).toBe(1);
+      expect(escura(o), c).toBe(0);
       for (const v of Object.values(o)) {
         expect(v).toBeGreaterThanOrEqual(0);
         expect(v).toBeLessThanOrEqual(1);
       }
     }
-  });
-
-  it('misturar creme em qualquer proporção nunca produz marrom (interpolação pêssego↔creme)', async () => {
-    const { opacidadesFundo } = await carregar();
-    const a = opacidadesFundo!('pessego');
-    const b = opacidadesFundo!('creme');
-    for (let p = 0; p <= 1.0001; p += 0.1) expect(marrom({ marrom: (a.marrom ?? 0) + ((b.marrom ?? 0) - (a.marrom ?? 0)) * p })).toBe(0);
   });
 });

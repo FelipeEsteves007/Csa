@@ -209,7 +209,7 @@
   - Arquivos: `tokens.css`, `global.css`, `Header.astro`, `Footer.astro`, `ui/`
   - Pronto quando: paleta da referência em tokens (contraste AA medido; DA-15 mantida: nada de branco sobre laranja); header com o símbolo da loja, menu só Destaques + Lojas e botão "Fale com a loja"; footer sem slogan e sem logo gigante; botões no novo estilo. Demais seções continuam funcionando com a nova paleta.
 
-- [ ] **T081 Destaques, Lojas e demais seções no novo visual**
+- [x] **T081 Destaques, Lojas e demais seções no novo visual**
   - Dep.: T080
   - Pronto quando: Destaques e Lojas como na referência (Lojas: "Visite uma de nossas lojas." + "Escolha a mais perto de você e fale direto com ela pelo WhatsApp."); Sobre, Parceiros, Pagamento e Depoimentos restilizados no mesmo padrão; CA01–CA14 seguem passando.
 

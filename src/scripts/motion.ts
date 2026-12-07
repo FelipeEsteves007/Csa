@@ -5,7 +5,7 @@
 // As animações de entrada/faixa/fundo (T041–T043) entram por `registrarAnimacao`.
 // T041: revelação de títulos por linha, cascata e parallax leve, declarados por `data-anim`.
 // T042: faixa horizontal dos Destaques (pin + scrub), só no modo completo.
-// T043: transição de fundo entre seções (pêssego ↔ creme) por opacidade de camadas fixas; Lojas (marrom) entra como cortina.
+// T043: transição de fundo entre seções claras (T081: papel ↔ linho) por opacidade de camadas fixas; seções escuras (cacau) entram como cortina.
 // T050: experimento X01 (montagem em camadas) carregado sob demanda só se a seção existir (flag no build).
 // T053: 2º protótipo X01 (quarto se montando), idem, com flag própria.
 import { gsap } from 'gsap';
@@ -23,7 +23,7 @@ export type ContextoMotion = { modo: ModoMotion; recursos: RecursosMotion; doc: 
 /** Monta animações para o modo atual; pode devolver uma limpeza. Tweens/ScrollTriggers criados aqui são revertidos ao trocar de modo. */
 export type Animacao = (contexto: ContextoMotion) => void | (() => void);
 
-/** 48rem: mesmo corte do menu compacto. */
+/** 48rem: abaixo disso, layout de celular (sem pin nem faixa horizontal). */
 export const BREAKPOINT_MOVEL_PX = 768;
 
 /** Reduzido vence sempre; abaixo de 768px é móvel; senão completo. */
@@ -64,10 +64,11 @@ export function animacaoAtiva(modo: ModoMotion, tipo: string): boolean {
 }
 
 /**
- * T043: cores que o palco mistura, na ordem das camadas (de baixo para cima). Só fundos claros: seções
- * `data-fundo="marrom"` (Lojas) têm fundo sólido próprio e entram como cortina, fora da mistura.
+ * T043/T081: cores que o palco mistura, na ordem das camadas (de baixo para cima). Só fundos claros da paleta
+ * nova (linho e papel): seções escuras (`data-fundo="cacau"`: Destaques, Pagamento) e o Hero (`pessego`, até a
+ * T082) têm fundo próprio e ficam fora da mistura; as escuras entram como cortina.
  */
-export const CORES_FUNDO = ['pessego', 'creme'] as const;
+export const CORES_FUNDO = ['linho', 'papel'] as const;
 export type CorFundo = (typeof CORES_FUNDO)[number];
 
 export function ehCorFundo(valor: string): valor is CorFundo {
@@ -75,11 +76,11 @@ export function ehCorFundo(valor: string): valor is CorFundo {
 }
 
 /**
- * T043: opacidade de cada camada para mostrar `cor`. Pêssego é a base (sempre 1); creme fica por cima.
- * Cor fora do palco (ex.: marrom) não acende nada além da base.
+ * T043/T081: opacidade de cada camada para mostrar `cor`. Linho é a base (sempre 1); papel fica por cima.
+ * Cor fora do palco (ex.: cacau) não acende nada além da base.
  */
 export function opacidadesFundo(cor: CorFundo): Record<CorFundo, number> {
-  return { pessego: 1, creme: cor === 'creme' ? 1 : 0 };
+  return { linho: 1, papel: cor === 'papel' ? 1 : 0 };
 }
 
 const animacoes: Animacao[] = [];
@@ -330,9 +331,8 @@ function faixaHorizontal(el: HTMLElement): void {
   const distancia = (): number => Math.max(0, trilho.scrollWidth - janela.clientWidth);
   // Um pouco mais lenta que 1:1 e nunca mais curta que ~1 tela de rolagem, para dar tempo de ver os cards.
   const duracao = (): number => Math.max(distancia() * 1.5, window.innerHeight * 1.25);
-  gsap.to(trilho, {
-    x: () => -distancia(),
-    ease: 'none',
+  const linha = gsap.timeline({
+    defaults: { ease: 'none' },
     scrollTrigger: {
       trigger: secao,
       start: 'top top',
@@ -343,6 +343,10 @@ function faixaHorizontal(el: HTMLElement): void {
       invalidateOnRefresh: true,
     },
   });
+  linha.to(trilho, { x: () => -distancia() }, 0);
+  // T081: barra de progresso da faixa (decorativa; só existe/aparece no modo completo, via CSS). Só scaleX.
+  const barra = el.querySelector<HTMLElement>('[data-faixa-progresso]');
+  if (barra) linha.fromTo(barra, { scaleX: 0 }, { scaleX: 1 }, 0);
 }
 
 /** 'fundo' não é por elemento: o palco único é montado por `animarFundo` (T043). */
@@ -373,8 +377,8 @@ function animarEntradas({ modo, doc }: ContextoMotion): void {
 
 // ---------------------------------------------------------------------------------------------
 // T043 — transição de fundo entre seções. O palco `[data-anim="fundo"]` (FundoPalco.astro) fica fixo
-// atrás do conteúdo com duas camadas empilhadas (pêssego, creme); só a opacidade delas muda. Seções
-// marrons ficam fora da mistura (o palco segue com a última cor clara) e mantêm o próprio fundo sólido.
+// atrás do conteúdo com duas camadas empilhadas (T081: linho, papel); só a opacidade delas muda. Seções
+// escuras (cacau) ficam fora da mistura (o palco segue com a última cor clara) e mantêm o próprio fundo sólido.
 // Sem JS ou em reduzido o palco fica escondido e cada seção mantém sua cor sólida (CSS). Com o fundo
 // montado, `<html data-fundo-ativo>` mostra o palco e deixa as seções claras transparentes.
 

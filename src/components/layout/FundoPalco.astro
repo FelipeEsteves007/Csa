@@ -1,17 +1,16 @@
 ---
 // T043 — Palco do fundo animado (SPEC CA12; design §2.2): fixo atrás de todo o conteúdo. O motion.ts só
-// muda a opacidade das camadas claras (pêssego e creme) pela rolagem. Decorativo (aria-hidden, sem texto).
-// Seções marrons (Lojas) não passam pelo palco: mantêm o próprio fundo sólido e entram por cima como
-// cortina (o palco tem uma cor só para a tela inteira; marrom nele apagaria a seção clara). A camada
-// marrom fica fixa em opacidade 0 (o motion não a controla).
+// muda a opacidade das camadas claras pela rolagem. Decorativo (aria-hidden, sem texto).
+// T081 (DA-22): camadas na paleta nova — linho (base) e papel. Seções escuras (`data-fundo="cacau"`: Destaques,
+// Pagamento) não passam pelo palco: mantêm o próprio fundo sólido e entram por cima como cortina (o palco tem
+// uma cor só para a tela inteira; escuro nele apagaria a seção clara).
 // Sem JS ou em reduced-motion fica escondido e cada seção mostra sua cor sólida; só aparece quando o
 // motion marca `<html data-fundo-ativo>`, que também deixa as seções com fundo transparente.
 ---
 
 <div class="fundo" data-anim="fundo" aria-hidden="true">
-  <div class="fundo__camada fundo__camada--pessego" data-fundo-camada="pessego"></div>
-  <div class="fundo__camada fundo__camada--creme" data-fundo-camada="creme"></div>
-  <div class="fundo__camada fundo__camada--marrom" data-fundo-camada="marrom"></div>
+  <div class="fundo__camada fundo__camada--linho" data-fundo-camada="linho"></div>
+  <div class="fundo__camada fundo__camada--papel" data-fundo-camada="papel"></div>
 </div>
 
 <style>
@@ -39,20 +38,14 @@
   }
 
   /* T044: degradê fixo dentro da camada (só a opacidade da camada muda). */
-  .fundo__camada--pessego {
-    background-color: var(--cm-pessego);
-    background-image: var(--cm-degrade-pessego);
+  .fundo__camada--linho {
+    background-color: var(--cm-linho);
+    background-image: var(--cm-degrade-linho);
   }
 
-  .fundo__camada--creme {
-    background-color: var(--cm-creme);
-    background-image: var(--cm-degrade-creme);
-    opacity: 0;
-  }
-
-  /* Nunca aparece: seção marrom tem fundo próprio (ver acima). Marrom sólido, sem degradê. */
-  .fundo__camada--marrom {
-    background-color: var(--cm-marrom);
+  .fundo__camada--papel {
+    background-color: var(--cm-papel);
+    background-image: var(--cm-degrade-papel);
     opacity: 0;
   }
 
@@ -63,9 +56,9 @@
     background-image: none;
   }
 
-  /* Seção marrom (Lojas) mantém o marrom sólido e cobre o palco como cortina ao subir. */
-  :global(html[data-fundo-ativo] main section[data-fundo][data-fundo='marrom']) {
-    background-color: var(--cm-marrom);
+  /* Seções escuras mantêm o cacau sólido e cobrem o palco como cortina ao subir. */
+  :global(html[data-fundo-ativo] main section[data-fundo][data-fundo='cacau']) {
+    background-color: var(--cm-cacau);
     background-image: none;
   }
 </style>

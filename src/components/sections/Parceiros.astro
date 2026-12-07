@@ -1,5 +1,6 @@
 ---
-// T034 — Parceiros (specs/design.md §2.2 item 04 e §4.3; SPEC F06, CA07).
+// T034 + T081 — Parceiros (specs/design.md §2.2 item 04 e §4.3; SPEC F06, CA07). Novo visual (DA-22, padrão
+// da referência): fundo linho, cartões papel como os de Lojas, texto marrom (11,9:1 / 13,6:1).
 // Cada marca: logo + produtos associados (ids de src/content/produtos). Mobile-first: 1 coluna no celular,
 // marcas lado a lado no desktop. Visível sem JS: `data-anim` só declara (cascata dos logos — Fase 4).
 // Nome ainda PENDENTE (DA-10) é trocado por `parceirosSecao.nomeProvisorio`: "PENDENTE" nunca vai ao HTML.
@@ -25,7 +26,7 @@ const itens = parceiros.map(({ id, data }) => ({
 }));
 ---
 
-<section id="parceiros" data-fundo="creme" class="parceiros" aria-labelledby="parceiros-titulo">
+<section id="parceiros" data-fundo="linho" class="parceiros" aria-labelledby="parceiros-titulo">
   <div class="parceiros__conteudo">
     <div class="parceiros__cabecalho">
       <h2 id="parceiros-titulo" class="parceiros__titulo" data-anim="reveal-lines">{titulo}</h2>
@@ -67,56 +68,62 @@ const itens = parceiros.map(({ id, data }) => ({
 </section>
 
 <style>
-  /* Fundo creme: alterna com o pêssego da Destaques. Texto marrom. */
   .parceiros {
-    padding: var(--cm-espaco-8) var(--cm-espaco-2);
-    background-color: var(--cm-creme);
-    background-image: var(--cm-degrade-creme);
+    --parceiros-margem: clamp(1rem, 4vw, 3.5rem);
+
+    padding: clamp(5rem, 14vh, 10rem) var(--parceiros-margem);
+    background-color: var(--cm-linho);
+    background-image: var(--cm-degrade-linho);
     color: var(--cm-marrom);
   }
 
   .parceiros__conteudo {
     display: flex;
     flex-direction: column;
-    gap: var(--cm-espaco-4);
+    gap: clamp(3rem, 8vh, 5.5rem);
     width: 100%;
-    max-width: var(--cm-largura-max);
+    max-width: 90rem;
     margin-inline: auto;
   }
 
   .parceiros__cabecalho {
-    display: flex;
-    flex-direction: column;
-    gap: var(--cm-espaco-1);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cm-espaco-3);
+    align-items: end;
   }
 
   .parceiros__titulo {
-    font-family: var(--cm-fonte-titulo);
-    font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: clamp(2.75rem, 1.6rem + 4.6vw, 6.25rem);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
   }
 
   .parceiros__subtitulo {
-    max-width: var(--cm-largura-texto);
+    max-width: 40ch;
     font-size: 1.0625rem;
+    line-height: 1.6;
   }
 
   .parceiros__lista {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--cm-espaco-3);
+    gap: clamp(1rem, 2vw, 1.75rem);
   }
 
+  /* Cartão papel com o canto inferior direito arredondado (mesmo de Lojas). */
   .parceiros__item {
     display: flex;
     flex-direction: column;
-    gap: var(--cm-espaco-3);
+    gap: var(--cm-espaco-4);
     min-width: 0;
-    padding: var(--cm-espaco-3);
-    border: 1px solid var(--cm-pessego);
-    border-radius: var(--cm-raio-card);
-    background-color: var(--cm-branco);
+    padding: 1.75rem;
+    border-radius: 0.25rem 0.25rem 1.75rem 0.25rem;
+    background-color: var(--cm-papel);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--cm-marrom) 8%, transparent),
+      0 1.875rem 3.75rem -2.5rem color-mix(in srgb, var(--cm-marrom) 45%, transparent);
   }
 
   .parceiros__marca {
@@ -133,9 +140,9 @@ const itens = parceiros.map(({ id, data }) => ({
   }
 
   .parceiros__nome {
-    font-family: var(--cm-fonte-titulo);
-    font-size: 1.375rem;
-    font-weight: 600;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
     overflow-wrap: anywhere;
   }
 
@@ -159,9 +166,9 @@ const itens = parceiros.map(({ id, data }) => ({
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
-    border-radius: calc(var(--cm-raio-card) / 2);
+    border-radius: 0.375rem 0.375rem 3rem 0.375rem;
   }
 
   .parceiros__produto-nome {
@@ -171,12 +178,19 @@ const itens = parceiros.map(({ id, data }) => ({
   }
 
   @media (min-width: 48rem) {
-    .parceiros {
-      padding-inline: var(--cm-espaco-4);
-    }
-
     .parceiros__lista {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 56.25rem) {
+    .parceiros__cabecalho {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--cm-espaco-6);
+    }
+
+    .parceiros__subtitulo {
+      justify-self: end;
     }
   }
 </style>

@@ -27,7 +27,7 @@ const SEM_WHATSAPP = LOJAS.filter((l) => !/^55\d{10,11}$/.test(l.whatsapp));
 
 const SECAO = '#lojas';
 const GOOGLE = /google\.com\/maps|maps\.google|gstatic\.com|googleapis\.com/i;
-const titulo = (site as unknown as { lojasSecao?: { titulo: string } }).lojasSecao?.titulo ?? '';
+const titulo = (site as unknown as { lojasSecao?: { titulo: string } }).lojasSecao?.titulo?.replace(/\s+/g, ' ').trim() ?? '';
 
 const card = (page: Page, id: string) => page.locator(`${SECAO} article[data-loja="${id}"]`);
 
@@ -82,58 +82,51 @@ test.describe('T038 — lojas: estrutura e cores', () => {
     }
   });
 
-  test('título branco; cards laranja com texto marrom (DA-15)', async ({ page }) => {
+  // T081 (DA-22, referência aprovada): seção linho com título marrom; cards papel com texto marrom
+  // (antes: seção marrom, título branco, cards laranja). Regra mantida: texto marrom sobre fundo claro, AA medido.
+  test('T081: título marrom; cards papel com texto marrom', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
-    const [marrom, laranja, branco] = [
-      await corDoToken(page, '--cm-marrom'),
-      await corDoToken(page, '--cm-laranja'),
-      await corDoToken(page, '--cm-branco'),
-    ];
+    const [marrom, papel] = [await corDoToken(page, '--cm-marrom'), await corDoToken(page, '--cm-papel')];
     await page.locator(SECAO).scrollIntoViewIfNeeded();
-    await expect(page.locator(`${SECAO} h2`)).toHaveCSS('color', branco);
+    await expect(page.locator(`${SECAO} h2`)).toHaveCSS('color', marrom);
     for (const loja of LOJAS) {
-      await expect(card(page, loja.id)).toHaveCSS('background-color', laranja);
+      await expect(card(page, loja.id)).toHaveCSS('background-color', papel);
       await expect(card(page, loja.id)).toHaveCSS('color', marrom);
       await expect(card(page, loja.id).getByRole('heading', { level: 3 })).toHaveCSS('color', marrom);
       await expect(card(page, loja.id).locator('address, ul').first()).toHaveCSS('color', marrom);
     }
   });
 
-  // Correção pós-T043: com motion ativo, #lojas mantém o marrom sólido próprio (título branco, contraste crítico)
-  // e entra como cortina; a camada marrom do palco, se existir, fica sempre em 0.
-  test('com animação: #lojas tem o marrom sólido do token e a camada marrom do palco (se existir) fica em 0', async ({ page }) => {
+  // T081: com motion ativo, #lojas (clara) fica transparente sobre o palco, que mostra o linho.
+  test('com animação: #lojas transparente e o palco mostra o linho (camada papel em 0)', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     await expect(page.locator('html')).toHaveAttribute('data-motion', /completo|movel/);
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    const marrom = await corDoToken(page, '--cm-marrom');
-    await expect(page.locator(SECAO)).toHaveCSS('background-color', marrom);
-    for (const f of [0.9, 0.6, 0.4, 0]) {
-      for (let i = 0; i < 3; i++) {
-        await page.evaluate(
-          ({ s, f }) => {
-            const topo = document.querySelector(s)!.getBoundingClientRect().top - f * window.innerHeight;
-            window.scrollTo({ top: Math.max(0, window.scrollY + topo), behavior: 'instant' as ScrollBehavior });
-          },
-          { s: SECAO, f },
-        );
-        await page.waitForTimeout(150);
-      }
-      await expect(page.locator(SECAO)).toHaveCSS('background-color', marrom);
-      const camada = page.locator('[data-anim="fundo"] [data-fundo-camada="marrom"]');
-      if ((await camada.count()) > 0) {
-        expect(await camada.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeLessThan(0.01);
-      }
+    const linho = await corDoToken(page, '--cm-linho');
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate((s) => {
+        const topo = document.querySelector(s)!.getBoundingClientRect().top - 0.1 * window.innerHeight;
+        window.scrollTo({ top: Math.max(0, window.scrollY + topo), behavior: 'instant' as ScrollBehavior });
+      }, SECAO);
+      await page.waitForTimeout(150);
     }
+    await expect(page.locator(SECAO)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    const base = page.locator('[data-anim="fundo"] [data-fundo-camada="linho"]');
+    await expect(base).toHaveCSS('background-color', linho);
+    const papel = page.locator('[data-anim="fundo"] [data-fundo-camada="papel"]');
+    await expect
+      .poll(() => papel.evaluate((el) => Number(getComputedStyle(el).opacity)), { timeout: 8000, intervals: [100, 200, 400] })
+      .toBeLessThan(0.01);
   });
 
   test.describe('fundo sólido (reduced-motion e sem JS)', () => {
     test.describe('reduced-motion', () => {
       test.use({ reducedMotion: 'reduce' });
-      test('seção em fundo marrom sólido', async ({ page }) => {
+      test('seção em fundo linho sólido', async ({ page }) => {
         await page.goto('/', { waitUntil: 'load' });
         await expect(page.locator(SECAO)).toHaveCSS('background-color', await page.evaluate(() => {
           const el = document.createElement('span');
-          el.style.backgroundColor = 'var(--cm-marrom)';
+          el.style.backgroundColor = 'var(--cm-linho)';
           document.body.append(el);
           const cor = getComputedStyle(el).backgroundColor;
           el.remove();
@@ -143,9 +136,9 @@ test.describe('T038 — lojas: estrutura e cores', () => {
     });
     test.describe('sem JavaScript', () => {
       test.use({ javaScriptEnabled: false });
-      test('seção em fundo marrom sólido', async ({ page }) => {
+      test('seção em fundo linho sólido', async ({ page }) => {
         await page.goto('/', { waitUntil: 'load' });
-        await expect(page.locator(SECAO)).toHaveCSS('background-color', 'rgb(58, 35, 24)');
+        await expect(page.locator(SECAO)).toHaveCSS('background-color', 'rgb(239, 230, 218)');
       });
     });
   });

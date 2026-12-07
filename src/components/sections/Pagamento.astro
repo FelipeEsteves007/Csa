@@ -1,5 +1,7 @@
 ---
 // T035 — seção de pagamento e serviços (specs/design.md §2.2 item 05; SPEC F08, CA08).
+// T081 — novo visual (DA-22, padrão da referência): fundo cacau sólido (como Destaques), texto linho (13,5:1);
+// as pílulas seguem laranja com texto marrom (4,84:1, DA-15).
 // Itens vêm de `pagamento` e `servicos` (site.ts); nada hard-coded. Mobile-first: grupos empilhados no
 // celular, lado a lado a partir de 48rem. Visível sem JS: `data-anim` só declara (cascata — T041).
 // Pílulas laranja com texto e ícone marrons (DA-15). Sem valores nem condições (DA-11).
@@ -28,7 +30,7 @@ const grupos = [
 ].map((g) => ({ ...g, itens: g.itens.map((texto) => ({ texto, icone: iconeDe(texto) })) }));
 ---
 
-<section id="pagamento" data-fundo="pessego" class="pagamento" aria-labelledby="pagamento-titulo">
+<section id="pagamento" data-fundo="cacau" class="pagamento" aria-labelledby="pagamento-titulo">
   <div class="pagamento__conteudo">
     <div class="pagamento__cabecalho">
       <h2 id="pagamento-titulo" class="pagamento__titulo" data-anim="reveal-lines">{titulo}</h2>
@@ -96,58 +98,65 @@ const grupos = [
 </section>
 
 <style>
-  /* Fundo pêssego: alterna com o creme da Parceiros. Texto marrom. */
+  /* Fundo cacau sólido (sem degradê): entra como cortina sobre o palco claro. */
   .pagamento {
-    padding: var(--cm-espaco-8) var(--cm-espaco-2);
-    background-color: var(--cm-pessego);
-    background-image: var(--cm-degrade-pessego);
-    color: var(--cm-marrom);
+    --pagamento-margem: clamp(1rem, 4vw, 3.5rem);
+
+    padding: clamp(5rem, 14vh, 10rem) var(--pagamento-margem);
+    background-color: var(--cm-cacau);
+    color: var(--cm-linho);
   }
 
   .pagamento__conteudo {
     display: flex;
     flex-direction: column;
-    gap: var(--cm-espaco-4);
+    gap: clamp(3rem, 8vh, 5.5rem);
     width: 100%;
-    max-width: var(--cm-largura-max);
+    max-width: 90rem;
     margin-inline: auto;
   }
 
   .pagamento__cabecalho {
-    display: flex;
-    flex-direction: column;
-    gap: var(--cm-espaco-1);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cm-espaco-3);
+    align-items: end;
   }
 
   .pagamento__titulo {
-    font-family: var(--cm-fonte-titulo);
-    font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: clamp(2.75rem, 1.6rem + 4.6vw, 6.25rem);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+    color: var(--cm-linho);
   }
 
   .pagamento__subtitulo {
-    max-width: var(--cm-largura-texto);
+    max-width: 40ch;
     font-size: 1.0625rem;
+    line-height: 1.6;
   }
 
   .pagamento__grupos {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--cm-espaco-4);
+    gap: var(--cm-espaco-6);
   }
 
+  /* Grupos separados por um fio, como as colunas do rodapé da referência. */
   .pagamento__grupo {
     display: flex;
     flex-direction: column;
-    gap: var(--cm-espaco-2);
+    gap: var(--cm-espaco-3);
     min-width: 0;
+    padding-top: var(--cm-espaco-3);
+    border-top: 1px solid color-mix(in srgb, var(--cm-linho) 14%, transparent);
   }
 
   .pagamento__grupo-titulo {
-    font-family: var(--cm-fonte-titulo);
-    font-size: 1.375rem;
-    font-weight: 600;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
   }
 
   .pagamento__lista {
@@ -163,9 +172,9 @@ const grupos = [
   .pagamento__item {
     display: inline-flex;
     align-items: center;
-    gap: var(--cm-espaco-1);
+    gap: 0.75rem;
     max-width: 100%;
-    padding: var(--cm-espaco-1) var(--cm-espaco-3) var(--cm-espaco-1) var(--cm-espaco-1);
+    padding: 0.4375rem 1.25rem 0.4375rem 0.4375rem;
     border-radius: var(--cm-raio-pilula);
     background-color: var(--cm-laranja);
     color: var(--cm-marrom);
@@ -176,9 +185,9 @@ const grupos = [
   .pagamento__icone {
     flex: 0 0 auto;
     box-sizing: content-box;
-    width: 1.5rem;
-    height: 1.5rem;
-    padding: 0.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0.5625rem;
     border-radius: 50%;
     background-color: var(--cm-laranja-claro);
   }
@@ -189,12 +198,19 @@ const grupos = [
   }
 
   @media (min-width: 48rem) {
-    .pagamento {
-      padding-inline: var(--cm-espaco-4);
-    }
-
     .pagamento__grupos {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 56.25rem) {
+    .pagamento__cabecalho {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--cm-espaco-6);
+    }
+
+    .pagamento__subtitulo {
+      justify-self: end;
     }
   }
 </style>

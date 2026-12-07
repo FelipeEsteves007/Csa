@@ -1,22 +1,25 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // T043 — Transições de fundo entre seções (SPEC CA12, CA13; design §2.2). Projetos desktop e celular.
-// Contrato:
+// Contrato (T081, DA-22: paleta nova — antes pêssego/creme com Lojas marrom):
 //   - com JS e sem reduced-motion: <html data-fundo-ativo>; o palco [data-anim="fundo"] aparece e as seções
-//     ficam transparentes; as camadas (pessego, creme, marrom) mudam SÓ de opacidade pela rolagem;
-//   - o palco só alterna entre fundos CLAROS (pêssego e creme); a camada marrom, se existir, fica sempre em 0;
-//   - #lojas mantém o próprio marrom sólido (mesmo com o palco ativo) e entra subindo como cortina;
+//     claras ficam transparentes; as camadas (linho, papel) mudam SÓ de opacidade pela rolagem;
+//   - o palco só alterna entre fundos CLAROS (linho e papel); não há camada escura;
+//   - seções escuras (#destaques, #pagamento) mantêm o próprio cacau sólido (mesmo com o palco ativo) e entram
+//     subindo como cortina;
 //   - reduced-motion e sem JS: sem data-fundo-ativo, palco display none, cada seção com sua cor sólida.
 
 const PESSEGO = 'rgb(252, 227, 203)';
-const CREME = 'rgb(247, 240, 230)';
-const MARROM = 'rgb(58, 35, 24)';
+const LINHO = 'rgb(239, 230, 218)';
+const PAPEL = 'rgb(250, 246, 240)';
+const CACAU = 'rgb(42, 26, 18)';
 const TRANSPARENTE = 'rgba(0, 0, 0, 0)';
+const ESCURAS = ['destaques', 'pagamento'];
 
 const PALCO = '[data-anim="fundo"]';
 const camada = (cor: string): string => `${PALCO} [data-fundo-camada="${cor}"]`;
 
-/** Opacidade da camada; uma camada que não existe (ex.: marrom removida) conta como 0. */
+/** Opacidade da camada; uma camada que não existe conta como 0. */
 async function opacidade(page: Page, cor: string): Promise<number> {
   const loc = page.locator(camada(cor));
   if ((await loc.count()) === 0) return 0;
@@ -60,23 +63,29 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-motion', /completo|movel/);
   });
 
-  test('o motion liga o fundo: data-fundo-ativo, palco visível, seções claras transparentes e #lojas marrom sólido', async ({ page }) => {
+  test('o motion liga o fundo: data-fundo-ativo, palco visível, seções claras transparentes e as escuras em cacau sólido', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     await expect(page.locator(PALCO)).toHaveCSS('display', /^(?!none$).+/);
     const fundos = await fundoDasSecoes(page);
     expect(Object.keys(fundos).length).toBeGreaterThanOrEqual(6);
-    for (const [id, cor] of Object.entries(fundos)) expect(cor, `#${id}`).toBe(id === 'lojas' ? MARROM : TRANSPARENTE);
+    for (const [id, cor] of Object.entries(fundos)) expect(cor, `#${id}`).toBe(ESCURAS.includes(id) ? CACAU : TRANSPARENTE);
   });
 
-  test('no topo: pêssego ≈ 1; creme e marrom ≈ 0', async ({ page }) => {
+  test('o palco só tem camadas claras (linho, papel): nenhuma camada escura', async ({ page }) => {
+    await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
+    for (const escura of ['cacau', 'cafe', 'marrom']) await expect(page.locator(camada(escura))).toHaveCount(0);
+    await expect(page.locator(camada('linho'))).toHaveCSS('background-color', LINHO);
+    await expect(page.locator(camada('papel'))).toHaveCSS('background-color', PAPEL);
+  });
+
+  test('no topo: linho (base) = 1 e papel ≈ 1 (a primeira seção clara, Sobre, é papel)', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     await irAoTopo(page);
-    await expect.poll(() => opacidade(page, 'pessego')).toBeGreaterThan(0.99);
-    await expect.poll(() => opacidade(page, 'creme')).toBeLessThan(0.01);
-    await expect.poll(() => opacidade(page, 'marrom')).toBeLessThan(0.01);
+    await expect.poll(() => opacidade(page, 'linho')).toBeGreaterThan(0.99);
+    await expect.poll(() => opacidade(page, 'papel')).toBeGreaterThan(0.99);
   });
 
-  test('com a Sobre ocupando o meio da tela, a camada creme chega a ≈ 1 (marrom segue ≈ 0)', async ({ page }) => {
+  test('com a Sobre ocupando o meio da tela, a camada papel fica em ≈ 1', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     await rolarSecaoPara(page, '#sobre', 0.2);
     const r = await page.evaluate(() => {
@@ -85,78 +94,74 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     });
     expect(r.topo).toBeLessThanOrEqual(r.altura * 0.3);
     expect(r.base).toBeGreaterThan(0);
-    await expect.poll(() => opacidade(page, 'creme'), { timeout: 8000, intervals: [100, 200, 400] }).toBeGreaterThan(0.99);
-    expect(await opacidade(page, 'marrom')).toBeLessThan(0.01);
+    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeGreaterThan(0.99);
   });
 
-  test('CONTRASTE: de #pagamento até #lojas, o palco nunca fica marrom (nem parcialmente) atrás de seção clara', async ({ page }) => {
+  test('CONTRASTE: de #pagamento até #lojas, #pagamento segue cacau sólido e #lojas (clara) fica sobre o palco claro', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     const falhas: string[] = [];
     // topo de #lojas de 110% a -10% da tela, em passos de 5%
     for (let f = 1.1; f >= -0.1; f -= 0.05) {
       await rolarSecaoPara(page, '#lojas', f);
       const e = await page.evaluate(() => {
-        const vh = window.innerHeight;
         const lojas = document.querySelector('#lojas')!;
-        const titulos = Array.from(document.querySelectorAll('#pagamento h2, #pagamento h3')).map((t) => t.getBoundingClientRect());
         return {
           topoLojas: lojas.getBoundingClientRect().top,
-          vh,
+          vh: window.innerHeight,
           bgLojas: getComputedStyle(lojas).backgroundColor,
-          tituloNaTela: titulos.some((r) => r.bottom > 0 && r.top < vh),
+          bgPagamento: getComputedStyle(document.querySelector('#pagamento')!).backgroundColor,
         };
       });
-      const m = await opacidade(page, 'marrom');
       const rotulo = `topo#lojas=${Math.round(e.topoLojas)}/${e.vh}`;
-      if (e.bgLojas !== MARROM) falhas.push(`${rotulo}: #lojas com fundo ${e.bgLojas}, esperado o marrom sólido`);
-      // há seção clara visível (Lojas ainda não cobre a tela): o palco não pode ter marrom
-      if (e.topoLojas > 1 && m > 0.001) falhas.push(`${rotulo}: camada marrom do palco em ${m} com seção clara visível`);
-      if (e.tituloNaTela && m > 0.001) falhas.push(`${rotulo}: título da Pagamento na tela com camada marrom em ${m}`);
+      if (e.bgPagamento !== CACAU) falhas.push(`${rotulo}: #pagamento com fundo ${e.bgPagamento}, esperado o cacau sólido`);
+      if (e.bgLojas !== TRANSPARENTE) falhas.push(`${rotulo}: #lojas com fundo ${e.bgLojas}, esperado transparente (palco claro)`);
+      const visivel = (await opacidade(page, 'linho')) + (await opacidade(page, 'papel'));
+      if (visivel < 0.99) falhas.push(`${rotulo}: palco sem camada clara visível (${visivel})`);
     }
     expect(falhas, falhas.join(' | ')).toEqual([]);
   });
 
-  test('#lojas tem o marrom sólido do token também com o palco ativo (sem degradê)', async ({ page }) => {
+  test('#destaques e #pagamento têm o cacau sólido do token também com o palco ativo (sem degradê)', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    const cor = await page.evaluate(() => {
-      const s = getComputedStyle(document.querySelector('#lojas')!);
-      return { bg: s.backgroundColor, img: s.backgroundImage };
-    });
-    expect(cor.bg).toBe(MARROM);
-    expect(cor.img).toBe('none');
+    for (const id of ESCURAS) {
+      const cor = await page.evaluate((sel) => {
+        const s = getComputedStyle(document.querySelector(sel)!);
+        return { bg: s.backgroundColor, img: s.backgroundImage };
+      }, `#${id}`);
+      expect(cor.bg, `#${id}`).toBe(CACAU);
+      expect(cor.img, `#${id}`).toBe('none');
+    }
   });
 
-  test('Lojas como cortina: ao entrar, o marrom cobre a tela de baixo para cima (topo de #lojas desce até 0)', async ({ page }) => {
+  test('seção escura como cortina: ao entrar, o cacau cobre a tela de baixo para cima (topo de #pagamento desce até 0)', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    await rolarSecaoPara(page, '#lojas', 0.5);
+    await rolarSecaoPara(page, '#pagamento', 0.5);
     const r = await page.evaluate(() => {
-      const l = document.querySelector('#lojas')!.getBoundingClientRect();
+      const l = document.querySelector('#pagamento')!.getBoundingClientRect();
       const x = Math.floor(window.innerWidth / 2);
-      const noMeioBaixo = document.elementsFromPoint(x, Math.floor(window.innerHeight * 0.9)).some((e) => e.closest('#lojas'));
+      const noMeioBaixo = document.elementsFromPoint(x, Math.floor(window.innerHeight * 0.9)).some((e) => e.closest('#pagamento'));
       return { topo: l.top, vh: window.innerHeight, noMeioBaixo };
     });
     expect(r.topo).toBeGreaterThan(0);
-    expect(r.noMeioBaixo, 'abaixo do topo de #lojas deve haver conteúdo da seção marrom').toBe(true);
+    expect(r.noMeioBaixo, 'abaixo do topo de #pagamento deve haver conteúdo da seção cacau').toBe(true);
   });
 
-  test('a troca pêssego ↔ creme continua: Destaques (pêssego) zera o creme e Parceiros (creme) o leva a 1, sempre sem marrom', async ({ page }) => {
-    await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    await rolarSecaoPara(page, '#destaques', 0.2);
-    await expect.poll(() => opacidade(page, 'creme'), { timeout: 8000, intervals: [100, 200, 400] }).toBeLessThan(0.01);
-    expect(await opacidade(page, 'marrom')).toBeLessThan(0.01);
-    await rolarSecaoPara(page, '#parceiros', 0.2);
-    await expect.poll(() => opacidade(page, 'creme'), { timeout: 8000, intervals: [100, 200, 400] }).toBeGreaterThan(0.99);
-    expect(await opacidade(page, 'marrom')).toBeLessThan(0.01);
-  });
-
-  test('a transição é reversível: ao voltar ao topo, o creme volta a ≈ 0 e o pêssego a 1', async ({ page }) => {
+  test('a troca papel ↔ linho continua: Sobre (papel) leva o papel a 1 e Parceiros (linho) o zera', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     await rolarSecaoPara(page, '#sobre', 0.2);
-    await expect.poll(() => opacidade(page, 'creme'), { timeout: 8000 }).toBeGreaterThanOrEqual(0.99);
+    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeGreaterThan(0.99);
+    await rolarSecaoPara(page, '#parceiros', 0.2);
+    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeLessThan(0.01);
+    expect(await opacidade(page, 'linho')).toBeGreaterThan(0.99);
+  });
+
+  test('a transição é reversível: ao voltar ao topo, o papel volta a ≈ 1', async ({ page }) => {
+    await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
+    await rolarSecaoPara(page, '#parceiros', 0.2);
+    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000 }).toBeLessThan(0.01);
     await irAoTopo(page);
-    await expect.poll(() => opacidade(page, 'creme'), { timeout: 8000, intervals: [100, 200, 400] }).toBeLessThan(0.01);
-    await expect.poll(() => opacidade(page, 'pessego')).toBeGreaterThan(0.99);
-    expect(await opacidade(page, 'marrom')).toBeLessThan(0.01);
+    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeGreaterThan(0.99);
+    await expect.poll(() => opacidade(page, 'linho')).toBeGreaterThan(0.99);
   });
 
   test('a transição só mexe em opacidade: o palco não gera rolagem horizontal', async ({ page }) => {
@@ -172,12 +177,12 @@ async function verificarFundoEstatico(page: Page): Promise<void> {
   await expect(page.locator('html')).not.toHaveAttribute('data-fundo-ativo', /.*/);
   await expect(page.locator(PALCO)).toHaveCSS('display', 'none');
   const fundos = await fundoDasSecoes(page);
-  expect(fundos.lojas, '#lojas').toBe(MARROM);
-  expect(fundos.sobre, '#sobre').toBe(CREME);
+  expect(fundos.lojas, '#lojas').toBe(LINHO);
+  expect(fundos.sobre, '#sobre').toBe(PAPEL);
   expect(fundos.inicio, '#inicio').toBe(PESSEGO);
-  expect(fundos.destaques, '#destaques').toBe(PESSEGO);
-  expect(fundos.parceiros, '#parceiros').toBe(CREME);
-  expect(fundos.pagamento, '#pagamento').toBe(PESSEGO);
+  expect(fundos.destaques, '#destaques').toBe(CACAU);
+  expect(fundos.parceiros, '#parceiros').toBe(LINHO);
+  expect(fundos.pagamento, '#pagamento').toBe(CACAU);
 }
 
 test.describe('T043 — prefers-reduced-motion', () => {

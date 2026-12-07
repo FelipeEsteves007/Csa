@@ -1,5 +1,6 @@
 ---
 // T036 — Depoimentos (specs/design.md §2.2 item 06 e §4.4; SPEC CA01; DA-1).
+// T081 — novo visual (DA-22, padrão da referência): fundo papel, cartões linho, texto marrom (13,6:1 / 11,9:1).
 // Coleção vazia → nada é renderizado (nem a seção nem o título). Ordem estável por `id`.
 // Mobile-first: 1 coluna no celular, 2 a partir de 40rem, 3 a partir de 64rem (como Destaques).
 // Visível sem JS: `data-anim` só declara (cards em cascata — T041). Cores só por tokens.
@@ -22,7 +23,7 @@ const itens = depoimentos.map(({ id, data }) => ({
 
 {
   itens.length > 0 && (
-    <section id="depoimentos" data-fundo="creme" class="depoimentos" aria-labelledby="depoimentos-titulo">
+    <section id="depoimentos" data-fundo="papel" class="depoimentos" aria-labelledby="depoimentos-titulo">
       <div class="depoimentos__conteudo">
         <div class="depoimentos__cabecalho">
           <h2 id="depoimentos-titulo" class="depoimentos__titulo" data-anim="reveal-lines">
@@ -52,20 +53,21 @@ const itens = depoimentos.map(({ id, data }) => ({
 }
 
 <style>
-  /* Fundo creme, texto marrom; cards brancos com borda pêssego (como Parceiros). */
   .depoimentos {
-    padding: var(--cm-espaco-8) var(--cm-espaco-2);
-    background-color: var(--cm-creme);
-    background-image: var(--cm-degrade-creme);
+    --depoimentos-margem: clamp(1rem, 4vw, 3.5rem);
+
+    padding: clamp(5rem, 14vh, 10rem) var(--depoimentos-margem);
+    background-color: var(--cm-papel);
+    background-image: var(--cm-degrade-papel);
     color: var(--cm-marrom);
   }
 
   .depoimentos__conteudo {
     display: flex;
     flex-direction: column;
-    gap: var(--cm-espaco-4);
+    gap: clamp(3rem, 8vh, 5.5rem);
     width: 100%;
-    max-width: var(--cm-largura-max);
+    max-width: 90rem;
     margin-inline: auto;
   }
 
@@ -76,18 +78,19 @@ const itens = depoimentos.map(({ id, data }) => ({
   }
 
   .depoimentos__titulo {
-    font-family: var(--cm-fonte-titulo);
-    font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-size: clamp(2.75rem, 1.6rem + 4.6vw, 6.25rem);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
   }
 
   .depoimentos__lista {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--cm-espaco-3);
+    gap: clamp(1rem, 2vw, 1.75rem);
   }
 
+  /* Cartão linho com o canto inferior direito arredondado e um fio laranja à esquerda (decorativo). */
   .depoimentos__item {
     display: flex;
     flex-direction: column;
@@ -95,17 +98,17 @@ const itens = depoimentos.map(({ id, data }) => ({
     gap: var(--cm-espaco-3);
     min-width: 0;
     margin: 0;
-    padding: var(--cm-espaco-3);
-    border: 1px solid var(--cm-pessego);
-    border-left: 4px solid var(--cm-laranja);
-    border-radius: var(--cm-raio-card);
-    background-color: var(--cm-branco);
+    padding: 1.75rem;
+    border-left: 3px solid var(--cm-laranja);
+    border-radius: 0.25rem 0.25rem 1.75rem 0.25rem;
+    background-color: var(--cm-linho);
   }
 
   .depoimentos__texto {
     margin: 0;
-    font-size: 1.0625rem;
-    line-height: 1.6;
+    font-family: var(--cm-fonte-titulo);
+    font-size: 1.25rem;
+    line-height: 1.5;
     overflow-wrap: anywhere;
   }
 
@@ -129,12 +132,6 @@ const itens = depoimentos.map(({ id, data }) => ({
   @media (min-width: 40rem) {
     .depoimentos__lista {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 48rem) {
-    .depoimentos {
-      padding-inline: var(--cm-espaco-4);
     }
   }
 

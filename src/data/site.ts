@@ -119,12 +119,15 @@ export const sobreSecao = {
 } as const;
 
 /**
- * Textos da seção Destaques (T033; specs/design.md §2.2 item 03). Produtos vêm de src/content/produtos (DA-10).
+ * Textos da seção Destaques (T033, T081; alvo visual specs/referencia/ `.feat`, textos da referência aprovada — DA-22).
+ * Produtos vêm de src/content/produtos (DA-10). `dica` só aparece na faixa horizontal (computador, com animação).
  * provisório — validar com o usuário (DA-13)
  */
 export const destaquesSecao = {
-  titulo: 'Destaques da loja',
-  subtitulo: 'Alguns dos móveis e colchões que você encontra nas nossas lojas.',
+  titulo: 'Experimente antes de levar.',
+  subtitulo:
+    'Deite no colchão, sente no sofá, abra a porta do guarda-roupa. Nas nossas lojas tudo está montado para você testar com calma.',
+  dica: 'Arraste a página para ver mais',
 } as const;
 
 /**
@@ -167,13 +170,14 @@ export const depoimentosSecao = {
 } as const;
 
 /**
- * Textos da seção Lojas (T038; specs/design.md §2.2 item 07). Lojas vêm de src/content/lojas.
- * `emBreve` aparece no lugar de endereço/horário ainda PENDENTE (DA-5) — nunca o "PENDENTE" cru.
- * provisório — validar com o usuário (DA-13)
+ * Textos da seção Lojas (T038, T081; specs/design.md §2.2 item 07). Lojas vêm de src/content/lojas.
+ * `titulo` e `subtitulo` decididos pelo usuário na referência (DA-22); o "\n" do título é a quebra de linha da
+ * referência (renderizada como <br>). `emBreve` aparece no lugar de endereço/horário ainda PENDENTE (DA-5) —
+ * nunca o "PENDENTE" cru.
  */
 export const lojasSecao = {
-  titulo: 'Nossas lojas',
-  subtitulo: 'Escolha a loja mais perto de você e fale direto com ela pelo WhatsApp ou Instagram.',
+  titulo: 'Visite uma de\nnossas lojas.',
+  subtitulo: 'Escolha a mais perto de você e fale direto com ela pelo WhatsApp.',
   emBreve: 'Informação em breve',
   rotuloEndereco: 'Endereço',
   rotuloHorario: 'Horário',

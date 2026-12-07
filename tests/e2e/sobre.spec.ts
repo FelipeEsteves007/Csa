@@ -4,7 +4,7 @@ import * as site from '../../src/data/site';
 // T032 — Sobre (tasks.md T032; SPEC CA01, CA14; specs/design.md §1.2 e §2.2 item 02).
 // Roda nos dois projetos do playwright.config.ts (desktop e celular/Pixel 7), sobre o build (dist/).
 // Contrato: ver tests/pages/sobre.test.ts — <section id="sobre" aria-labelledby="sobre-titulo">,
-// <h2 id="sobre-titulo">{sobreSecao.titulo}</h2>, texto `sobre` e foto da fachada; fundo --cm-creme, texto marrom.
+// <h2 id="sobre-titulo">{sobreSecao.titulo}</h2>, texto `sobre` e foto da fachada; fundo --cm-papel (T081, DA-22; antes --cm-creme), texto marrom.
 
 const textos = (site as { sobreSecao?: { titulo: string } }).sobreSecao;
 
@@ -55,12 +55,12 @@ test.describe('T032 — sobre', () => {
     await expect(page.locator(SOBRE)).toHaveCSS('color', marrom);
   });
 
-  // T043: com motion ativo a seção é transparente e o creme vem da camada do palco de fundo.
-  test('com animação: seção transparente e camada creme (--cm-creme) com opacidade ≈ 1 quando a Sobre ocupa a tela', async ({ page }) => {
+  // T043: com motion ativo a seção é transparente e o papel (T081) vem da camada do palco de fundo.
+  test('com animação: seção transparente e camada papel (--cm-papel) com opacidade ≈ 1 quando a Sobre ocupa a tela', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     await expect(page.locator('html')).toHaveAttribute('data-motion', /completo|movel/);
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    const creme = await corDoToken(page, '--cm-creme', 'backgroundColor');
+    const papel = await corDoToken(page, '--cm-papel', 'backgroundColor');
     await expect(page.locator(SOBRE)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     for (let i = 0; i < 3; i++) {
       await page.evaluate((s) => {
@@ -69,8 +69,8 @@ test.describe('T032 — sobre', () => {
       }, SOBRE);
       await page.waitForTimeout(150);
     }
-    const camada = page.locator('[data-anim="fundo"] [data-fundo-camada="creme"]');
-    await expect(camada).toHaveCSS('background-color', creme);
+    const camada = page.locator('[data-anim="fundo"] [data-fundo-camada="papel"]');
+    await expect(camada).toHaveCSS('background-color', papel);
     await expect
       .poll(() => camada.evaluate((el) => Number(getComputedStyle(el).opacity)), { timeout: 8000, intervals: [100, 200, 400] })
       .toBeGreaterThan(0.99);
@@ -79,20 +79,20 @@ test.describe('T032 — sobre', () => {
   test.describe('reduced-motion', () => {
     test.use({ reducedMotion: 'reduce' });
 
-    test('fundo creme sólido na própria seção', async ({ page }) => {
+    test('fundo papel sólido na própria seção', async ({ page }) => {
       await page.goto('/', { waitUntil: 'load' });
-      const creme = await corDoToken(page, '--cm-creme', 'backgroundColor');
-      await expect(page.locator(SOBRE)).toHaveCSS('background-color', creme);
+      const papel = await corDoToken(page, '--cm-papel', 'backgroundColor');
+      await expect(page.locator(SOBRE)).toHaveCSS('background-color', papel);
     });
   });
 
   test.describe('fundo sem JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
-    test('fundo creme sólido na própria seção', async ({ page }) => {
+    test('fundo papel sólido na própria seção', async ({ page }) => {
       await page.goto('/', { waitUntil: 'load' });
-      // sem JS não dá para criar o span de medição: valor do token em tokens.css (--cm-creme: #F7F0E6)
-      await expect(page.locator(SOBRE)).toHaveCSS('background-color', 'rgb(247, 240, 230)');
+      // sem JS não dá para criar o span de medição: valor do token em tokens.css (--cm-papel: #FAF6F0)
+      await expect(page.locator(SOBRE)).toHaveCSS('background-color', 'rgb(250, 246, 240)');
     });
   });
 

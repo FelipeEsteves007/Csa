@@ -36,6 +36,10 @@
   --cm-degrade-creme: radial-gradient(ellipse at 100% 100%, var(--cm-pessego) 0%, var(--cm-creme) 60%);
   --cm-degrade-hero: radial-gradient(circle at 100% 0%, var(--cm-laranja-claro) 0%, var(--cm-pessego) 10rem, var(--cm-creme) 100%);
   --cm-degrade-laranja: linear-gradient(135deg, var(--cm-laranja-claro) 0%, var(--cm-laranja) 100%);
+  /* T081 (DA-22): fundos claros da paleta nova, só entre linho e papel (vizinhas). Texto marrom no pior
+     ponto: 11,9:1 (linho). Seções escuras (cacau) ficam sólidas, sem degradê. */
+  --cm-degrade-papel: radial-gradient(ellipse at 100% 100%, var(--cm-linho) 0%, var(--cm-papel) 60%);
+  --cm-degrade-linho: radial-gradient(ellipse at 0% 0%, var(--cm-papel) 0%, var(--cm-linho) 60%);
 
   /* Tipografia (T011; famílias em teste — DA-13). --font-* vêm de <Font> (astro.config.mjs) */
   --cm-fonte-titulo: var(--font-fraunces), Georgia, serif;

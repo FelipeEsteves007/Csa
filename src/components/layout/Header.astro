@@ -15,7 +15,7 @@ import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
       <Image class="cabecalho__simbolo" src={simbolo} alt="" width={44} height={44} loading="eager" />
       <span class="cabecalho__nome">
         <span>{cabecalho.nomeLinha1}</span>
-        <em class="cabecalho__nome-2">{cabecalho.nomeLinha2}</em>
+        <span class="cabecalho__nome-2">{cabecalho.nomeLinha2}</span>
       </span>
     </a>
     <nav class="cabecalho__nav" aria-label={rotulos.navegacaoPrincipal}>
@@ -137,6 +137,7 @@ import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
   .cabecalho__nome-2 {
     margin-top: 0.1875rem;
     font-size: 0.72em;
+    font-style: italic;
     font-weight: 400;
     letter-spacing: 0.02em;
   }
@@ -178,7 +179,8 @@ import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
     transition: transform 450ms cubic-bezier(0.7, 0, 0.2, 1);
   }
 
-  .cabecalho__link:hover::after {
+  .cabecalho__link:hover::after,
+  .cabecalho__link:focus-visible::after {
     transform: scaleX(1);
     transform-origin: left;
   }
