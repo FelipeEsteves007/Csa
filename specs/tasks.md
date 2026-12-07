@@ -160,7 +160,7 @@
   - Pronto quando: títulos revelam por linha (R2), cards/ícones entram em cascata; foto da Sobre com leve parallax (`data-anim="parallax"`, design §2.2 — incluído em 2026-12-07, não tinha tarefa); usa só `transform`/`opacity`; com reduced-motion ou sem JS tudo visível e parado.
   - CA: CA12
 
-- [ ] **T042 [P] Faixa horizontal dos destaques (desktop)**
+- [x] **T042 [P] Faixa horizontal dos destaques (desktop)**
   - Dep.: T040
   - Pronto quando: no desktop a rolagem vertical move a faixa horizontal (pin); no celular vira lista/carrossel simples.
   - CA: CA12

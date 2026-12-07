@@ -1,7 +1,10 @@
 ---
 // T033 — Destaques (specs/design.md §1.2 e §2.2 item 03; CA01, CA05).
-// Lista estática, mobile-first: 1 coluna no celular, grade no desktop. A faixa horizontal com pin
-// no desktop é da T042 (gancho `data-destaques-faixa`). Visível sem JS: `data-anim` só declara.
+// Lista estática, mobile-first: 1 coluna no celular, grade no desktop. Visível sem JS: `data-anim` só declara.
+// T042 (faixa horizontal com pin no desktop, gancho `data-destaques-faixa`): com `html[data-motion="completo"]` (só desktop, com JS e sem reduced-motion) a lista vira uma
+// linha de cards; o `data-anim="horizontal"` fica no palco (dentro da seção), o motion.ts prende a
+// seção inteira e desloca o `[data-faixa-trilho]`. Seção e trilho não têm `data-anim`: o pin deixa um
+// translateY na seção ao terminar e o trilho anda em translateX. Sem o atributo no <html>, nada muda.
 // Cards laranja com texto marrom (DA-15). Nenhum valor monetário (CA06). `descricaoCurta` não é exibida
 // enquanto for PENDENTE (DA-10). Sem botão de WhatsApp: produtos são só para ver (DA-7).
 import { Image } from 'astro:assets';
@@ -13,24 +16,28 @@ const { titulo, subtitulo } = destaquesSecao;
 ---
 
 <section id="destaques" class="destaques" aria-labelledby="destaques-titulo">
-  <div class="destaques__conteudo">
-    <div class="destaques__cabecalho">
-      <h2 id="destaques-titulo" class="destaques__titulo" data-anim="reveal-lines">{titulo}</h2>
-      {subtitulo && <p class="destaques__subtitulo">{subtitulo}</p>}
+  <div class="destaques__palco" data-anim="horizontal">
+    <div class="destaques__conteudo">
+      <div class="destaques__cabecalho">
+        <h2 id="destaques-titulo" class="destaques__titulo" data-anim="reveal-lines">{titulo}</h2>
+        {subtitulo && <p class="destaques__subtitulo">{subtitulo}</p>}
+      </div>
+      <div class="destaques__trilho" data-faixa-trilho>
+        <ul class="destaques__lista" data-destaques-faixa data-anim="stagger">
+          {
+            produtos.map(({ id, data }) => (
+              <li class="destaques__card" data-produto-id={id}>
+                <Image class="destaques__imagem" src={data.imagem} alt={data.nome} width={640} loading="lazy" />
+                <div class="destaques__corpo">
+                  <p class="destaques__categoria">{data.categoria}</p>
+                  <h3 class="destaques__nome">{data.nome}</h3>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
     </div>
-    <ul class="destaques__lista" data-destaques-faixa data-anim="stagger">
-      {
-        produtos.map(({ id, data }) => (
-          <li class="destaques__card" data-produto-id={id}>
-            <Image class="destaques__imagem" src={data.imagem} alt={data.nome} width={640} loading="lazy" />
-            <div class="destaques__corpo">
-              <p class="destaques__categoria">{data.categoria}</p>
-              <h3 class="destaques__nome">{data.nome}</h3>
-            </div>
-          </li>
-        ))
-      }
-    </ul>
   </div>
 </section>
 
@@ -136,5 +143,27 @@ const { titulo, subtitulo } = destaquesSecao;
     .destaques__lista {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+  }
+
+  /* T042 — faixa horizontal (só no modo completo, ver motion.ts). A seção (presa) corta o que passa da
+     tela (CA14: sem rolagem horizontal da página); a linha de cards tem a largura do conteúdo e
+     o JS a desloca até o último card encostar na borda direita do contêiner. A largura do card
+     também respeita a altura da tela, para a seção presa caber inteira na viewport. */
+  :global(html[data-motion='completo']) .destaques {
+    overflow: clip;
+  }
+
+  :global(html[data-motion='completo']) .destaques__trilho {
+    width: max-content;
+  }
+
+  :global(html[data-motion='completo']) .destaques__lista {
+    display: flex;
+    flex-wrap: nowrap;
+  }
+
+  :global(html[data-motion='completo']) .destaques__card {
+    flex: 0 0 auto;
+    width: clamp(14rem, min(34vw, calc((100vh - 20rem) * 1.1)), 28rem);
   }
 </style>

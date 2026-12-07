@@ -4,6 +4,7 @@
 // o modo (via gsap.matchMedia) quando muda `prefers-reduced-motion` ou a janela cruza 48rem.
 // As animações de entrada/faixa/fundo (T041–T043) entram por `registrarAnimacao`.
 // T041: revelação de títulos por linha, cascata e parallax leve, declarados por `data-anim`.
+// T042: faixa horizontal dos Destaques (pin + scrub), só no modo completo.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -37,16 +38,21 @@ export function recursosDoModo(modo: ModoMotion): RecursosMotion {
 }
 
 /** Valores de `data-anim` que o motion entende (design §2.2). */
-export const TIPOS_ANIMACAO = ['reveal-lines', 'stagger', 'parallax'] as const;
+export const TIPOS_ANIMACAO = ['reveal-lines', 'stagger', 'parallax', 'horizontal'] as const;
 export type TipoAnimacao = (typeof TIPOS_ANIMACAO)[number];
 
 function ehTipoAnimacao(tipo: string): tipo is TipoAnimacao {
   return (TIPOS_ANIMACAO as readonly string[]).includes(tipo);
 }
 
-/** Se o tipo roda no modo. Sem `entradas` (reduzido) nada roda; parallax só no completo; tipo desconhecido nunca. */
+/**
+ * Se o tipo roda no modo. Sem `entradas` (reduzido) nada roda; parallax só no completo; horizontal
+ * segue `recursos.horizontal` (só completo); tipo desconhecido nunca.
+ */
 export function animacaoAtiva(modo: ModoMotion, tipo: string): boolean {
-  if (!ehTipoAnimacao(tipo) || !recursosDoModo(modo).entradas) return false;
+  const recursos = recursosDoModo(modo);
+  if (!ehTipoAnimacao(tipo) || !recursos.entradas) return false;
+  if (tipo === 'horizontal') return recursos.horizontal;
   return tipo === 'parallax' ? modo === 'completo' : true;
 }
 
@@ -102,9 +108,26 @@ function ligarAncoras(doc: Document): void {
     if (!alvo) return;
     evento.preventDefault();
     if (doc.location.hash !== hash) history.pushState(null, '', hash);
-    lenis.scrollTo(alvo);
+    lenis.scrollTo(destinoAncora(alvo));
     focarAlvo(alvo);
   });
+}
+
+/**
+ * Alvo dentro de um pin (T042): depois que o pin termina, o elemento preso fica deslocado para o fim
+ * do trecho preso; rolar até ele cairia no fim da animação. O `.pin-spacer` não se move, e o topo
+ * dele é o início do pin: rola até lá, descontando o `scroll-margin-top` do alvo (título visível).
+ * Fora de pin, o próprio elemento (o Lenis já respeita o `scroll-margin-top`).
+ */
+function destinoAncora(alvo: HTMLElement): HTMLElement | number {
+  const spacer = alvo.closest<HTMLElement>('.pin-spacer');
+  const janela = alvo.ownerDocument.defaultView;
+  if (!spacer || !janela) return alvo;
+  // Alvo pode estar dentro do elemento preso: a distância até ele não muda com o transform do pin.
+  const preso = spacer.firstElementChild ?? alvo;
+  const dentro = alvo.getBoundingClientRect().top - preso.getBoundingClientRect().top;
+  const margem = parseFloat(janela.getComputedStyle(alvo).scrollMarginTop) || 0;
+  return Math.max(0, spacer.getBoundingClientRect().top + janela.scrollY + dentro - margem);
 }
 
 /**
@@ -265,15 +288,58 @@ function parallax(el: HTMLElement): void {
   );
 }
 
+/**
+ * T042 — `[data-anim="horizontal"]` fica dentro da seção dos Destaques; a seção inteira fica presa
+ * (pin, título visível) e a rolagem vertical desloca o `[data-faixa-trilho]` para a esquerda até o fim
+ * dele encostar na borda direita do contêiner pai (o último card fica inteiro na tela).
+ * Pin e deslocamento ficam em elementos sem `data-anim` (seção e trilho): o pin deixa um translateY
+ * na seção ao terminar. Distância e duração são funções: `invalidateOnRefresh` recalcula no resize.
+ * O layout em linha vem do CSS de `html[data-motion="completo"]`, já aplicado quando isto roda.
+ */
+function faixaHorizontal(el: HTMLElement): void {
+  const secao = el.closest<HTMLElement>('section') ?? el;
+  const trilho = el.querySelector<HTMLElement>('[data-faixa-trilho]');
+  const janela = trilho?.parentElement;
+  if (!trilho || !janela) return;
+  const distancia = (): number => Math.max(0, trilho.scrollWidth - janela.clientWidth);
+  // Um pouco mais lenta que 1:1 e nunca mais curta que ~1 tela de rolagem, para dar tempo de ver os cards.
+  const duracao = (): number => Math.max(distancia() * 1.5, window.innerHeight * 1.25);
+  gsap.to(trilho, {
+    x: () => -distancia(),
+    ease: 'none',
+    scrollTrigger: {
+      trigger: secao,
+      start: 'top top',
+      end: () => `+=${duracao()}`,
+      pin: secao,
+      scrub: true,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+    },
+  });
+}
+
 const EXECUTORES: Record<TipoAnimacao, (el: HTMLElement) => void> = {
   'reveal-lines': revelarLinhas,
   stagger: cascata,
   parallax,
+  horizontal: faixaHorizontal,
 };
 
+/**
+ * Cascata dentro de uma faixa horizontal ativa não roda: em linha, a maioria dos cards começa fora
+ * da tela, e entraria "em cascata" sem ninguém ver. No celular (sem faixa) a cascata continua.
+ */
+function cascataDentroDeFaixa(modo: ModoMotion, el: HTMLElement): boolean {
+  return animacaoAtiva(modo, 'horizontal') && el.closest('[data-anim="horizontal"]') !== null;
+}
+
 function animarEntradas({ modo, doc }: ContextoMotion): void {
+  // Ordem do documento: o pin dos Destaques nasce antes dos gatilhos das seções abaixo dele.
   doc.querySelectorAll<HTMLElement>('[data-anim]').forEach((el) => {
     const tipo = el.dataset.anim ?? '';
-    if (ehTipoAnimacao(tipo) && animacaoAtiva(modo, tipo)) EXECUTORES[tipo](el);
+    if (!ehTipoAnimacao(tipo) || !animacaoAtiva(modo, tipo)) return;
+    if (tipo === 'stagger' && cascataDentroDeFaixa(modo, el)) return;
+    EXECUTORES[tipo](el);
   });
 }

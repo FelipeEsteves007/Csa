@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIST_INDEX = join(RAIZ, 'dist', 'index.html');
-const CONHECIDOS = ['reveal-lines', 'stagger', 'parallax'];
+const CONHECIDOS = ['reveal-lines', 'stagger', 'parallax', 'horizontal'];
 
 const html = existsSync(DIST_INDEX) ? readFileSync(DIST_INDEX, 'utf8') : '';
 const tags = [...html.matchAll(/<[a-z][^>]*\sdata-anim(?:\s*=\s*"[^"]*")?[^>]*>/gi)].map((m) => m[0]);
@@ -27,7 +27,7 @@ describe('T041 — data-anim em dist/index.html', () => {
     }
   });
 
-  it('os três tipos estão em uso', () => {
+  it('todos os tipos (incluindo horizontal, T042) estão em uso', () => {
     const usados = new Set(tags.map((t) => t.match(/\sdata-anim\s*=\s*"([^"]*)"/i)?.[1]));
     for (const tipo of CONHECIDOS) expect(usados.has(tipo), tipo).toBe(true);
   });
@@ -44,5 +44,33 @@ describe('T041 — data-anim em dist/index.html', () => {
     // O HTML inicial nunca traz estado "antes da animação": quem o aplica é o script, só com JS.
     expect(html).not.toMatch(/style="[^"]*opacity\s*:\s*0(?![.\d])[^"]*"/i);
     expect(html).not.toMatch(/style="[^"]*visibility\s*:\s*hidden[^"]*"/i);
+  });
+});
+
+describe('T042 — faixa horizontal dos destaques no HTML publicado', () => {
+  const semScripts = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
+  const secao = semScripts.match(/<section\b[^>]*\bid\s*=\s*["']destaques["'][^>]*>[\s\S]*?<\/section>/i)?.[0] ?? '';
+
+  it('#destaques (ou um wrapper dentro dele) declara data-anim="horizontal" e contém a faixa', () => {
+    expect(secao, '<section id="destaques"> ausente').not.toBe('');
+    const m = secao.match(/<([a-z][a-z0-9-]*)\b[^>]*\sdata-anim\s*=\s*"horizontal"[^>]*>/i);
+    expect(m, 'nenhum data-anim="horizontal" em #destaques').not.toBeNull();
+    const abre = secao.indexOf(m![0]);
+    const dentro = secao.slice(abre);
+    // a faixa precisa estar no próprio elemento ou depois dele (descendente)
+    expect(dentro).toMatch(/data-destaques-faixa/);
+  });
+
+  it('data-anim="horizontal" só existe em #destaques', () => {
+    const total = [...semScripts.matchAll(/data-anim\s*=\s*"horizontal"/gi)].length;
+    const naSecao = [...secao.matchAll(/data-anim\s*=\s*"horizontal"/gi)].length;
+    expect(total).toBe(naSecao);
+    expect(total).toBeGreaterThan(0);
+  });
+
+  it('os cards continuam no HTML estático e sem valor monetário', () => {
+    expect([...secao.matchAll(/<li\b[^>]*\bdata-produto-id\s*=/gi)].length).toBeGreaterThanOrEqual(4);
+    const texto = secao.replace(/<[^>]*>/g, ' ');
+    expect(texto).not.toMatch(/R\$|\d+[.,]\d{2}/);
   });
 });

@@ -164,7 +164,7 @@ test.describe('T039 — página: todas as seções presentes e sem formulário (
     await abrirPagina(page);
     await expect(page.locator('form')).toHaveCount(0);
     const ordem = await page.evaluate(() =>
-      [...document.querySelectorAll('main > section[id]')].map((s) => s.id),
+      [...document.querySelectorAll('main > section[id], main > .pin-spacer > section[id]')].map((s) => s.id),
     );
     const esperado = ['inicio', 'sobre', 'destaques', 'parceiros', 'pagamento', 'depoimentos', 'lojas'];
     expect(ordem.filter((id) => esperado.includes(id))).toEqual(

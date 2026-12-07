@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-// T041 — Revelação de títulos e entradas em cascata (SPEC CA12 e CA15; specs/design.md §2.2).
+// T041/T042 — Revelação de títulos e entradas em cascata (SPEC CA12 e CA15; specs/design.md §2.2).
 // Contrato PURO que o dev exporta de src/scripts/motion.ts (sem DOM):
 //
 //   export const TIPOS_ANIMACAO = ['reveal-lines', 'stagger', 'parallax'] as const;
@@ -27,9 +27,9 @@ async function carregar(): Promise<AnimModule> {
 }
 
 describe('T041 — TIPOS_ANIMACAO', () => {
-  it('lista exatamente reveal-lines, stagger e parallax', async () => {
+  it('lista exatamente horizontal (T042), parallax, reveal-lines e stagger', async () => {
     const { TIPOS_ANIMACAO } = await carregar();
-    expect([...TIPOS_ANIMACAO].sort()).toEqual(['parallax', 'reveal-lines', 'stagger']);
+    expect([...TIPOS_ANIMACAO].sort()).toEqual(['horizontal', 'parallax', 'reveal-lines', 'stagger']);
   });
 });
 
@@ -46,7 +46,23 @@ describe('T041 — animacaoAtiva', () => {
     expect(animacaoAtiva('movel', 'parallax')).toBe(false);
   });
 
-  it('completo: os três rodam', async () => {
+  it('T042 — horizontal: só roda no modo completo (celular e reduced-motion sem pin)', async () => {
+    const { animacaoAtiva } = await carregar();
+    expect(animacaoAtiva('completo', 'horizontal')).toBe(true);
+    expect(animacaoAtiva('movel', 'horizontal')).toBe(false);
+    expect(animacaoAtiva('reduzido', 'horizontal')).toBe(false);
+  });
+
+  it('T042 — horizontal acompanha recursosDoModo.horizontal', async () => {
+    const mod = (await import('../../src/scripts/motion.ts')) as unknown as AnimModule & {
+      recursosDoModo: (m: Modo) => { horizontal: boolean };
+    };
+    for (const modo of ['reduzido', 'movel', 'completo'] as const) {
+      expect(mod.animacaoAtiva(modo, 'horizontal'), modo).toBe(mod.recursosDoModo(modo).horizontal);
+    }
+  });
+
+  it('completo: todos os tipos rodam', async () => {
     const { animacaoAtiva, TIPOS_ANIMACAO } = await carregar();
     for (const tipo of TIPOS_ANIMACAO) expect(animacaoAtiva('completo', tipo), tipo).toBe(true);
   });
