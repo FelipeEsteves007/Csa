@@ -1,0 +1,147 @@
+---
+// T080 — Botão pílula reutilizável (DA-22; alvo visual specs/referencia/ `.btn-mag`).
+// Laranja com texto marrom (DA-15). Ponto marrom com seta à direita. No hover (só com mouse) um círculo
+// marrom cresce a partir do ponteiro e o texto vira linho — linho sobre marrom, nunca sobre laranja.
+// Magnetismo opcional (`magnetico`): src/scripts/botao-magnetico.ts, só com ponteiro fino e sem
+// "reduzir movimento". Animação só por transform (Constitution). É um link: funciona sem JS.
+interface Props {
+  href: string;
+  rotulo: string;
+  magnetico?: boolean;
+  class?: string;
+}
+
+const { href, rotulo, magnetico = false, class: classe } = Astro.props;
+---
+
+<a class:list={['pilula', classe]} href={href} data-magnetico={magnetico ? '' : undefined}>
+  <span class="pilula__preenchimento" aria-hidden="true"></span>
+  <span class="pilula__rotulo" data-magnetico-rotulo>{rotulo}</span>
+  <span class="pilula__ponto" aria-hidden="true"></span>
+</a>
+
+{
+  magnetico && (
+    <script>
+      import { iniciarBotoesMagneticos } from '../../scripts/botao-magnetico';
+
+      iniciarBotoesMagneticos(document);
+    </script>
+  )
+}
+
+<style>
+  .pilula {
+    --pilula-ponto: 1.625rem;
+
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.625rem 0.5rem 1.375rem;
+    overflow: hidden;
+    border-radius: var(--cm-raio-pilula);
+    background-color: var(--cm-laranja);
+    color: var(--cm-marrom);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--cm-laranja) 70%, transparent);
+    transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* Círculo marrom que cresce do ponto onde o mouse entrou (--mx/--my, definidos pelo script). */
+  .pilula__preenchimento {
+    position: absolute;
+    top: var(--my, 50%);
+    left: var(--mx, 50%);
+    z-index: -1;
+    width: 22rem;
+    height: 22rem;
+    border-radius: 50%;
+    background-color: var(--cm-marrom);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 550ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .pilula__rotulo {
+    display: inline-block;
+    transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .pilula__ponto {
+    position: relative;
+    flex-shrink: 0;
+    width: var(--pilula-ponto);
+    height: var(--pilula-ponto);
+    border-radius: 50%;
+    background-color: var(--cm-marrom);
+    transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* Seta (chevron) laranja dentro do ponto marrom. */
+  .pilula__ponto::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: auto;
+    border-top: 2px solid var(--cm-laranja);
+    border-right: 2px solid var(--cm-laranja);
+    transform: translateX(-1px) rotate(45deg);
+  }
+
+  /* Hover só com mouse (no toque o :hover "gruda" depois do toque). */
+  @media (hover: hover) {
+    .pilula:hover .pilula__preenchimento {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .pilula:hover .pilula__rotulo {
+      color: var(--cm-linho);
+    }
+
+    .pilula:hover .pilula__ponto {
+      background-color: var(--cm-laranja);
+      transform: rotate(-45deg);
+    }
+
+    .pilula:hover .pilula__ponto::before {
+      border-color: var(--cm-marrom);
+    }
+  }
+
+  /* Foco por teclado: mesmo destaque do hover (texto linho sobre o círculo marrom). */
+  .pilula:focus-visible .pilula__preenchimento {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .pilula:focus-visible .pilula__rotulo {
+    color: var(--cm-linho);
+  }
+
+  @media (max-width: 47.99rem) {
+    .pilula {
+      --pilula-ponto: 1.375rem;
+
+      gap: 0.5rem;
+      padding: 0.5rem 0.625rem 0.5rem 1rem;
+      font-size: 0.8125rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pilula,
+    .pilula__preenchimento,
+    .pilula__rotulo,
+    .pilula__ponto {
+      transition: none;
+    }
+  }
+</style>

@@ -193,9 +193,10 @@ test.describe('T038 — lojas: navegação', () => {
 
   test('o link "Lojas" do menu leva à seção', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
-    const toggle = page.locator('[data-menu-toggle]');
-    if (await toggle.isVisible()) await toggle.click();
-    await page.locator('[data-header] a[href="#lojas"]').click();
+    // T080: abaixo de 900px o nav some (só logo + "Fale com a loja"); no celular, rola até a seção.
+    const link = page.locator('[data-header] nav a[href="#lojas"]');
+    if (await link.isVisible()) await link.click();
+    else await page.locator('#lojas').scrollIntoViewIfNeeded();
     await expect(page.locator(SECAO)).toBeInViewport();
   });
 });

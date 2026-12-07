@@ -41,8 +41,6 @@ export const rotulos = {
   verMapaDe: (cidade: string) => `Ver mapa da loja de ${cidade}`,
   /** Nome acessível do link "Como chegar". */
   comoChegarA: (cidade: string) => `Como chegar à loja de ${cidade}`,
-  /** Botão do menu compacto do header (T030). */
-  menu: 'Menu',
   /** Nome acessível do <nav> do header (T030). */
   navegacaoPrincipal: 'Principal',
 } as const;
@@ -80,22 +78,23 @@ export const flags = {
 export type ItemNavegacao = { rotulo: string; ancora: string };
 
 /**
- * Menu do header, na ordem das seções (specs/design.md §2.2, sem o experimento X01).
- * O logo leva a `#inicio` (Hero). "Depoimentos" só aparece se a coleção tiver itens (DA-1) — filtrado no Header.
+ * Menu do header e do rodapé (T080, DA-22: referência aprovada — só Destaques e Lojas).
+ * O logo leva a `#inicio` (Hero). As outras seções continuam na página, só saíram do menu.
  */
 export const navegacao: readonly ItemNavegacao[] = [
-  { rotulo: 'Sobre', ancora: '#sobre' },
   { rotulo: 'Destaques', ancora: '#destaques' },
-  { rotulo: 'Parceiros', ancora: '#parceiros' },
-  { rotulo: 'Pagamento e entrega', ancora: '#pagamento' },
-  { rotulo: 'Depoimentos', ancora: '#depoimentos' },
   { rotulo: 'Lojas', ancora: '#lojas' },
 ];
 
-/** Itens do menu visíveis: "Depoimentos" só se a coleção tiver itens (DA-1). Usado no Header e no Footer. */
-export function navegacaoVisivel(temDepoimentos: boolean): readonly ItemNavegacao[] {
-  return navegacao.filter((item) => temDepoimentos || item.ancora !== '#depoimentos');
-}
+/**
+ * Textos do header (T080; alvo visual specs/referencia/ `.hdr`). Nome da marca em duas linhas;
+ * o botão leva à seção Lojas (lá o visitante escolhe a loja e fala pelo WhatsApp).
+ */
+export const cabecalho = {
+  nomeLinha1: 'Casa Móveis',
+  nomeLinha2: 'e Colchões',
+  botao: 'Fale com a loja',
+} as const;
 
 /**
  * Textos do Hero (T031; specs/design.md §2.2 item 01). O <h1> é `titulo` + `destaque` (destaque em ênfase).
@@ -185,15 +184,14 @@ export const lojasSecao = {
 } as const;
 
 /**
- * Textos do rodapé (T039; specs/design.md §2.2). Cidades vêm de src/content/lojas.
- * provisório — validar com o usuário (DA-13)
+ * Textos do rodapé (T039, T080; alvo visual specs/referencia/ `.ftr`). Lojas vêm de src/content/lojas.
+ * Sem slogan (DA-22). provisório — validar com o usuário (DA-13)
  */
 export const rodape = {
-  tituloNavegacao: 'Navegação',
-  tituloLojas: 'Nossas lojas',
   /** Nome acessível do <nav> do rodapé (diferente do "Principal" do header). */
   ariaNavegacao: 'Rodapé',
-  direitos: (ano: number) => `© ${ano} ${seo.nomeSite}. Todos os direitos reservados.`,
+  voltarAoTopo: 'Voltar ao topo',
+  direitos: (ano: number) => `© ${ano} ${seo.nomeSite}`,
 } as const;
 
 /**

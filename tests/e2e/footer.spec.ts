@@ -54,13 +54,44 @@ test.describe('T039 — rodapé: presença e posição', () => {
     await expect(page.locator(FOOTER)).toContainText(site.seo.nomeSite);
     await expect(page.locator(FOOTER)).toContainText(`© ${new Date().getFullYear()}`);
     for (const cidade of ['Cerqueira César', 'Itaí', 'Avaré']) await expect(page.locator(FOOTER)).toContainText(cidade);
+    await expect(page.locator(FOOTER)).not.toContainText(/slogan/i);
   });
 
-  test('clicar numa cidade do rodapé leva à seção Lojas', async ({ page }) => {
+  test('T080: o link "Lojas" do nav do rodapé leva à seção Lojas', async ({ page }) => {
     await abrirPagina(page);
     await rolarAteOFim(page);
-    await page.locator(FOOTER).getByRole('link', { name: 'Itaí', exact: true }).click();
+    await page.locator(FOOTER).getByRole('navigation').getByRole('link', { name: 'Lojas', exact: true }).click();
     await expect(page.locator('#lojas')).toBeInViewport();
+  });
+
+  test('T080: "Voltar ao topo" leva ao início da página', async ({ page }) => {
+    await abrirPagina(page);
+    await rolarAteOFim(page);
+    await page.locator(FOOTER).getByRole('link', { name: /voltar ao topo/i }).click();
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000 }).toBeLessThan(200);
+  });
+
+  test('T080: uma coluna por loja, sem texto inventado, e símbolo pequeno', async ({ page }) => {
+    await abrirPagina(page);
+    await rolarAteOFim(page);
+    await expect(page.locator(`${FOOTER} [data-footer-loja]`)).toHaveCount(3);
+    await expect(page.locator(FOOTER)).not.toContainText(/inaugura|em breve|PENDENTE/i);
+    const larguras = await page.locator(`${FOOTER} img`).evaluateAll((imgs) => imgs.map((i) => i.getBoundingClientRect().width));
+    for (const l of larguras) expect(l, 'logo gigante no rodapé').toBeLessThanOrEqual(64.5);
+  });
+
+  test('T080: rodapé escuro com texto em linho (--cm-linho)', async ({ page }) => {
+    await abrirPagina(page);
+    const linho = await page.evaluate(() => {
+      const el = document.createElement('span');
+      el.style.color = 'var(--cm-linho)';
+      document.body.append(el);
+      const c = getComputedStyle(el).color;
+      el.remove();
+      return c;
+    });
+    expect(linho).not.toBe('');
+    await expect(page.locator(FOOTER)).toHaveCSS('color', linho);
   });
 });
 

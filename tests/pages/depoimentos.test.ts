@@ -21,7 +21,7 @@ const JSONS = existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith('.json
 
 describe('index.html — Depoimentos', () => {
   if (JSONS.length === 0) {
-    it('coleção vazia: seção oculta (sem section, sem h2, sem link de menu)', () => {
+    it('coleção vazia: seção oculta (sem section, sem h2, sem link)', () => {
       expect(semScripts).not.toMatch(/id="depoimentos"/);
       expect(semScripts).not.toMatch(/href="#depoimentos"/);
       expect(semScripts).not.toMatch(/data-depoimento\b/);
@@ -35,9 +35,9 @@ describe('index.html — Depoimentos', () => {
       expect(pos('depoimentos')).toBeGreaterThan(pos('pagamento'));
       if (pos('lojas') >= 0) expect(pos('depoimentos')).toBeLessThan(pos('lojas'));
     });
-    it('um card por JSON e link de menu #depoimentos', () => {
+    it('um card por JSON (T080: sem link no menu)', () => {
       expect(semScripts.match(/<figure\b[^>]*\bdata-depoimento\b/gi) ?? []).toHaveLength(JSONS.length);
-      expect(semScripts).toMatch(/href="#depoimentos"/);
+      expect(semScripts, 'T080: #depoimentos saiu do menu').not.toMatch(/href="#depoimentos"/);
     });
     it('h2 único da seção = depoimentosSecao.titulo; sem preço nem form', async () => {
       const { depoimentosSecao } = (await import('../../src/data/site')) as { depoimentosSecao?: { titulo: string } };

@@ -13,9 +13,10 @@ test.describe('T033 — destaques', () => {
   test('o link "Destaques" do menu leva à seção com título e um card por produto, com imagem carregada', async ({ page }) => {
     expect(titulo, 'export `destaquesSecao` ausente em site.ts').not.toBe('');
     await page.goto('/', { waitUntil: 'load' });
-    const toggle = page.locator('[data-menu-toggle]');
-    if (await toggle.isVisible()) await toggle.click();
-    await page.locator('[data-header] a[href="#destaques"]').click();
+    // T080: abaixo de 900px o nav some (só logo + "Fale com a loja"); no celular, rola até a seção.
+    const link = page.locator('[data-header] nav a[href="#destaques"]');
+    if (await link.isVisible()) await link.click();
+    else await page.locator('#destaques').scrollIntoViewIfNeeded();
 
     const secao = page.locator(SECAO);
     await expect(secao).toBeInViewport();

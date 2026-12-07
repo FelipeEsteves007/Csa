@@ -9,12 +9,10 @@ const titulo = (site as { pagamentoSecao?: { titulo: string } }).pagamentoSecao?
 const itens = [...site.pagamento, ...site.servicos];
 
 test.describe('T035 — pagamento', () => {
-  test('o link "Pagamento e entrega" do menu leva à seção com título e todos os itens visíveis', async ({ page }) => {
+  test('a seção Pagamento e entrega (fora do menu, T080) fica visível com título e todos os itens', async ({ page }) => {
     expect(titulo, 'export `pagamentoSecao` ausente em site.ts').not.toBe('');
     await page.goto('/', { waitUntil: 'load' });
-    const toggle = page.locator('[data-menu-toggle]');
-    if (await toggle.isVisible()) await toggle.click();
-    await page.locator('[data-header] a[href="#pagamento"]').click();
+    await page.locator(SECAO).scrollIntoViewIfNeeded();
 
     const secao = page.locator(SECAO);
     await expect(secao).toBeInViewport();

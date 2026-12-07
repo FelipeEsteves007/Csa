@@ -11,12 +11,10 @@ const TOTAL = existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith('.json
 const titulo = (site as { parceirosSecao?: { titulo: string } }).parceirosSecao?.titulo ?? '';
 
 test.describe('T034 — parceiros', () => {
-  test('o link "Parceiros" do menu leva à seção com título, logos e produtos carregados', async ({ page }) => {
+  test('a seção Parceiros (fora do menu, T080) fica visível com título, logos e produtos carregados', async ({ page }) => {
     expect(titulo, 'export `parceirosSecao` ausente em site.ts').not.toBe('');
     await page.goto('/', { waitUntil: 'load' });
-    const toggle = page.locator('[data-menu-toggle]');
-    if (await toggle.isVisible()) await toggle.click();
-    await page.locator('[data-header] a[href="#parceiros"]').click();
+    await page.locator(SECAO).scrollIntoViewIfNeeded();
 
     const secao = page.locator(SECAO);
     await expect(secao).toBeInViewport();

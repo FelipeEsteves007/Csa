@@ -67,6 +67,11 @@ describe('T010 / CA13 — tokens da paleta A2 em src/styles/tokens.css', () => {
     'cm-laranja-queimado': '#C85A0C',
     'cm-marrom': '#3A2318',
     'cm-branco': '#FFFFFF',
+    // T080 (DA-22): paleta da página de referência (specs/referencia/style.css).
+    'cm-cafe': '#1E1410', // espresso — fundo escuro principal
+    'cm-cacau': '#2A1A12', // cocoa — fundo escuro secundário
+    'cm-linho': '#EFE6DA', // linen — texto sobre fundo escuro / fundo claro
+    'cm-papel': '#FAF6F0', // paper — cartões claros
   };
 
   it('tokens.css existe', () => {
@@ -104,6 +109,14 @@ describe('T010 / CA21 / DA-15 — contraste WCAG 2.1 calculado a partir de token
     ['branco sobre marrom (botão secundário, seção de lojas)', 'cm-branco', 'cm-marrom'],
     ['marrom sobre creme', 'cm-marrom', 'cm-creme'],
     ['marrom sobre pêssego (hero)', 'cm-marrom', 'cm-pessego'],
+    // T080 (DA-22): pares novos da referência
+    ['linho sobre café (header, footer, texto geral escuro)', 'cm-linho', 'cm-cafe'],
+    ['linho sobre cacau (seção Destaques)', 'cm-linho', 'cm-cacau'],
+    ['papel sobre café', 'cm-papel', 'cm-cafe'],
+    ['laranja como TEXTO sobre café (links do footer)', 'cm-laranja', 'cm-cafe'],
+    ['laranja como TEXTO sobre cacau', 'cm-laranja', 'cm-cacau'],
+    ['marrom sobre linho (seção Lojas)', 'cm-marrom', 'cm-linho'],
+    ['marrom sobre papel (cartões)', 'cm-marrom', 'cm-papel'],
   ];
 
   for (const [rotulo, texto, fundo] of permitidos) {
@@ -116,6 +129,13 @@ describe('T010 / CA21 / DA-15 — contraste WCAG 2.1 calculado a partir de token
   it('documenta a proibição: branco sobre laranja < 4.5:1 (por isso o texto sobre laranja é marrom)', () => {
     const r = contraste(token('cm-branco'), token('cm-laranja'));
     expect(r, `branco sobre laranja: ${r.toFixed(2)}:1`).toBeLessThan(AA_TEXTO_NORMAL);
+  });
+
+  it('DA-15 com a paleta nova: linho e papel sobre laranja < 4.5:1 (sobre laranja o texto é marrom)', () => {
+    for (const claro of ['cm-linho', 'cm-papel', 'cm-branco']) {
+      const r = contraste(token(claro), token('cm-laranja'));
+      expect(r, `${claro} sobre laranja: ${r.toFixed(2)}:1`).toBeLessThan(AA_TEXTO_NORMAL);
+    }
   });
 
   it('documenta a proibição: branco sobre laranja-queimado < 4.5:1', () => {

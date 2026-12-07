@@ -85,8 +85,7 @@ describe('T035 — pagamento: estrutura', () => {
     expect(texto(s)).toContain(norm(textos().subtitulo ?? '\u0000'));
   });
 
-  it('o link "Pagamento e entrega" do menu aponta para o alvo existente', () => {
-    expect(aberturas(semScripts, 'a').filter((a) => a.href === '#pagamento').length).toBeGreaterThanOrEqual(1);
+  it('a seção é o alvo único #pagamento (T080: o link saiu do menu, a seção continua)', () => {
     expect([...semScripts.matchAll(/\bid\s*=\s*["']pagamento["']/gi)]).toHaveLength(1);
   });
 });

@@ -93,8 +93,7 @@ describe('T032 — sobre: estrutura (CA01)', () => {
     expect(ids[iHero + 1], 'a seção depois do hero deve ser #sobre').toBe('sobre');
   });
 
-  it('o link "#sobre" do menu agora tem destino', () => {
-    expect(/href\s*=\s*["']#sobre["']/i.test(semScripts), 'link para #sobre ausente (T030)').toBe(true);
+  it('a seção #sobre existe (T080: o link saiu do menu, a seção continua)', () => {
     expect(/<section\b[^>]*\bid\s*=\s*["']sobre["']/i.test(semScripts), 'nenhuma <section id="sobre">').toBe(true);
   });
 

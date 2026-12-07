@@ -1,37 +1,32 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { elementos } from '../components/contact/helpers';
 import * as site from '../../src/data/site';
 
-// T039 — Rodapé (tasks.md T039; SPEC CA01, CA09; specs/design.md §2.2).
+// T039 + T080 — Rodapé (tasks.md T039/T080; SPEC CA01, CA09; DA-22; alvo visual: specs/referencia/ `.ftr`).
 // Teste sobre o HTML publicado (dist/index.html).
 //
 // Contrato (src/components/layout/Footer.astro, em src/pages/index.astro DEPOIS do </main>):
 //   - exatamente um <footer data-footer>, fora do <main>;
-//   - nome da empresa (seo.nomeSite) e símbolo provisório (imagem decorativa ou com alt);
-//   - <nav aria-label="..."> próprio (não "Principal") repetindo os links do menu (`navegacao`),
-//     Depoimentos só com coleção não vazia (DA-1);
-//   - lista das cidades das lojas na ordem `ordem`, cada uma linkando para #lojas;
-//   - link do Instagram da empresa só se houver handle válido; nunca com PENDENTE;
-//   - copyright com o ano do build (site.rodape.direitos(ano));
+//   - marca: <a href="#inicio"> com símbolo PEQUENO (<img> com width <= 64) + nome da empresa; SEM slogan;
+//   - <nav aria-label="..."> próprio (não "Principal") com SÓ Destaques (#destaques) e Lojas (#lojas);
+//   - uma coluna por loja, `[data-footer-loja]`, na ordem de `ordem` (src/content/lojas): título (h3/h4) com a
+//     cidade; endereço só se existir de verdade (nunca PENDENTE, nunca texto inventado como "Inauguração em breve");
+//   - linha de base: "© <ano> Casa Móveis e Colchões" e link "Voltar ao topo" (#inicio);
 //   - proibido: preço, <form>, telefone/WhatsApp escrito à mão, PENDENTE visível, iframe.
+// Visual (cores, alinhamento, FAB): tests/e2e/footer.spec.ts.
 
 const html = readFileSync(fileURLToPath(new URL('../../dist/index.html', import.meta.url)), 'utf8');
 const semScripts = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
 
-type Rodape = { direitos?: (ano: number) => string; tituloNavegacao?: string; tituloLojas?: string };
-const rodape = (site as { rodape?: Rodape }).rodape;
-
 const DIR = (pasta: string) => fileURLToPath(new URL(`../../src/content/${pasta}`, import.meta.url));
-const TEM_DEPOIMENTOS =
-  existsSync(DIR('depoimentos')) && readdirSync(DIR('depoimentos')).some((f) => f.endsWith('.json'));
-const CIDADES = readdirSync(DIR('lojas'))
+type Loja = { id: string; cidade: string; endereco: string; instagram?: string; ordem: number };
+const LOJAS: Loja[] = readdirSync(DIR('lojas'))
   .filter((f) => f.endsWith('.json'))
-  .map((f) => JSON.parse(readFileSync(`${DIR('lojas')}/${f}`, 'utf8')) as { cidade: string; ordem: number })
-  .sort((a, b) => a.ordem - b.ordem)
-  .map((l) => l.cidade);
-const NAVEGACAO_VISIVEL = site.navegacao.filter((i) => TEM_DEPOIMENTOS || i.ancora !== '#depoimentos');
+  .map((f) => JSON.parse(readFileSync(`${DIR('lojas')}/${f}`, 'utf8')) as Loja)
+  .sort((a, b) => a.ordem - b.ordem);
+const CIDADES = LOJAS.map((l) => l.cidade);
 
 function lerAtributos(trecho: string): Record<string, string | true> {
   const attrs: Record<string, string | true> = {};
@@ -71,7 +66,28 @@ function navDoRodape(): string {
 
 const textoVisivel = (s: string) => s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
-describe('T039 — rodapé no HTML publicado', () => {
+/** Colunas de loja: cada `[data-footer-loja]` (div/li/article), até o fechamento correspondente do mesmo tipo. */
+function colunasDeLoja(): string[] {
+  const f = rodapeHtml();
+  const colunas: string[] = [];
+  for (const m of f.matchAll(/<(div|li|article|section)\b([^>]*\bdata-footer-loja\b[^>]*)>/gi)) {
+    const tag = m[1].toLowerCase();
+    const ini = m.index!;
+    let prof = 0;
+    const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi');
+    re.lastIndex = ini;
+    for (let t = re.exec(f); t; t = re.exec(f)) {
+      prof += t[1] ? -1 : 1;
+      if (prof === 0) {
+        colunas.push(f.slice(ini, re.lastIndex));
+        break;
+      }
+    }
+  }
+  return colunas;
+}
+
+describe('T080 — rodapé no HTML publicado', () => {
   it('existe exatamente um <footer>, com data-footer', () => {
     const footers = aberturas(semScripts, 'footer');
     expect(footers, 'esperado 1 <footer> na página').toHaveLength(1);
@@ -86,60 +102,97 @@ describe('T039 — rodapé no HTML publicado', () => {
     expect(iFooter).toBeGreaterThan(fimMain);
   });
 
-  it('mostra o nome da empresa', () => {
-    expect(textoVisivel(rodapeHtml())).toContain(site.seo.nomeSite);
-  });
-
-  it('tem símbolo/logo: imagem decorativa (alt vazio) ou com alt', () => {
-    const imgs = aberturas(rodapeHtml(), 'img');
-    expect(imgs.length, 'esperada ao menos 1 <img> do símbolo no rodapé').toBeGreaterThan(0);
-    for (const img of imgs) expect(img, '<img> sem atributo alt').toHaveProperty('alt');
-  });
-
-  it('nav próprio com aria-label diferente de "Principal"', () => {
-    expect(navDoRodape()).toMatch(/<a\b/i);
-  });
-
-  it('o nav do rodapé repete os links do menu principal, na ordem (Depoimentos só com coleção não vazia)', () => {
-    const links = elementos(navDoRodape()).filter((e) => e.tag === 'a');
-    expect(links.map((l) => l.attrs.href)).toEqual(NAVEGACAO_VISIVEL.map((i) => i.ancora));
-    expect(links.map((l) => l.texto)).toEqual(NAVEGACAO_VISIVEL.map((i) => i.rotulo));
-  });
-
-  it('coleção de depoimentos vazia => rodapé sem link para #depoimentos', () => {
-    if (TEM_DEPOIMENTOS) return;
-    expect(rodapeHtml()).not.toMatch(/href\s*=\s*["']#depoimentos["']/i);
-  });
-
-  it('lista as cidades das lojas na ordem da coleção, cada uma linkando para #lojas', () => {
-    const links = elementos(rodapeHtml()).filter((e) => e.tag === 'a' && CIDADES.includes(e.texto));
-    expect(links.map((l) => l.texto)).toEqual(CIDADES);
-    for (const l of links) expect(l.attrs.href, `link da cidade ${l.texto}`).toBe('#lojas');
-  });
-
-  it('as cidades ficam numa lista (<ul>/<li>)', () => {
+  it('marca: link para #inicio com o nome da empresa e símbolo pequeno (sem logo gigante)', () => {
     const f = rodapeHtml();
-    const uls = [...f.matchAll(/<ul\b[^>]*>[\s\S]*?<\/ul>/gi)].map((m) => m[0]);
-    const comCidades = uls.filter((ul) => CIDADES.every((c) => textoVisivel(ul).includes(c)));
-    expect(comCidades.length, 'nenhuma <ul> do rodapé contém todas as cidades').toBeGreaterThan(0);
-  });
-
-  it('copyright com o ano do build', () => {
-    const ano = new Date().getFullYear();
-    expect(textoVisivel(rodapeHtml())).toMatch(new RegExp(`©\\s*${ano}\\b`));
-    expect(textoVisivel(rodapeHtml())).toContain(site.seo.nomeSite);
-    expect(rodape, 'export `rodape` ausente em src/data/site.ts').toBeDefined();
-    expect(typeof rodape!.direitos, '`rodape.direitos` deve ser função (ano)').toBe('function');
-    expect(textoVisivel(rodapeHtml())).toContain(textoVisivel(rodape!.direitos!(ano)));
-  });
-
-  it('títulos do rodapé vêm de site.ts', () => {
-    expect(rodape, 'export `rodape` ausente em src/data/site.ts').toBeDefined();
-    const texto = textoVisivel(rodapeHtml());
-    for (const t of [rodape!.tituloNavegacao, rodape!.tituloLojas]) {
-      expect(typeof t, 'título ausente em site.rodape').toBe('string');
-      expect(texto).toContain(t!);
+    const m = f.match(/<a\b([^>]*\bhref\s*=\s*["']#inicio["'][^>]*)>([\s\S]*?)<\/a>/i);
+    expect(m, 'link da marca (<a href="#inicio">) ausente no rodapé').not.toBeNull();
+    const imgs = aberturas(m![2], 'img');
+    expect(imgs.length, 'esperada ao menos 1 <img> do símbolo na marca').toBeGreaterThan(0);
+    for (const img of imgs) {
+      expect(img, '<img> sem atributo alt').toHaveProperty('alt');
+      const largura = Number(img.width);
+      expect(largura, 'símbolo do rodapé sem width numérico').toBeGreaterThan(0);
+      expect(largura, 'logo gigante no rodapé (máx. 64px)').toBeLessThanOrEqual(64);
     }
+    const nome = textoVisivel(m![2]);
+    expect(nome).toMatch(/Casa Móveis\s+e Colchões/);
+    const label = lerAtributos(m![1])['aria-label'];
+    expect(`${typeof label === 'string' ? label : ''} ${nome}`).toContain(site.seo.nomeSite);
+  });
+
+  it('todas as <img> do rodapé são pequenas (<= 64px) — nada de logo gigante nem foto', () => {
+    for (const img of aberturas(rodapeHtml(), 'img')) expect(Number(img.width), 'img do rodapé').toBeLessThanOrEqual(64);
+    expect(rodapeHtml()).not.toMatch(/<svg\b[^>]*\bwidth\s*=\s*["']?(?:6[5-9]|[7-9]\d|\d{3,})/i);
+  });
+
+  it('sem slogan: o rodapé não repete o título do hero nem chamada de marketing', () => {
+    const texto = textoVisivel(rodapeHtml());
+    expect(texto).not.toContain(site.hero.titulo);
+    expect(texto).not.toContain(site.hero.destaque);
+    expect(texto).not.toContain(site.hero.subtitulo);
+    expect(rodapeHtml(), 'sem título principal no rodapé').not.toMatch(/<h1\b/i);
+    expect(rodapeHtml(), 'sem citação/slogan em destaque').not.toMatch(/<blockquote\b/i);
+  });
+
+  it('nav próprio (aria-label diferente de "Principal") com SÓ Destaques e Lojas, na ordem', () => {
+    const links = elementos(navDoRodape()).filter((e) => e.tag === 'a');
+    expect(links.map((l) => l.attrs.href)).toEqual(['#destaques', '#lojas']);
+    expect(links.map((l) => l.texto)).toEqual(['Destaques', 'Lojas']);
+  });
+
+  it('uma coluna [data-footer-loja] por loja, na ordem da coleção, com a cidade como título', () => {
+    const colunas = colunasDeLoja();
+    expect(colunas, 'esperada uma coluna [data-footer-loja] por loja').toHaveLength(LOJAS.length);
+    colunas.forEach((c, i) => {
+      const titulo = c.match(/<h[2-4]\b[^>]*>([\s\S]*?)<\/h[2-4]>/i);
+      expect(titulo, `coluna ${i + 1} sem título (h2–h4)`).not.toBeNull();
+      expect(textoVisivel(titulo![1])).toBe(CIDADES[i]);
+    });
+  });
+
+  it('cada coluna mostra o endereço da loja só quando ele existe (nada de PENDENTE nem texto inventado)', () => {
+    expect(colunasDeLoja(), 'colunas [data-footer-loja] ausentes').toHaveLength(LOJAS.length);
+    colunasDeLoja().forEach((c, i) => {
+      const loja = LOJAS[i];
+      const texto = textoVisivel(c);
+      expect(texto, `${loja.cidade}: PENDENTE visível`).not.toMatch(/PENDENTE/);
+      expect(texto, `${loja.cidade}: texto inventado`).not.toMatch(/inaugura|em breve|breve|novidade/i);
+      if (/^PENDENTE/.test(loja.endereco)) {
+        // Sem endereço real: a coluna traz só o título e os links, sem frase de preenchimento.
+        const semTitulo = texto.replace(loja.cidade, '');
+        const links = elementos(c)
+          .filter((e) => e.tag === 'a')
+          .map((e) => e.texto);
+        const resto = links.reduce((acc, l) => acc.replace(l, ''), semTitulo).trim();
+        expect(resto, `${loja.cidade}: coluna sem endereço não deve ter texto solto`).toBe('');
+      } else {
+        const rua = loja.endereco.split(' - ')[0];
+        expect(texto, `${loja.cidade}: endereço ausente`).toContain(rua);
+      }
+    });
+  });
+
+  it('links das colunas são só Instagram da própria loja (ou âncoras internas)', () => {
+    expect(colunasDeLoja(), 'colunas [data-footer-loja] ausentes').toHaveLength(LOJAS.length);
+    colunasDeLoja().forEach((c, i) => {
+      const loja = LOJAS[i];
+      for (const l of elementos(c).filter((e) => e.tag === 'a')) {
+        const href = String(l.attrs.href);
+        if (href.startsWith('#')) continue;
+        expect(href, `${loja.cidade}: link externo deve ser o Instagram da loja`).toMatch(
+          new RegExp(`^https://(www\\.)?instagram\\.com/${loja.instagram}/?$`),
+        );
+      }
+    });
+  });
+
+  it('linha de base: © do ano do build + nome da empresa, e link "Voltar ao topo" para #inicio', () => {
+    const ano = new Date().getFullYear();
+    const texto = textoVisivel(rodapeHtml());
+    expect(texto).toMatch(new RegExp(`©\\s*${ano}\\s+${site.seo.nomeSite}`));
+    const topo = elementos(rodapeHtml()).filter((e) => e.tag === 'a' && /voltar ao topo/i.test(e.texto));
+    expect(topo, 'link "Voltar ao topo" ausente').toHaveLength(1);
+    expect(topo[0].attrs.href).toBe('#inicio');
   });
 
   it('links de Instagram do rodapé (se houver) são válidos e sem PENDENTE', () => {
@@ -154,7 +207,6 @@ describe('T039 — rodapé no HTML publicado', () => {
     expect(texto).not.toMatch(/R\$\s?\d/);
     expect(f).not.toMatch(/<form\b/i);
     expect(f).not.toMatch(/<iframe\b/i);
-    expect(texto).not.toMatch(/PENDENTE/);
     expect(f).not.toMatch(/PENDENTE/);
     expect(texto, 'telefone escrito no rodapé').not.toMatch(/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/);
     expect(f, 'link wa.me/tel: escrito à mão no rodapé').not.toMatch(/wa\.me|api\.whatsapp|href\s*=\s*["']tel:/i);

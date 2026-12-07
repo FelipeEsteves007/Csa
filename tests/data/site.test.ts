@@ -180,15 +180,12 @@ describe('src/data/site.ts — nenhum preço no módulo (Constitution / CA06)', 
   });
 });
 
-// T030 — navegação do header (specs/design.md §2.2, sem o experimento X01).
+// T030/T080 — navegação do header e do rodapé (DA-22: só Destaques e Lojas).
 // Contrato: `navegacao` é uma lista readonly de { rotulo, ancora }, nesta ordem.
 
+// T080 (DA-22): o menu ficou só com Destaques e Lojas (referência aprovada).
 const NAVEGACAO_ESPERADA = [
-  { rotulo: 'Sobre', ancora: '#sobre' },
   { rotulo: 'Destaques', ancora: '#destaques' },
-  { rotulo: 'Parceiros', ancora: '#parceiros' },
-  { rotulo: 'Pagamento e entrega', ancora: '#pagamento' },
-  { rotulo: 'Depoimentos', ancora: '#depoimentos' },
   { rotulo: 'Lojas', ancora: '#lojas' },
 ];
 
@@ -197,7 +194,7 @@ describe('src/data/site.ts — navegacao (T030)', () => {
     return ((await import('../../src/data/site.ts')) as { navegacao?: unknown }).navegacao;
   }
 
-  it('exporta `navegacao` com os itens e a ordem do design §2.2', async () => {
+  it('exporta `navegacao` com os itens e a ordem (T080: só Destaques e Lojas)', async () => {
     const navegacao = await carregarNavegacao();
     expect(navegacao, 'export `navegacao` ausente').toBeDefined();
     expect(Array.isArray(navegacao), '`navegacao` deve ser um array').toBe(true);

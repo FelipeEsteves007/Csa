@@ -204,7 +204,7 @@
 
 > Alvo visual: `specs/referencia/` (página aprovada pelo usuário em 2026-12-07; abrir `index.html` com servidor local; imagens vêm de `src/assets/`). Portar o **efeito**, não o código: componentes Astro, TS estrito, cores só em `tokens.css`, textos em `site.ts`/`content`. Three.js aprovado (versão fixa), carregado por `import()` só no navegador, nunca na abertura antes do texto do Hero aparecer.
 
-- [ ] **T080 Nova paleta, header, botões e footer**
+- [x] **T080 Nova paleta, header, botões e footer**
   - Dep.: —
   - Arquivos: `tokens.css`, `global.css`, `Header.astro`, `Footer.astro`, `ui/`
   - Pronto quando: paleta da referência em tokens (contraste AA medido; DA-15 mantida: nada de branco sobre laranja); header com o símbolo da loja, menu só Destaques + Lojas e botão "Fale com a loja"; footer sem slogan e sem logo gigante; botões no novo estilo. Demais seções continuam funcionando com a nova paleta.

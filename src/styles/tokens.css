@@ -14,6 +14,15 @@
   --cm-marrom: #3A2318;
   --cm-branco: #FFFFFF;
 
+  /* T080 (DA-22): paleta da página de referência (specs/referencia/style.css). Contraste medido
+     (tests/styles/tokens.test.ts): linho/café 14,6:1 · linho/cacau 13,5:1 · papel/café 16,8:1 ·
+     laranja/café 5,97:1 · marrom/linho 11,9:1 · marrom/papel 13,6:1 · linho/marrom 11,9:1 (hover do botão). DA-15 continua: linho, papel e
+     branco sobre laranja ficam abaixo de 4,5:1 — sobre laranja o texto é sempre marrom. */
+  --cm-cafe: #1E1410;
+  --cm-cacau: #2A1A12;
+  --cm-linho: #EFE6DA;
+  --cm-papel: #FAF6F0;
+
   /* Degradês (T044, DA-20): só entre cores vizinhas da paleta, aplicados como background-image
      sobre o background-color sólido (fallback). Contraste no pior ponto (DA-15): nos claros e no
      laranja o texto é marrom (pior ponto 4,84:1 no laranja). Regra do laranja-queimado: nenhum
@@ -45,8 +54,8 @@
   --cm-largura-max: 72rem;
   --cm-largura-texto: 65ch;
 
-  /* Layout fixo: altura do header sticky (T030) e reserva no fim da página para o FAB (T023:
+  /* Layout fixo: altura do header sticky (T030; T080: barra escura com símbolo de 44px) e reserva no fim da página para o FAB (T023:
      56px de botão + 16px de margem + folga) */
-  --cm-altura-header: 4rem;
+  --cm-altura-header: 4.5rem;
   --cm-reserva-fab: 6rem;
 }

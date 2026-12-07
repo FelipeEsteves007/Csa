@@ -122,9 +122,7 @@ describe('T034 — parceiros: estrutura', () => {
     expect(aberturas(s, 'h1')).toHaveLength(0);
   });
 
-  it('o link "Parceiros" do menu aponta para um alvo existente', () => {
-    const links = aberturas(semScripts, 'a').filter((a) => a.href === '#parceiros');
-    expect(links.length, 'link href="#parceiros" ausente').toBeGreaterThanOrEqual(1);
+  it('a seção é o alvo único #parceiros (T080: o link saiu do menu, a seção continua)', () => {
     expect([...semScripts.matchAll(/\bid\s*=\s*["']parceiros["']/gi)]).toHaveLength(1);
   });
 });

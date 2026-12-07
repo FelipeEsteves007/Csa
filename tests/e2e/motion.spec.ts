@@ -7,14 +7,12 @@ import { expect, test, type Page } from '@playwright/test';
 //   - motion.ts marca <html data-motion="reduzido|movel|completo">; com Lenis ativo o <html> ganha `lenis`;
 //   - reduzido: sem Lenis, todo [data-anim] visível e sem deslocamento; sem JS: nada escondido, sem data-motion;
 //   - seletor de loja aberto: <html> com `lenis-stopped`; ao fechar, sai;
-//   - menu compacto fecha ao clicar fora e quando a janela passa de 48rem;
 //   - âncoras continuam funcionando com Lenis.
 // As animações de entrada só chegam na T041+: na T040 todo [data-anim] precisa estar visível sempre.
 
 const ANIM = '[data-anim]';
 // T043: o palco de fundo é decorativo (aria-hidden) e fica display:none em reduced-motion/sem JS (ver fundo.spec.ts).
 const ANIM_CONTEUDO = '[data-anim]:not([data-anim="fundo"])';
-const TOGGLE = '[data-menu-toggle]';
 
 function ehCelular(): boolean {
   return test.info().project.name === 'celular';
@@ -143,51 +141,7 @@ test.describe('T040 — Lenis e o seletor de loja', () => {
   });
 });
 
-test.describe('T040 — menu compacto (pendência da T030)', () => {
-  test('celular: clicar fora do menu aberto fecha', async ({ page }) => {
-    test.skip(!ehCelular(), 'menu compacto só no celular');
-    await abrirPagina(page);
-    const botao = page.locator(TOGGLE);
-    await botao.click();
-    await expect(botao).toHaveAttribute('aria-expanded', 'true');
-    const { height } = page.viewportSize()!;
-    // Canto inferior esquerdo: longe do header, do menu e do botão flutuante do WhatsApp.
-    await page.mouse.click(4, height - 4);
-    await expect(botao).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  test('celular: clicar dentro do menu (fora de um link) não fecha', async ({ page }) => {
-    test.skip(!ehCelular(), 'menu compacto só no celular');
-    await abrirPagina(page);
-    const botao = page.locator(TOGGLE);
-    await botao.click();
-    await expect(botao).toHaveAttribute('aria-expanded', 'true');
-    await page.locator('#menu-principal').click({ position: { x: 2, y: 2 } });
-    await expect(botao).toHaveAttribute('aria-expanded', 'true');
-  });
-
-  test('celular: passar de 375 para 1024 px com o menu aberto fecha o menu', async ({ page }) => {
-    test.skip(!ehCelular(), 'menu compacto só no celular');
-    await page.setViewportSize({ width: 375, height: 800 });
-    await abrirPagina(page);
-    const botao = page.locator(TOGGLE);
-    await botao.click();
-    await expect(botao).toHaveAttribute('aria-expanded', 'true');
-    await page.setViewportSize({ width: 1024, height: 800 });
-    await expect(botao).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  test('desktop estreito: 375 -> 1024 com menu aberto também fecha', async ({ page }) => {
-    test.skip(ehCelular(), 'cobertura equivalente no desktop');
-    await page.setViewportSize({ width: 375, height: 800 });
-    await abrirPagina(page);
-    const botao = page.locator(TOGGLE);
-    await botao.click();
-    await expect(botao).toHaveAttribute('aria-expanded', 'true');
-    await page.setViewportSize({ width: 1024, height: 800 });
-    await expect(botao).toHaveAttribute('aria-expanded', 'false');
-  });
-});
+// T080: o menu compacto (hambúrguer) saiu junto com os 4 links extras — testes removidos (nada mais a fechar).
 
 test.describe('T040 — âncoras com Lenis', () => {
   test('desktop: clicar "Lojas" no menu leva #lojas para perto do topo', async ({ page }) => {

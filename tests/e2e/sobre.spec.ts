@@ -9,7 +9,6 @@ import * as site from '../../src/data/site';
 const textos = (site as { sobreSecao?: { titulo: string } }).sobreSecao;
 
 const SOBRE = '#sobre';
-const TOGGLE = '[data-menu-toggle]';
 
 function tituloSecao(): string {
   expect(textos, 'export `sobreSecao` ausente em src/data/site.ts').toBeDefined();
@@ -31,13 +30,10 @@ async function corDoToken(page: Page, token: string, propriedade: 'color' | 'bac
 }
 
 test.describe('T032 — sobre', () => {
-  test('o link "Sobre" do menu leva à seção, que fica visível com título, texto e foto', async ({ page }) => {
+  test('a seção Sobre (fora do menu, T080) fica visível com título, texto e foto', async ({ page }) => {
     const titulo = tituloSecao();
     await page.goto('/', { waitUntil: 'load' });
-    // No celular o menu é compacto: abre antes de clicar no link.
-    const toggle = page.locator(TOGGLE);
-    if (await toggle.isVisible()) await toggle.click();
-    await page.locator('[data-header] a[href="#sobre"]').click();
+    await page.locator(SOBRE).scrollIntoViewIfNeeded();
 
     const secao = page.locator(SOBRE);
     await expect(secao).toBeInViewport();

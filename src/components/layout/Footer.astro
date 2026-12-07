@@ -1,33 +1,50 @@
 ---
-// T039 — Rodapé (SPEC M02, CA01/CA09; specs/design.md §2.2: estático).
-// Marrom (continua a seção Lojas) com filete laranja no topo; texto branco/creme só sobre marrom (DA-15).
-// Sem telefone/WhatsApp escrito: contato é pelo FAB e pelos cards das lojas.
+// T039 + T080 — Rodapé (SPEC CA01/CA09; DA-15, DA-22; alvo visual specs/referencia/ `.ftr`).
+// Café com texto linho e um brilho radial laranja-queimado suave. Sem slogan e sem logo gigante.
+// Uma coluna por loja (ordem da coleção): cidade, endereço só se for real e o Instagram da própria loja.
+// Sem WhatsApp/telefone escrito aqui: o contato é pelo botão flutuante e pelos cards da seção Lojas.
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import { navegacaoVisivel, rodape, seo } from '../../data/site';
+import { cabecalho, navegacao, rodape, rotulos, seo } from '../../data/site';
+import { buildInstagramUrl, hasInstagram } from '../../scripts/instagram';
 import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
 
-const temDepoimentos = (await getCollection('depoimentos')).length > 0;
-const itens = navegacaoVisivel(temDepoimentos);
-const cidades = (await getCollection('lojas')).sort((a, b) => a.data.ordem - b.data.ordem).map((l) => l.data.cidade);
+const ehPendente = (valor: string) => valor.startsWith('PENDENTE');
+
+const lojas = (await getCollection('lojas'))
+  .sort((a, b) => a.data.ordem - b.data.ordem)
+  .map(({ data: loja }) => {
+    // Como na referência: rua e bairro ("R. Maranhão, 1578" / "Centro"); o endereço completo está nos cards de Lojas.
+    const [rua = '', resto = ''] = ehPendente(loja.endereco) ? [] : loja.endereco.split(' - ');
+    return {
+      id: loja.id,
+      cidade: loja.cidade,
+      rua,
+      complemento: resto.split(',')[0]?.trim() ?? '',
+      instagram: hasInstagram(loja) ? buildInstagramUrl(loja) : undefined,
+      instagramRotulo: `${rotulos.instagram} – ${loja.nome}`,
+    };
+  });
 const ano = new Date().getFullYear();
 ---
 
 <footer class="rodape" data-footer>
   <div class="rodape__conteudo">
-    <div class="rodape__colunas">
-      <div class="rodape__marca">
-        <Image class="rodape__simbolo" src={simbolo} alt="" width={48} height={48} />
-        <p class="rodape__nome">{seo.nomeSite}</p>
-      </div>
-      <div class="rodape__coluna">
-        <h2 class="rodape__titulo">{rodape.tituloNavegacao}</h2>
+    <div class="rodape__principal">
+      <div class="rodape__marca-bloco">
+        <a class="rodape__marca" href="#inicio" aria-label={seo.nomeSite}>
+          <Image class="rodape__simbolo" src={simbolo} alt="" width={64} height={64} />
+          <span class="rodape__nome">
+            <span>{cabecalho.nomeLinha1}</span>
+            <em class="rodape__nome-2">{cabecalho.nomeLinha2}</em>
+          </span>
+        </a>
         <nav aria-label={rodape.ariaNavegacao}>
-          <ul class="rodape__lista">
+          <ul class="rodape__nav">
             {
-              itens.map((item) => (
+              navegacao.map((item) => (
                 <li>
-                  <a class="rodape__link" href={item.ancora}>
+                  <a class="rodape__nav-link" href={item.ancora}>
                     {item.rotulo}
                   </a>
                 </li>
@@ -36,129 +53,303 @@ const ano = new Date().getFullYear();
           </ul>
         </nav>
       </div>
-      <div class="rodape__coluna">
-        <h2 class="rodape__titulo">{rodape.tituloLojas}</h2>
-        <ul class="rodape__lista">
-          {
-            cidades.map((cidade) => (
-              <li>
-                <a class="rodape__link" href="#lojas">
-                  {cidade}
+      <div class="rodape__lojas">
+        {
+          lojas.map((loja) => (
+            <div class="rodape__loja" data-footer-loja={loja.id}>
+              <h2 class="rodape__cidade">{loja.cidade}</h2>
+              {loja.rua && (
+                <p class="rodape__endereco">
+                  {loja.rua}
+                  {loja.complemento && (
+                    <>
+                      <br />
+                      {loja.complemento}
+                    </>
+                  )}
+                </p>
+              )}
+              {loja.instagram && (
+                <a
+                  class="rodape__loja-link"
+                  href={loja.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={loja.instagramRotulo}
+                >
+                  {rotulos.instagram}
                 </a>
-              </li>
-            ))
-          }
-        </ul>
+              )}
+            </div>
+          ))
+        }
       </div>
     </div>
-    <p class="rodape__direitos">{rodape.direitos(ano)}</p>
+    <div class="rodape__base">
+      <p>{rodape.direitos(ano)}</p>
+      <a class="rodape__topo" href="#inicio">{rodape.voltarAoTopo}</a>
+    </div>
   </div>
 </footer>
 
 <style>
   /* Cobre a reserva do FAB que o body deixa no fim (margem negativa + padding igual):
-     o fundo marrom vai até o fim da página e o conteúdo fica acima da área do FAB. */
+     o fundo café vai até o fim da página e o conteúdo fica acima da área do FAB. */
   .rodape {
     --rodape-reserva: calc(var(--cm-reserva-fab) + env(safe-area-inset-bottom, 0px));
+    --rodape-margem: clamp(1rem, 4vw, 3.5rem);
 
+    position: relative;
+    isolation: isolate;
     margin-bottom: calc(-1 * var(--rodape-reserva));
-    padding: var(--cm-espaco-6) var(--cm-espaco-2) calc(var(--rodape-reserva) + var(--cm-espaco-2));
-    border-top: 4px solid var(--cm-laranja);
-    background-color: var(--cm-marrom);
-    color: var(--cm-creme);
+    padding: 3rem var(--rodape-margem) calc(var(--rodape-reserva) + var(--cm-espaco-2));
+    overflow: hidden;
+    background-color: var(--cm-cafe);
+    color: var(--cm-linho);
+  }
+
+  /* Brilho laranja-queimado bem suave no canto superior esquerdo (decorativo). Feito com um círculo
+     desfocado, não com gradient(): os degradês do projeto só usam cores cheias da paleta (T044). */
+  .rodape::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    left: -5%;
+    z-index: -1;
+    width: 55vw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--cm-laranja-queimado) 13%, transparent);
+    filter: blur(min(12vw, 9rem));
+    pointer-events: none;
   }
 
   .rodape__conteudo {
-    display: flex;
-    flex-direction: column;
-    gap: var(--cm-espaco-4);
-    width: 100%;
-    max-width: var(--cm-largura-max);
+    max-width: 90rem;
     margin-inline: auto;
   }
 
-  .rodape__colunas {
+  .rodape__principal {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--cm-espaco-4);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  /* No celular, marca e nav dividem a linha quando cabe (o rodapé fica mais baixo que a tela). */
+  .rodape__marca-bloco {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
   }
 
   .rodape__marca {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: var(--cm-espaco-2);
-    min-width: 0;
+    gap: 1.125rem;
+    max-width: 100%;
+    color: var(--cm-linho);
+    text-decoration: none;
   }
 
   .rodape__simbolo {
     flex-shrink: 0;
-    width: 3rem;
-    height: 3rem;
-    border-radius: var(--cm-raio-pilula);
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--cm-linho) 10%, transparent),
+      0 14px 30px -10px color-mix(in srgb, var(--cm-cafe) 80%, transparent);
   }
 
   .rodape__nome {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     font-family: var(--cm-fonte-titulo);
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: var(--cm-branco);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.015em;
   }
 
-  .rodape__coluna {
+  .rodape__nome-2 {
+    margin-top: 0.375rem;
+    font-size: 0.6em;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  .rodape__nav {
     display: flex;
-    flex-direction: column;
-    gap: var(--cm-espaco-1);
-    min-width: 0;
-  }
-
-  .rodape__titulo {
-    font-family: var(--cm-fonte-mono);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--cm-laranja-claro);
-  }
-
-  .rodape__lista {
-    display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
     padding: 0;
     list-style: none;
   }
 
-  .rodape__link {
+  .rodape__nav-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    color: var(--cm-creme);
+    color: var(--cm-linho);
+    font-size: 0.9375rem;
+    font-weight: 500;
     text-decoration: none;
   }
 
-  .rodape__link:hover {
-    color: var(--cm-branco);
+  .rodape__nav-link::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0.5rem;
+    left: 0;
+    height: 1px;
+    background-color: var(--cm-laranja);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 450ms cubic-bezier(0.7, 0, 0.2, 1);
+  }
+
+  .rodape__nav-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .rodape__lojas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rodape__loja {
+    min-width: 0;
+    padding: 0.875rem 0 0.25rem;
+    border-top: 1px solid color-mix(in srgb, var(--cm-linho) 10%, transparent);
+  }
+
+  .rodape__cidade {
+    margin-bottom: 0.375rem;
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  .rodape__endereco {
+    color: color-mix(in srgb, var(--cm-linho) 75%, transparent);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  /* Laranja como texto sobre café (5,97:1, tokens.test.ts). */
+  .rodape__loja-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    color: var(--cm-laranja);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .rodape__loja-link::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    transition: transform 300ms ease;
+  }
+
+  .rodape__loja-link:hover::before {
+    transform: scale(1.6);
+  }
+
+  .rodape__loja-link:hover {
     text-decoration: underline;
   }
 
-  .rodape__direitos {
-    padding-top: var(--cm-espaco-3);
-    border-top: 1px solid color-mix(in srgb, var(--cm-creme) 20%, transparent);
-    font-size: 0.875rem;
-    overflow-wrap: break-word;
+  .rodape__base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    margin-top: 1.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid color-mix(in srgb, var(--cm-linho) 12%, transparent);
+    color: color-mix(in srgb, var(--cm-linho) 72%, transparent);
+    font-size: 0.8125rem;
+  }
+
+  .rodape__topo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--cm-linho);
+    text-decoration: none;
+  }
+
+  .rodape__topo:hover {
+    text-decoration: underline;
   }
 
   @media (min-width: 48rem) {
-    .rodape {
-      padding-inline: var(--cm-espaco-4);
-    }
-
-    .rodape__colunas {
+    .rodape__lojas {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .rodape__marca {
-      align-items: flex-start;
+    .rodape__loja {
+      padding: 0.25rem 1.75rem 0.375rem;
+      border-top: 0;
+      border-left: 1px solid color-mix(in srgb, var(--cm-linho) 10%, transparent);
+    }
+
+    .rodape {
+      padding-top: clamp(4.5rem, 11vh, 7.5rem);
+    }
+
+    .rodape__base {
+      margin-top: clamp(3.5rem, 8vh, 5.5rem);
+      padding-top: 1.375rem;
+    }
+
+    .rodape__loja-link {
+      margin-top: 0.75rem;
+    }
+  }
+
+  @media (min-width: 56.25rem) {
+    .rodape__marca-bloco {
+      display: block;
+    }
+
+    .rodape__principal {
+      grid-template-columns: minmax(16rem, 1fr) 2fr;
+      gap: clamp(2.5rem, 6vw, 7.5rem);
+    }
+
+    .rodape__simbolo {
+      width: 4rem;
+      height: 4rem;
+    }
+
+    .rodape__nome {
+      font-size: 1.7rem;
+    }
+
+    .rodape__nav {
+      margin-top: 2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rodape__nav-link::after,
+    .rodape__loja-link::before {
+      transition: none;
     }
   }
 </style>
