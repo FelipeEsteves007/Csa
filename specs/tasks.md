@@ -179,7 +179,7 @@
 
 ## Fase 5 — Experimento X01 (montagem em camadas)
 
-- [ ] **T050 Protótipo isolado**
+- [x] **T050 Protótipo isolado**
   - Dep.: T040
   - Arquivos: `src/components/experiments/LayersBuild.astro`, flag `site.flags.experimentoCamadas`
   - Pronto quando: seção com pin monta 4–6 camadas com contador `01 / 0N` e troca de fundo; com a flag desligada, nada do experimento é carregado.

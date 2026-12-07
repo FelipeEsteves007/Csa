@@ -10,8 +10,10 @@ import Depoimentos from '../components/sections/Depoimentos.astro';
 import Lojas from '../components/sections/Lojas.astro';
 import FundoPalco from '../components/layout/FundoPalco.astro';
 import Footer from '../components/layout/Footer.astro';
+import LayersBuild from '../components/experiments/LayersBuild.astro';
 import StoreSelector from '../components/contact/StoreSelector.astro';
 import WhatsAppFab from '../components/layout/WhatsAppFab.astro';
+import { flags } from '../data/site';
 ---
 
 <Base>
@@ -21,6 +23,8 @@ import WhatsAppFab from '../components/layout/WhatsAppFab.astro';
     <Hero />
     <Sobre />
     <Destaques />
+    {/* T050 — experimento X01 (DA-4): só com CM_EXPERIMENTO_CAMADAS=1 no build/dev. */}
+    {flags.experimentoCamadas && <LayersBuild />}
     <Parceiros />
     <Pagamento />
     <Depoimentos />

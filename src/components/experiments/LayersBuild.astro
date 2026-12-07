@@ -1,0 +1,547 @@
+---
+// T050 — Experimento X01 "montagem em camadas" (SPEC X01/CA20; design.md §2.2 item 03b, M07; DA-4, tema colchão).
+// Isolado e desligável (Constitution Art. X): só entra na página com `flags.experimentoCamadas` (index.astro).
+// Sem JS ou em reduced-motion: colchão completo desenhado e as 5 camadas como lista legível.
+// Com motion, src/scripts/camadas.ts (carregado sob demanda por motion.ts) marca `data-camadas-ativo` e:
+//   - desktop: prende a seção (pin + scrub); cada camada cai sobre a anterior, o contador avança, só o texto da
+//     camada ativa aparece e o fundo troca de tom por opacidade das camadas `[data-camada-tom]`;
+//   - celular: sem pin; as camadas caem em cascata quando o desenho entra na tela e o contador vai até 05 / 05.
+// Cores só por tokens (classes CSS). Texto marrom em todos os tons (DA-15). Sem valores, formulário ou WhatsApp (CA06).
+import { camadasSecao } from '../../data/site';
+
+const { sobretitulo, titulo, subtitulo, rotuloIlustracao, camadas } = camadasSecao;
+const total = camadas.length;
+const doisDigitos = (n: number) => String(n).padStart(2, '0');
+
+// ---- Geometria do desenho: caixa em perspectiva oblíqua (frente + lado direito + topo) -----------------------
+const X0 = 40; // borda esquerda da frente
+const X1 = 380; // borda direita da frente
+const DX = 80; // profundidade: deslocamento horizontal do fundo
+const DY = -44; // profundidade: deslocamento vertical do fundo
+
+/** Ponto no plano do topo de uma camada: u (0 esquerda → 1 direita), v (0 frente → 1 fundo). */
+const noTopo = (y: number, u: number, v: number): [number, number] => [X0 + u * (X1 - X0) + v * DX, y + v * DY];
+const pts = (lista: Array<[number, number]>) => lista.map(([x, y]) => `${x},${y}`).join(' ');
+
+type Fatia = { topo: number; base: number };
+const faces = ({ topo, base }: Fatia) => ({
+  topo: pts([
+    [X0, topo],
+    [X1, topo],
+    [X1 + DX, topo + DY],
+    [X0 + DX, topo + DY],
+  ]),
+  lado: pts([
+    [X1, topo],
+    [X1 + DX, topo + DY],
+    [X1 + DX, base + DY],
+    [X1, base],
+  ]),
+});
+
+// Espessuras de baixo para cima: base 76, espuma 50, conforto 34, pillow top 30, tecido 14.
+const base: Fatia = { topo: 304, base: 380 };
+const espuma: Fatia = { topo: 254, base: 304 };
+const conforto: Fatia = { topo: 220, base: 254 };
+const pillow: Fatia = { topo: 190, base: 220 };
+const tecido: Fatia = { topo: 176, base: 190 };
+
+// Base: molas ensacadas vistas em corte na frente (espirais = elipses empilhadas).
+const molas = Array.from({ length: 8 }, (_, i) => 52 + (316 / 8) * (i + 0.5));
+const espiras = Array.from({ length: 6 }, (_, i) => 322 + i * 8);
+
+// Espuma: poros com distribuição pseudoaleatória fixa (mesmo desenho a cada build).
+let semente = 7;
+const aleatorio = () => {
+  semente = (semente * 9301 + 49297) % 233280;
+  return semente / 233280;
+};
+const poros = Array.from({ length: 70 }, () => ({
+  x: 48 + aleatorio() * 324,
+  y: espuma.topo + 7 + aleatorio() * 36,
+  r: 1.2 + aleatorio() * 2,
+}));
+const porosTopo = Array.from({ length: 40 }, () => {
+  const [x, y] = noTopo(espuma.topo, 0.04 + aleatorio() * 0.92, 0.1 + aleatorio() * 0.8);
+  return { x, y, r: 1 + aleatorio() * 1.6 };
+});
+
+// Conforto: perfil ondulado (espuma "caixa de ovo") — duas ondas em oposição de fase.
+const onda = (y: number, sobe: boolean) => {
+  const passo = 17;
+  const amp = sobe ? -7 : 7;
+  let d = `M${X0} ${y} q${passo / 2} ${amp} ${passo} 0`;
+  for (let x = X0 + passo; x < X1; x += passo) d += ` t${passo} 0`;
+  return d;
+};
+
+// Pillow top: frente arredondada, pontos de capitonê na frente e no topo.
+const frentePillow = `M${X0} ${pillow.topo + 6} Q${X0} ${pillow.topo} ${X0 + 6} ${pillow.topo} L${X1 - 6} ${pillow.topo} Q${X1} ${pillow.topo} ${X1} ${pillow.topo + 6} L${X1} ${pillow.base - 6} Q${X1} ${pillow.base} ${X1 - 6} ${pillow.base} L${X0 + 6} ${pillow.base} Q${X0} ${pillow.base} ${X0} ${pillow.base - 6} Z`;
+const botoesFrente = Array.from({ length: 10 }, (_, i) => X0 + 17 + i * 34);
+const botoesTopo = [1, 3, 5, 7].flatMap((u) => [1 / 3, 2 / 3].map((v) => noTopo(pillow.topo, u / 8, v)));
+
+// Tecido: matelassê em losangos no topo (linhas nas duas diagonais, recortadas pelo topo) e debrum marrom.
+const matelasse = Array.from({ length: 13 }, (_, i) => -0.375 + i * 0.125).flatMap((u) => [
+  [noTopo(tecido.topo, u, 0), noTopo(tecido.topo, u + 0.375, 1)],
+  [noTopo(tecido.topo, u + 0.375, 0), noTopo(tecido.topo, u, 1)],
+]);
+const pontosMatelasse = [1, 2, 3, 4, 5, 6, 7].flatMap((u) => [noTopo(tecido.topo, u / 8, 0.5)]);
+
+const facesBase = faces(base);
+const facesEspuma = faces(espuma);
+const facesConforto = faces(conforto);
+const facesPillow = faces(pillow);
+const facesTecido = faces(tecido);
+---
+
+<section
+  id="camadas"
+  data-experimento="camadas"
+  data-anim="camadas"
+  data-fundo="creme"
+  class="camadas"
+  aria-labelledby="camadas-titulo"
+>
+  {/* Tons de fundo (decorativos, sem texto): só aparecem no desktop animado; o motion troca a opacidade. */}
+  <div class="camadas__tons">
+    <div class="camadas__tom camadas__tom--creme" data-camada-tom></div>
+    <div class="camadas__tom camadas__tom--pessego" data-camada-tom></div>
+    <div class="camadas__tom camadas__tom--laranja-claro" data-camada-tom></div>
+    <div class="camadas__tom camadas__tom--laranja" data-camada-tom></div>
+    <div class="camadas__tom camadas__tom--degrade" data-camada-tom></div>
+  </div>
+
+  <div class="camadas__conteudo">
+    <div class="camadas__cabecalho">
+      <p class="camadas__sobretitulo">{sobretitulo}</p>
+      <h2 id="camadas-titulo" class="camadas__titulo" data-anim="reveal-lines">{titulo}</h2>
+      <p class="camadas__subtitulo">{subtitulo}</p>
+      <p class="camadas__contador" data-camada-contador>{`${doisDigitos(1)} / ${doisDigitos(total)}`}</p>
+    </div>
+
+    <figure class="camadas__ilustracao">
+      <svg class="camadas__svg" viewBox="0 110 480 296" role="img" aria-label={rotuloIlustracao}>
+        <defs>
+          <clipPath id="camadas-recorte-tecido">
+            <polygon points={facesTecido.topo}></polygon>
+          </clipPath>
+        </defs>
+
+        <ellipse class="camadas-d-sombra" cx="250" cy="386" rx="218" ry="11"></ellipse>
+
+        {/* 1 · Base com molas */}
+        <g class="camadas__peca" data-camada-peca>
+          <polygon class="camadas-d-marrom" points={facesBase.lado}></polygon>
+          <rect class="camadas-d-marrom" x={X0} y={base.topo} width={X1 - X0} height={base.base - base.topo}></rect>
+          <rect class="camadas-d-painel" x="52" y="314" width="316" height="56" rx="3"></rect>
+          <line class="camadas-d-trilho" x1="52" y1="317" x2="368" y2="317"></line>
+          <line class="camadas-d-trilho" x1="52" y1="367" x2="368" y2="367"></line>
+          {
+            molas.map((cx) => (
+              <g class="camadas-d-mola">
+                {espiras.map((cy) => (
+                  <ellipse cx={cx} cy={cy} rx="13" ry="3.6" />
+                ))}
+              </g>
+            ))
+          }
+          <polygon class="camadas-d-marrom" points={facesBase.topo}></polygon>
+          <polygon class="camadas-d-luz" points={facesBase.topo}></polygon>
+          <polygon class="camadas-d-luz-lado" points={facesBase.lado}></polygon>
+        </g>
+
+        {/* 2 · Espuma */}
+        <g class="camadas__peca" data-camada-peca>
+          <polygon class="camadas-d-pessego camadas-d-contorno" points={facesEspuma.lado}></polygon>
+          <polygon class="camadas-d-sombra-lado" points={facesEspuma.lado}></polygon>
+          <rect
+            class="camadas-d-pessego camadas-d-contorno"
+            x={X0}
+            y={espuma.topo}
+            width={X1 - X0}
+            height={espuma.base - espuma.topo}
+          ></rect>
+          {poros.map((p) => <circle class="camadas-d-poro" cx={p.x} cy={p.y} r={p.r} />)}
+          <polygon class="camadas-d-pessego camadas-d-contorno" points={facesEspuma.topo}></polygon>
+          <polygon class="camadas-d-luz" points={facesEspuma.topo}></polygon>
+          {porosTopo.map((p) => <circle class="camadas-d-poro" cx={p.x} cy={p.y} r={p.r} />)}
+        </g>
+
+        {/* 3 · Camada de conforto */}
+        <g class="camadas__peca" data-camada-peca>
+          <polygon class="camadas-d-laranja camadas-d-contorno" points={facesConforto.lado}></polygon>
+          <polygon class="camadas-d-sombra-lado" points={facesConforto.lado}></polygon>
+          <rect
+            class="camadas-d-laranja camadas-d-contorno"
+            x={X0}
+            y={conforto.topo}
+            width={X1 - X0}
+            height={conforto.base - conforto.topo}
+          ></rect>
+          <path class="camadas-d-onda" d={onda(conforto.topo + 11, true)}></path>
+          <path class="camadas-d-onda" d={onda(conforto.topo + 23, false)}></path>
+          <polygon class="camadas-d-laranja camadas-d-contorno" points={facesConforto.topo}></polygon>
+          <polygon class="camadas-d-luz" points={facesConforto.topo}></polygon>
+        </g>
+
+        {/* 4 · Pillow top */}
+        <g class="camadas__peca" data-camada-peca>
+          <polygon class="camadas-d-creme camadas-d-contorno" points={facesPillow.lado}></polygon>
+          <polygon class="camadas-d-sombra-lado" points={facesPillow.lado}></polygon>
+          <path class="camadas-d-creme camadas-d-contorno" d={frentePillow}></path>
+          <line class="camadas-d-costura" x1={X0 + 8} y1={pillow.topo + 5} x2={X1 - 8} y2={pillow.topo + 5}></line>
+          <line class="camadas-d-costura" x1={X0 + 8} y1={pillow.base - 5} x2={X1 - 8} y2={pillow.base - 5}></line>
+          {botoesFrente.map((x) => <circle class="camadas-d-botao" cx={x} cy={(pillow.topo + pillow.base) / 2} r="2.2" />)}
+          <polygon class="camadas-d-creme camadas-d-contorno" points={facesPillow.topo}></polygon>
+          {botoesTopo.map(([x, y]) => <circle class="camadas-d-botao" cx={x} cy={y} r="2.2" />)}
+        </g>
+
+        {/* 5 · Tecido */}
+        <g class="camadas__peca" data-camada-peca>
+          <polygon class="camadas-d-branco camadas-d-contorno" points={facesTecido.lado}></polygon>
+          <polygon class="camadas-d-sombra-lado" points={facesTecido.lado}></polygon>
+          <rect
+            class="camadas-d-branco camadas-d-contorno"
+            x={X0}
+            y={tecido.topo}
+            width={X1 - X0}
+            height={tecido.base - tecido.topo}
+          ></rect>
+          <rect class="camadas-d-faixa" x={X0 + 1} y={tecido.topo + 5} width={X1 - X0 - 2} height="4"></rect>
+          <polygon class="camadas-d-branco" points={facesTecido.topo}></polygon>
+          <g clip-path="url(#camadas-recorte-tecido)">
+            {matelasse.map(([[x1, y1], [x2, y2]]) => <line class="camadas-d-matelasse" x1={x1} y1={y1} x2={x2} y2={y2} />)}
+          </g>
+          {pontosMatelasse.map(([x, y]) => <circle class="camadas-d-botao" cx={x} cy={y} r="1.8" />)}
+          <polygon class="camadas-d-debrum" points={facesTecido.topo}></polygon>
+        </g>
+      </svg>
+    </figure>
+
+    <ol class="camadas__lista">
+      {
+        camadas.map(({ nome, frase }, i) => (
+          <li class="camadas__item" data-camada={i + 1}>
+            <span class="camadas__numero">{doisDigitos(i + 1)}</span>
+            <h3 class="camadas__nome">{nome}</h3>
+            <p class="camadas__frase">{frase}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style is:inline>
+  /* is:inline: o CSS só vai para a página quando a seção é renderizada (flag ligada). Com <style> normal o
+     Astro empacotaria este CSS na página mesmo com a flag desligada. Classes com prefixo `camadas` (sem escopo). */
+  /* Fundo creme como Parceiros (palco T043 continua coerente). Tons do desktop, um por camada:
+     creme → pêssego → laranja-claro → laranja → degradê laranja (último tom: claro no alto, separa do header).
+     Texto marrom em todos (DA-15): creme 12,95:1 · pêssego 11,85:1 · laranja-claro 6,7:1 · laranja 4,84:1
+     (pior ponto, AA; no degradê o pior ponto também é o laranja). */
+  .camadas {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: var(--cm-espaco-8) var(--cm-espaco-2);
+    background-color: var(--cm-creme);
+    background-image: var(--cm-degrade-creme);
+    color: var(--cm-marrom);
+  }
+
+  .camadas__tons {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .camadas__tom {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .camadas__tom--creme {
+    background-color: var(--cm-creme);
+    background-image: var(--cm-degrade-creme);
+    opacity: 1;
+  }
+
+  .camadas__tom--pessego {
+    background-color: var(--cm-pessego);
+    background-image: var(--cm-degrade-pessego);
+  }
+
+  .camadas__tom--laranja-claro {
+    background-color: var(--cm-laranja-claro);
+  }
+
+  .camadas__tom--degrade {
+    background-color: var(--cm-laranja-claro);
+    background-image: var(--cm-degrade-laranja);
+  }
+
+  .camadas__tom--laranja {
+    background-color: var(--cm-laranja);
+  }
+
+  .camadas__conteudo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cm-espaco-4);
+    width: 100%;
+    max-width: var(--cm-largura-max);
+    margin-inline: auto;
+  }
+
+  .camadas__cabecalho {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--cm-espaco-1);
+  }
+
+  .camadas__sobretitulo {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .camadas__titulo {
+    font-family: var(--cm-fonte-titulo);
+    font-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .camadas__subtitulo {
+    max-width: var(--cm-largura-texto);
+    font-size: 1.0625rem;
+  }
+
+  .camadas__contador {
+    margin-top: var(--cm-espaco-2);
+    padding: 0.25rem 0.875rem;
+    border: 1.5px solid var(--cm-marrom);
+    border-radius: var(--cm-raio-pilula);
+    font-family: var(--cm-fonte-mono);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+  }
+
+  .camadas__ilustracao {
+    margin: 0;
+  }
+
+  .camadas__svg {
+    display: block;
+    width: 100%;
+    max-width: 36rem;
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .camadas__lista {
+    display: grid;
+    gap: var(--cm-espaco-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .camadas__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--cm-espaco-2);
+    row-gap: 0.25rem;
+    align-items: baseline;
+    align-content: start;
+  }
+
+  .camadas__numero {
+    grid-row: span 2;
+    font-family: var(--cm-fonte-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .camadas__nome {
+    font-family: var(--cm-fonte-titulo);
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+
+  .camadas__frase {
+    grid-column: 2;
+    max-width: 36ch;
+  }
+
+  /* ---- Desenho (só tokens; contornos marrons arredondados) ---- */
+  .camadas__svg * {
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .camadas-d-contorno,
+  .camadas-d-debrum {
+    stroke: var(--cm-marrom);
+    stroke-width: 2;
+  }
+
+  .camadas-d-marrom {
+    fill: var(--cm-marrom);
+    stroke: var(--cm-marrom);
+    stroke-width: 2;
+  }
+
+  .camadas-d-pessego {
+    fill: var(--cm-pessego);
+  }
+
+  .camadas-d-laranja {
+    fill: var(--cm-laranja);
+  }
+
+  .camadas-d-creme {
+    fill: var(--cm-creme);
+  }
+
+  .camadas-d-branco {
+    fill: var(--cm-branco);
+  }
+
+  .camadas-d-sombra {
+    fill: var(--cm-marrom);
+    fill-opacity: 0.16;
+  }
+
+  /* Topo recebe luz; lado fica na sombra (mesma cor com véu branco/marrom). */
+  .camadas-d-luz {
+    fill: var(--cm-branco);
+    fill-opacity: 0.22;
+  }
+
+  .camadas-d-luz-lado {
+    fill: var(--cm-branco);
+    fill-opacity: 0.08;
+  }
+
+  .camadas-d-sombra-lado {
+    fill: var(--cm-marrom);
+    fill-opacity: 0.16;
+  }
+
+  .camadas-d-painel {
+    fill: var(--cm-marrom);
+    stroke: var(--cm-laranja-claro);
+    stroke-opacity: 0.45;
+    stroke-width: 1;
+  }
+
+  .camadas-d-trilho {
+    stroke: var(--cm-creme);
+    stroke-width: 2;
+  }
+
+  .camadas-d-mola {
+    fill: none;
+    stroke: var(--cm-creme);
+    stroke-width: 1.6;
+  }
+
+  .camadas-d-poro {
+    fill: var(--cm-laranja-claro);
+    fill-opacity: 0.7;
+  }
+
+  .camadas-d-onda {
+    fill: none;
+    stroke: var(--cm-creme);
+    stroke-width: 2.4;
+  }
+
+  .camadas-d-costura {
+    stroke: var(--cm-laranja);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 4;
+  }
+
+  .camadas-d-botao {
+    fill: var(--cm-marrom);
+  }
+
+  .camadas-d-faixa {
+    fill: var(--cm-laranja-claro);
+  }
+
+  .camadas-d-matelasse {
+    stroke: var(--cm-laranja-claro);
+    stroke-width: 1.4;
+  }
+
+  .camadas-d-debrum {
+    fill: none;
+    stroke-width: 3;
+  }
+
+  @media (min-width: 48rem) {
+    .camadas {
+      padding-inline: var(--cm-espaco-4);
+    }
+
+    .camadas__conteudo {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      grid-template-areas:
+        'cabecalho ilustracao'
+        'lista ilustracao';
+      column-gap: var(--cm-espaco-6);
+      align-items: center;
+    }
+
+    .camadas__cabecalho {
+      grid-area: cabecalho;
+      align-self: end;
+    }
+
+    .camadas__ilustracao {
+      grid-area: ilustracao;
+    }
+
+    .camadas__lista {
+      grid-area: lista;
+      align-self: start;
+    }
+  }
+
+  /* ---- Desktop animado (camadas.ts marca data-camadas-ativo="completo"): seção da altura da tela,
+     tons de fundo visíveis e descrições empilhadas no mesmo lugar (só a ativa aparece, por opacidade). ---- */
+  .camadas[data-camadas-ativo='completo'] {
+    display: flex;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-top: calc(var(--cm-altura-header) + var(--cm-espaco-4));
+    padding-bottom: var(--cm-espaco-4);
+  }
+
+  .camadas[data-camadas-ativo='completo'] .camadas__tons {
+    display: block;
+  }
+
+  .camadas[data-camadas-ativo='completo'] .camadas__lista {
+    min-height: 7rem;
+  }
+
+  .camadas[data-camadas-ativo='completo'] .camadas__item {
+    grid-area: 1 / 1;
+  }
+
+  .camadas[data-camadas-ativo='completo'] .camadas__svg {
+    max-height: calc(100svh - var(--cm-altura-header) - var(--cm-espaco-8));
+  }
+</style>

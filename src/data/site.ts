@@ -50,9 +50,24 @@ export const rotulos = {
 /** Linktree da empresa (observado na entrevista). */
 export const linktree = 'https://linktr.ee/casamoveiscolchoes';
 
-/** Flags de funcionalidades: X01 (DA-4) e feed do Instagram (DA-3), ambos desligados. */
+/**
+ * Variável de ambiente igual a "1" (lida no Node: build, dev e testes). Este módulo também vai para o navegador
+ * (src/scripts/whatsapp.ts): o `typeof` evita erro sem `process`, e a chamada marcada como pura some do bundle
+ * do cliente, que não usa `flags`.
+ */
+function variavelLigada(nome: string): boolean {
+  return typeof process !== 'undefined' && process.env[nome] === '1';
+}
+
+/**
+ * Flags de funcionalidades: X01 (DA-4) e feed do Instagram (DA-3), desligados por padrão.
+ * `experimentoCamadas` (T050) liga o protótipo "montagem em camadas" entre Destaques e Parceiros. Só é lido
+ * no build/dev (Node), pela variável de ambiente `CM_EXPERIMENTO_CAMADAS=1`, para ver o protótipo localmente:
+ *   PowerShell: $env:CM_EXPERIMENTO_CAMADAS='1'; npm run dev
+ * Sem a variável (CI, Vercel), o experimento não entra no HTML nem no JS.
+ */
 export const flags = {
-  experimentoCamadas: false,
+  experimentoCamadas: /* @__PURE__ */ variavelLigada('CM_EXPERIMENTO_CAMADAS'),
   feedInstagram: false,
 } as const satisfies { experimentoCamadas: boolean; feedInstagram: boolean };
 
@@ -174,4 +189,25 @@ export const rodape = {
   /** Nome acessível do <nav> do rodapé (diferente do "Principal" do header). */
   ariaNavegacao: 'Rodapé',
   direitos: (ano: number) => `© ${ano} ${seo.nomeSite}. Todos os direitos reservados.`,
+} as const;
+
+/**
+ * Textos do experimento X01 "montagem em camadas" (T050; specs/design.md §2.2 item 03b; DA-4, tema colchão).
+ * `camadas` vai de baixo para cima (base → tecido). Descrições genéricas de como um colchão é feito, sem citar
+ * produto, marca nem valores.
+ * provisório — validar com o usuário (DA-13, T051)
+ */
+export const camadasSecao = {
+  sobretitulo: 'Camada por camada',
+  titulo: 'Por dentro do colchão',
+  subtitulo: 'Da base ao tecido: veja o que forma um colchão confortável.',
+  /** Nome acessível da ilustração (o colchão desenhado). */
+  rotuloIlustracao: 'Ilustração de um colchão montado em cinco camadas, da base com molas ao tecido',
+  camadas: [
+    { nome: 'Base com molas', frase: 'Sustenta o corpo e distribui o peso por igual.' },
+    { nome: 'Espuma', frase: 'Dá firmeza e mantém o formato do colchão.' },
+    { nome: 'Camada de conforto', frase: 'Acolhe o corpo e alivia os pontos de pressão.' },
+    { nome: 'Pillow top', frase: 'Uma almofada extra por cima, para um toque mais macio.' },
+    { nome: 'Tecido', frase: 'O acabamento acolchoado que fica em contato com você.' },
+  ],
 } as const;

@@ -6,12 +6,15 @@
 // T041: revelação de títulos por linha, cascata e parallax leve, declarados por `data-anim`.
 // T042: faixa horizontal dos Destaques (pin + scrub), só no modo completo.
 // T043: transição de fundo entre seções (pêssego ↔ creme) por opacidade de camadas fixas; Lojas (marrom) entra como cortina.
+// T050: experimento X01 (montagem em camadas) carregado sob demanda só se a seção existir (flag no build).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 
 export type ModoMotion = 'reduzido' | 'movel' | 'completo';
+/** Tipo do gsap para módulos carregados sob demanda (T050), que o recebem por parâmetro em vez de importar. */
+export type Gsap = typeof gsap;
 export type RecursosMotion = { lenis: boolean; pin: boolean; horizontal: boolean; entradas: boolean };
 export type ContextoMotion = { modo: ModoMotion; recursos: RecursosMotion; doc: Document };
 /** Monta animações para o modo atual; pode devolver uma limpeza. Tweens/ScrollTriggers criados aqui são revertidos ao trocar de modo. */
@@ -222,7 +225,7 @@ function montarMotion(doc: Document): void {
 
       const limpezas: Array<() => void> = [];
       if (recursos.lenis) limpezas.push(criarLenis(doc));
-      for (const animacao of [animarEntradas, animarFundo, ...animacoes]) {
+      for (const animacao of [animarEntradas, animarFundo, animarCamadas, ...animacoes]) {
         const limpeza = animacao({ modo, recursos, doc });
         if (limpeza) limpezas.push(limpeza);
       }
@@ -426,5 +429,36 @@ function animarFundo({ modo, doc }: ContextoMotion): void | (() => void) {
   return () => {
     doc.documentElement.removeAttribute('data-fundo-ativo');
     for (const camada of camadas) camada!.style.removeProperty('opacity');
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// T050 — experimento X01 "montagem em camadas". A seção só existe no HTML com `flags.experimentoCamadas`
+// ligada no build; sem ela, o código do experimento (camadas.ts) nunca é baixado. O tipo `camadas` fica fora
+// de TIPOS_ANIMACAO: não é animação genérica por elemento, e o módulo é carregado à parte. Como o import é
+// assíncrono, o que ele cria fica fora do contexto do matchMedia: a limpeza devolvida aqui desfaz.
+
+const ID_EXPERIMENTO_CAMADAS = 'camadas';
+
+function animarCamadas({ modo, doc }: ContextoMotion): void | (() => void) {
+  const secao = doc.getElementById(ID_EXPERIMENTO_CAMADAS);
+  if (!secao || secao.dataset.anim !== ID_EXPERIMENTO_CAMADAS) return;
+  let cancelado = false;
+  let limpeza: (() => void) | undefined;
+  import('./camadas')
+    .then(({ iniciarCamadas }) => {
+      if (cancelado) return;
+      limpeza = iniciarCamadas(secao, modo, gsap);
+      // O pin acrescenta altura à página abaixo da seção: reordena e recalcula os gatilhos já criados.
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    })
+    .catch(() => {
+      // Sem o módulo a seção continua estática e legível (colchão completo e lista).
+    });
+  return () => {
+    cancelado = true;
+    limpeza?.();
+    limpeza = undefined;
   };
 }
