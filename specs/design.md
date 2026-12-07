@@ -69,7 +69,7 @@ Ordem das seções **(proposta — em teste, ver DA-13)**:
 | 01 | **Hero** | Título revelado linha a linha; logo e botões entram em sequência; indicador "role para continuar". | R2, R1 |
 | 02 | **Sobre** | Texto revelado por palavras/linhas; foto da fachada com leve parallax. | R2 |
 | 03 | **Destaques** | Faixa horizontal de produtos guiada pela rolagem vertical (pin + scroll horizontal) no desktop; no celular, cards em cascata ou carrossel com arraste. | R1 |
-| 03b | **Montagem em camadas** *(experimento X01)* | Seção fixa (pin) onde um colchão — ou quarto — é montado camada por camada; contador `01 / 0N`; fundo muda de tom a cada camada. **[DA-4]** | R3 |
+| 03b | **Montagem em camadas** *(experimento X01)* | Seção fixa (pin) onde um colchão — ou quarto — é montado camada por camada; contador `01 / 0N`; fundo muda de tom a cada camada. **[DA-4]** Protótipo 2 (T053): quarto que se enche de móveis ao longo do site (fundo, no computador) / seção própria (celular). | R3 |
 | 04 | **Parceiros** | Logos entram em cascata; ao focar um parceiro, seus produtos aparecem. | R2 |
 | 05 | **Pagamento, entrega e montagem** | Ícones/itens entram em cascata. | R2 |
 | 06 | **Depoimentos** | Cards em cascata ou carrossel. **[DA-1]** | R2 |
@@ -190,7 +190,7 @@ type Site = {
   servicos: string[];                    // ["Entrega", "Montagem"] [DA-11]
   whatsappMensagem: (loja: Loja) => string;   // [DA-7]
   linktree?: string;                     // "linktr.ee/casamoveiscolchoes" (observado)
-  flags: { experimentoCamadas: boolean; feedInstagram: boolean };
+  flags: { experimentoCamadas: boolean; experimentoQuarto: boolean; feedInstagram: boolean };  // experimentoQuarto: 2º protótipo X01 (T053)
 };
 ```
 

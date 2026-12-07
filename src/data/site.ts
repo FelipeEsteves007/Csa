@@ -68,8 +68,13 @@ function variavelLigada(nome: string): boolean {
  */
 export const flags = {
   experimentoCamadas: /* @__PURE__ */ variavelLigada('CM_EXPERIMENTO_CAMADAS'),
+  /**
+   * T053 — 2º protótipo X01 (tema quarto), independente do colchão: `CM_EXPERIMENTO_QUARTO=1`.
+   *   PowerShell: $env:CM_EXPERIMENTO_QUARTO='1'; npm run dev
+   */
+  experimentoQuarto: /* @__PURE__ */ variavelLigada('CM_EXPERIMENTO_QUARTO'),
   feedInstagram: false,
-} as const satisfies { experimentoCamadas: boolean; feedInstagram: boolean };
+} as const satisfies { experimentoCamadas: boolean; experimentoQuarto: boolean; feedInstagram: boolean };
 
 /** Item do menu principal (T030): rótulo visível e âncora da seção. */
 export type ItemNavegacao = { rotulo: string; ancora: string };
@@ -211,3 +216,22 @@ export const camadasSecao = {
     { nome: 'Tecido', frase: 'O acabamento acolchoado que fica em contato com você.' },
   ],
 } as const;
+
+/**
+ * Textos do experimento X01, protótipo 2 "quarto se montando" (T053; DA-4, tema quarto). `moveis` na ordem de
+ * montagem (igual a MOVEIS em src/scripts/quarto.ts). Frases genéricas, sem produto, marca nem valores.
+ * provisório — validar com o usuário (DA-13, T051)
+ */
+export type MovelQuarto = { id: string; nome: string; frase: string };
+export const quartoSecao: { sobretitulo: string; titulo: string; subtitulo: string; moveis: MovelQuarto[] } = {
+  sobretitulo: 'Peça por peça',
+  titulo: 'Monte o seu quarto',
+  subtitulo: 'Da cama ao tapete: tudo o que deixa o quarto pronto para descansar.',
+  moveis: [
+    { id: 'cama', nome: 'Cama', frase: 'O ponto de partida do quarto, firme e do tamanho certo.' },
+    { id: 'colchao', nome: 'Colchão', frase: 'Montado em camadas, da base com molas ao tecido macio.' },
+    { id: 'criado-mudo', nome: 'Criado-mudo', frase: 'Ao lado da cama, com lugar para a luminária.' },
+    { id: 'guarda-roupa', nome: 'Guarda-roupa', frase: 'Espaço para as roupas e a roupa de cama.' },
+    { id: 'tapete', nome: 'Tapete e quadro', frase: 'O toque final: a luz acesa e o quarto completo.' },
+  ],
+};

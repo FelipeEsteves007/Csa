@@ -185,8 +185,14 @@
   - Pronto quando: seção com pin monta 4–6 camadas com contador `01 / 0N` e troca de fundo; com a flag desligada, nada do experimento é carregado.
   - CA: CA20
 
-- [ ] **T051 Revisão com o usuário → DA-4**
+- [x] **T053 Protótipo 2 — quarto se montando ao longo do site (DA-4)**
   - Dep.: T050
+  - Arquivos: `src/components/experiments/QuartoBuild.astro` (+ partes em `experiments/`), `src/scripts/quarto.ts`, flag `site.flags.experimentoQuarto` (`CM_EXPERIMENTO_QUARTO=1`); o protótipo do colchão (T050) fica intacto atrás da flag dele, para comparar.
+  - Pronto quando: quarto ilustrado em SVG (cores só por tokens) se enche de móveis conforme a rolagem — vazio (piso, parede, janela) → cama → colchão montando em camadas (reaproveita as 5 da T050) → criado-mudo e luminária → guarda-roupa → tapete e quadro, luminária acende (quarto completo). **Computador (modo completo, ≥ 48rem):** ilustração no palco fixo do fundo, tom sobre tom, avançando um móvel por seção do Hero até Depoimentos (Lojas cobre como cortina); texto de todas as seções mantém AA medido sobre o ponto mais escuro do desenho. **Celular, reduced-motion e sem JS:** nada fixo; seção própria entre Destaques e Parceiros (celular: móveis entram em cascata ao rolar; reduzido/sem JS: quarto completo estático). Só `transform`/`opacity` animados; módulo carregado por `import()` só com a flag. Com a flag desligada, nada do experimento no HTML/CSS/JS.
+  - CA: CA20
+
+- [ ] **T051 Revisão com o usuário → DA-4**
+  - Dep.: T050, T053
   - Pronto quando: usuário aprova/reprova; decisão (e tema: colchão ou quarto) registrada em `open-decisions.md`.
 
 - [ ] **T052 Integrar ou remover**
@@ -255,4 +261,4 @@
 | CA17 | T060 |
 | CA18 | T003, T065 |
 | CA19 | T065 |
-| CA20 | T050 |
+| CA20 | T050, T053 |
