@@ -41,6 +41,111 @@
   --cm-degrade-papel: radial-gradient(ellipse at 100% 100%, var(--cm-linho) 0%, var(--cm-papel) 60%);
   --cm-degrade-linho: radial-gradient(ellipse at 0% 0%, var(--cm-papel) 0%, var(--cm-linho) 60%);
 
+  /* T082 (DA-22): abertura com o quarto 3D. Paleta por etapa (0 = abertura/colchão … 5 = quarto completo), da
+     referência aprovada (specs/referencia/main.js PALETTES). Os fundos trocam só por opacidade de camadas (nunca
+     se anima background); tinta/suave trocam junto com o texto da etapa, que entra e sai por opacidade.
+     Contraste (texto normal >= 4,5:1): 0/4 linho/café 14,6 e suave/café ~6,6 · 1 linho/marrom 11,9 e suave ~6,5 ·
+     2 marrom/linho 11,9 e suave ~7,9 · 3 café/laranja 5,97 e marrom/laranja 4,84 (DA-15: sobre laranja o texto é
+     marrom; laranja-queimado fica fora porque nenhum texto escuro passa de 4,5:1 sobre ele) · 5 marrom/papel 13,6.
+     `palavra` é a palavra gigante decorativa (aria-hidden), tom sobre tom de propósito. */
+  --cm-quarto-0-fundo: var(--cm-cafe);
+  --cm-quarto-0-tinta: var(--cm-linho);
+  --cm-quarto-0-suave: color-mix(in srgb, var(--cm-linho) 66%, var(--cm-cafe));
+  --cm-quarto-0-palavra: color-mix(in srgb, var(--cm-linho) 7%, var(--cm-cafe));
+  --cm-quarto-1-fundo: var(--cm-marrom);
+  --cm-quarto-1-tinta: var(--cm-linho);
+  --cm-quarto-1-suave: color-mix(in srgb, var(--cm-linho) 70%, var(--cm-marrom));
+  --cm-quarto-1-palavra: color-mix(in srgb, var(--cm-linho) 8%, var(--cm-marrom));
+  --cm-quarto-2-fundo: var(--cm-linho);
+  --cm-quarto-2-tinta: var(--cm-marrom);
+  --cm-quarto-2-suave: color-mix(in srgb, var(--cm-marrom) 82%, var(--cm-linho));
+  --cm-quarto-2-palavra: color-mix(in srgb, var(--cm-marrom) 8%, var(--cm-linho));
+  --cm-quarto-3-fundo: var(--cm-laranja);
+  --cm-quarto-3-tinta: var(--cm-cafe);
+  --cm-quarto-3-suave: var(--cm-marrom);
+  --cm-quarto-3-palavra: color-mix(in srgb, var(--cm-cafe) 10%, var(--cm-laranja));
+  --cm-quarto-4-fundo: var(--cm-cafe);
+  --cm-quarto-4-tinta: var(--cm-linho);
+  --cm-quarto-4-suave: color-mix(in srgb, var(--cm-linho) 66%, var(--cm-cafe));
+  --cm-quarto-4-palavra: color-mix(in srgb, var(--cm-linho) 6%, var(--cm-cafe));
+  --cm-quarto-5-fundo: var(--cm-papel);
+  --cm-quarto-5-tinta: var(--cm-marrom);
+  --cm-quarto-5-suave: color-mix(in srgb, var(--cm-marrom) 82%, var(--cm-papel));
+  --cm-quarto-5-palavra: color-mix(in srgb, var(--cm-marrom) 6%, var(--cm-papel));
+  /* Brilho laranja atrás do colchão na abertura (some na etapa 1). */
+  --cm-quarto-brilho: radial-gradient(38% 46% at 66% 50%, color-mix(in srgb, var(--cm-laranja-queimado) 20%, transparent), color-mix(in srgb, var(--cm-laranja-queimado) 5%, transparent) 55%, transparent 75%);
+  --cm-quarto-brilho-movel: radial-gradient(60% 34% at 50% 40%, color-mix(in srgb, var(--cm-laranja-queimado) 22%, transparent), transparent 75%);
+
+  /* T082: cores dos materiais, luzes e texturas da cena 3D (src/scripts/quarto-3d-cena.ts lê por
+     getComputedStyle; valores da referência aprovada). Só hex aqui: o Three não entende color-mix(). */
+  --cm-3d-tecido: #F3EEE6;
+  --cm-3d-pillow-top: #F6F1EA;
+  --cm-3d-conforto: #D9894A;
+  --cm-3d-espuma: #EADCC2;
+  --cm-3d-espuma-base: #8C7A6A;
+  --cm-3d-aco: #B9B4AD;
+  --cm-3d-faixa: #E6DCCD;
+  --cm-3d-vivo: #3A2318;
+  --cm-3d-estofado: #2C1B13;
+  --cm-3d-cabeceira: #6E3B22;
+  --cm-3d-laca: #E9DFCF;
+  --cm-3d-latao: #C99A5B;
+  --cm-3d-base-piso: #3A2318;
+  --cm-3d-parede-corte: #D9C9B4;
+  --cm-3d-moldura: #F1EBE1;
+  --cm-3d-janela-dia: #F6DFC2;
+  --cm-3d-janela-noite: #121726;
+  --cm-3d-janela-tarde: #F3C89A;
+  --cm-3d-edredom: #F2EDE5;
+  --cm-3d-travesseiro: #ECE4D7;
+  --cm-3d-manta: #CDB08C;
+  --cm-3d-veludo: #C85A0C;
+  --cm-3d-almofada: #E8741A;
+  --cm-3d-ceramica: #B8541A;
+  --cm-3d-cupula: #EFE4D2;
+  --cm-3d-cupula-acesa: #FFAE5C;
+  --cm-3d-lampada: #FFF3DF;
+  --cm-3d-lampada-acesa: #FFC27A;
+  --cm-3d-livro-1: #3A2318;
+  --cm-3d-livro-2: #C85A0C;
+  --cm-3d-livro-3: #D9CBB6;
+  --cm-3d-vaso: #EFE6DA;
+  --cm-3d-sombra: #1A0E08;
+  --cm-3d-brilho-tecido: #FFFFFF;
+  --cm-3d-brilho-veludo: #FFD9B5;
+  --cm-3d-brilho-tapete: #F5E6D0;
+  --cm-3d-luz-ceu: #FFE7CF;
+  --cm-3d-luz-chao: #2A1A12;
+  --cm-3d-luz-sol: #FFCF98;
+  --cm-3d-luz-sol-noite: #7D93C9;
+  --cm-3d-luz-sol-tarde: #FFB36E;
+  --cm-3d-luz-frente: #FFF0E0;
+  --cm-3d-luz-contra: #FF9D55;
+  --cm-3d-luz-luminaria: #FFA04A;
+  --cm-3d-feixe: #FFC785;
+  --cm-3d-halo: #FFC88C;
+  --cm-3d-nogueira: #6A4128;
+  --cm-3d-nogueira-escura: #3B2214;
+  --cm-3d-nogueira-clara: #8A5A39;
+  --cm-3d-carvalho: #A77D55;
+  --cm-3d-carvalho-escuro: #6E4A2C;
+  --cm-3d-carvalho-claro: #C79F74;
+  --cm-3d-piso: #966A46;
+  --cm-3d-piso-veio-escuro: #5E3E24;
+  --cm-3d-piso-veio-claro: #D3AB80;
+  --cm-3d-piso-junta: #28180E;
+  --cm-3d-reboco: #E9DFD2;
+  --cm-3d-reboco-mancha: #785A3C;
+  --cm-3d-tapete: #E2D5C2;
+  --cm-3d-tapete-fio: #5A3C28;
+  --cm-3d-tapete-borda: #4A2C1C;
+  --cm-3d-tapete-friso: #C85A0C;
+  --cm-3d-quadro-fundo: #EFE6D8;
+  --cm-3d-quadro-sol: #C85A0C;
+  --cm-3d-quadro-morro: #3A2318;
+  --cm-3d-quadro-detalhe: #E8741A;
+  --cm-3d-quadro-linha: #D8C6AE;
+
   /* Tipografia (T011; famílias em teste — DA-13). --font-* vêm de <Font> (astro.config.mjs) */
   --cm-fonte-titulo: var(--font-fraunces), Georgia, serif;
   --cm-fonte-texto: var(--font-inter), system-ui, sans-serif;

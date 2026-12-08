@@ -8,10 +8,13 @@
 // T043: transição de fundo entre seções claras (T081: papel ↔ linho) por opacidade de camadas fixas; seções escuras (cacau) entram como cortina.
 // T050: experimento X01 (montagem em camadas) carregado sob demanda só se a seção existir (flag no build).
 // T053: 2º protótipo X01 (quarto se montando), idem, com flag própria.
+// T082: abertura com o quarto 3D (quarto-3d.ts): decide 3d/estático e monta o palco; roda antes das outras
+// animações para a altura do palco já valer quando os gatilhos delas forem medidos.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
+import { iniciarQuarto3d } from './quarto-3d';
 
 export type ModoMotion = 'reduzido' | 'movel' | 'completo';
 /** Tipo do gsap para módulos carregados sob demanda (T050), que o recebem por parâmetro em vez de importar. */
@@ -229,7 +232,7 @@ function montarMotion(doc: Document): void {
 
       const limpezas: Array<() => void> = [];
       if (recursos.lenis) limpezas.push(criarLenis(doc));
-      for (const animacao of [animarEntradas, animarFundo, animarCamadas, animarQuarto, ...animacoes]) {
+      for (const animacao of [animarQuarto3d, animarEntradas, animarFundo, animarCamadas, animarQuarto, ...animacoes]) {
         const limpeza = animacao({ modo, recursos, doc });
         if (limpeza) limpezas.push(limpeza);
       }
@@ -498,4 +501,14 @@ function animarQuarto({ modo, doc }: ContextoMotion): void | (() => void) {
     limpeza?.();
     limpeza = undefined;
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// T082 — abertura com o quarto 3D. Em todo modo (inclusive reduzido) grava `data-quarto-modo` na seção; o Three
+// só é baixado por quarto-3d.ts, no modo 3d, depois do `load`.
+
+function animarQuarto3d({ modo, doc }: ContextoMotion): void | (() => void) {
+  const secao = doc.querySelector<HTMLElement>('[data-quarto-cena]');
+  if (!secao) return;
+  return iniciarQuarto3d(secao, modo, gsap, ScrollTrigger);
 }

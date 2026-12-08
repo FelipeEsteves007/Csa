@@ -1,71 +1,135 @@
 ---
-// T031 — Hero (specs/design.md §1.2 e §2.2 item 01; CA01; DA-15).
-// Pêssego, título marrom em Fraunces com destaque em laranja queimado (laranja puro sobre pêssego
-// não atinge contraste). Botão principal = WhatsAppButton sem loja (abre o seletor); secundário
-// marrom com texto branco. Visível sem JS: `data-anim` só declara a animação (T040/T041).
+// T031 + T082 — Hero / abertura com o quarto 3D (specs/design.md §2.2 item 01; CA01; DA-15, DA-22;
+// alvo visual specs/referencia/ `.stage`).
+// HTML estático = modo estático (sem JS, reduzir movimento, sem WebGL, celular fraco): título, botões, imagem do
+// quarto pronto e os 6 textos das etapas em fluxo normal, sem pin. O script (quarto-3d.ts, via motion.ts) grava
+// `data-quarto-modo`; no "3d" o palco fica preso (sticky), o canvas é criado pelo script e o Three chega por import()
+// depois do `load`. Os elementos `.hero__so3d` (fundos por etapa, palavra gigante, rótulos, contador) só aparecem
+// no 3D e são decorativos (aria-hidden). Textos de site.ts; cores de tokens.css (paleta por etapa --cm-quarto-N-*).
 import { Image } from 'astro:assets';
-import { hero, seo } from '../../data/site';
+import { hero, quartoCena, seo } from '../../data/site';
 import WhatsAppButton from '../contact/WhatsAppButton.astro';
-import logo from '../../assets/provisorio/provisorio-logo.svg';
+import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
+import quartoPronto from '../../assets/quarto/quarto-pronto.png';
+
+const total = quartoCena.etapas.length;
+const numero = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
-<section id="inicio" data-fundo="pessego" class="hero" data-hero aria-labelledby="hero-titulo">
-  <div class="hero__conteudo">
-    <div class="hero__texto">
-      <h1 id="hero-titulo" class="hero__titulo" data-anim="reveal-lines">
-        {hero.titulo} <em class="hero__destaque">{hero.destaque}</em>
-      </h1>
-      <p class="hero__subtitulo">{hero.subtitulo}</p>
-      <div class="hero__acoes" data-anim="stagger">
-        <WhatsAppButton class="hero__botao" />
-        <a class="hero__botao hero__botao--secundario" href="#lojas">{hero.verLojas}</a>
+<section id="inicio" data-fundo="pessego" class="hero" data-hero data-quarto-cena aria-labelledby="hero-titulo">
+  <div class="hero__palco" data-quarto-palco>
+    {quartoCena.etapas.map((_, i) => <div class="hero__so3d hero__fundo" data-quarto-camada={i} aria-hidden="true" />)}
+    <div class="hero__so3d hero__brilho" data-quarto-brilho aria-hidden="true"></div>
+    <div class="hero__so3d hero__palavra-caixa" data-quarto-palavra-caixa aria-hidden="true">
+      <span class="hero__palavra" data-quarto-palavra></span>
+    </div>
+    <div class="hero__so3d hero__rotulos" data-quarto-rotulos aria-hidden="true">
+      {
+        quartoCena.camadas.map((c) => (
+          <div class="hero__rotulo" data-quarto-rotulo>
+            <i />
+            <b>{c.nome}</b>
+            <span>{c.detalhe}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="hero__abertura" data-quarto-abertura>
+      <div class="hero__texto">
+        <Image
+          class="hero__selo"
+          src={simbolo}
+          alt={seo.nomeSite}
+          width={56}
+          height={56}
+          loading="eager"
+          fetchpriority="high"
+        />
+        <h1 id="hero-titulo" class="hero__titulo" data-anim="reveal-lines">
+          {hero.titulo} <em class="hero__destaque">{hero.destaque}</em>
+        </h1>
+        <p class="hero__subtitulo">{hero.subtitulo}</p>
+        <div class="hero__acoes" data-anim="stagger">
+          <WhatsAppButton class="hero__botao" />
+          <a class="hero__botao hero__botao--secundario" href="#lojas">{hero.verLojas}</a>
+        </div>
+      </div>
+      <p class="hero__rolar" data-hero-rolar>
+        <span class="hero__seta" aria-hidden="true"></span>
+        {hero.rolarParaContinuar}
+      </p>
+      <div class="hero__quarto">
+        <Image
+          class="hero__quarto-img"
+          src={quartoPronto}
+          alt={quartoCena.imagemAlt}
+          widths={[480, 800, quartoPronto.width]}
+          sizes="(min-width: 48rem) 50vw, 100vw"
+          format="webp"
+          loading="eager"
+          data-quarto-estatico
+        />
       </div>
     </div>
-    <div class="hero__marca">
-      <Image
-        class="hero__logo"
-        src={logo}
-        alt={seo.nomeSite}
-        width={167}
-        height={167}
-        loading="eager"
-        fetchpriority="high"
-      />
+
+    <ol class="hero__etapas" data-quarto-etapas>
+      {
+        quartoCena.etapas.map((e, i) => (
+          <li class="etapa" data-quarto-etapa={i} data-palavra={e.palavra}>
+            <p class="etapa__palavra">
+              <span class="etapa__numero">{numero(i)}</span>
+              {e.palavra}
+            </p>
+            <h2 class="etapa__titulo">{e.titulo}</h2>
+            <p class="etapa__texto">{e.texto}</p>
+            {e.cta && (
+              <a class="etapa__cta" href="#lojas-titulo">
+                {e.cta}
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="hero__so3d hero__contador" data-quarto-contador aria-hidden="true">
+      <span class="hero__contador-num">
+        <span data-quarto-contador-num>01</span><span class="hero__contador-de">/ {numero(total - 1)}</span>
+      </span>
+      <span class="hero__contador-trilho"><span class="hero__contador-barra" data-quarto-contador-barra></span></span>
+      <span class="hero__contador-nome" data-quarto-contador-nome>{quartoCena.etapas[0]?.palavra}</span>
     </div>
   </div>
-  <p class="hero__rolar" data-hero-rolar>
-    <span class="hero__seta" aria-hidden="true"></span>
-    {hero.rolarParaContinuar}
-  </p>
 </section>
 
 <style>
+  /* ===================== Modo estático (padrão; sem JS) ===================== */
   .hero {
-    display: flex;
-    flex-direction: column;
-    gap: var(--cm-espaco-4);
-    min-height: calc(100svh - var(--cm-altura-header));
-    padding: var(--cm-espaco-4) var(--cm-espaco-2) var(--cm-espaco-2);
     background-color: var(--cm-pessego);
     background-image: var(--cm-degrade-hero);
     color: var(--cm-marrom);
   }
 
-  /* T044: com o palco de fundo ativo o Hero continua com o próprio degradê (aparência igual com e
-     sem motion); só a cor sólida some, como nas outras seções. O toque laranja-claro do degradê
-     fica no canto superior direito, longe do .hero__destaque (regra em tokens.css): se mudar a
-     ordem logo/título ou a largura do logo, refaça a conta de contraste. */
+  /* T044: com o palco de fundo ativo o Hero continua com o próprio degradê. O toque laranja-claro do degradê
+     fica no canto superior direito, longe do .hero__destaque (regra em tokens.css). */
   :global(html[data-fundo-ativo]) .hero {
     background-image: var(--cm-degrade-hero);
   }
 
-  .hero__conteudo {
-    display: flex;
-    flex-direction: column-reverse;
+  .hero__so3d {
+    display: none;
+  }
+
+  .hero__abertura {
+    display: grid;
     gap: var(--cm-espaco-3);
     width: 100%;
     max-width: var(--cm-largura-max);
-    margin: auto;
+    min-height: calc(100svh - var(--cm-altura-header));
+    margin: 0 auto;
+    padding: var(--cm-espaco-4) var(--cm-espaco-2) var(--cm-espaco-2);
+    align-content: center;
   }
 
   .hero__texto {
@@ -73,6 +137,13 @@ import logo from '../../assets/provisorio/provisorio-logo.svg';
     flex-direction: column;
     gap: var(--cm-espaco-2);
     min-width: 0;
+  }
+
+  .hero__selo {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--cm-raio-pilula);
+    box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--cm-marrom) 50%, transparent);
   }
 
   .hero__titulo {
@@ -119,17 +190,8 @@ import logo from '../../assets/provisorio/provisorio-logo.svg';
     background-color: color-mix(in srgb, var(--cm-marrom) 85%, var(--cm-laranja-queimado));
   }
 
-  /* Logo provisório: arte quadrada com fundo laranja próprio → vira um "selo" arredondado. */
-  .hero__logo {
-    width: 6rem;
-    height: 6rem;
-    border-radius: var(--cm-raio-card);
-    box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--cm-marrom) 45%, transparent);
-  }
-
   .hero__rolar {
     display: flex;
-    flex-direction: column;
     align-items: center;
     gap: var(--cm-espaco-1);
     font-family: var(--cm-fonte-mono);
@@ -139,39 +201,502 @@ import logo from '../../assets/provisorio/provisorio-logo.svg';
   }
 
   .hero__seta {
-    width: 0.75rem;
-    height: 0.75rem;
+    width: 0.625rem;
+    height: 0.625rem;
     border-right: 2px solid currentColor;
     border-bottom: 2px solid currentColor;
-    transform: rotate(45deg);
-    order: 1;
+    transform: rotate(45deg) translate(-2px, -2px);
+  }
+
+  .hero__quarto-img {
+    width: 100%;
+    height: auto;
+  }
+
+  .hero__etapas {
+    display: grid;
+    gap: var(--cm-espaco-4);
+    max-width: var(--cm-largura-max);
+    margin: 0 auto;
+    padding: var(--cm-espaco-4) var(--cm-espaco-2) var(--cm-espaco-8);
+    list-style: none;
+  }
+
+  .etapa {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-1);
+  }
+
+  .etapa__palavra {
+    display: flex;
+    align-items: center;
+    gap: var(--cm-espaco-1);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Traço laranja decorativo antes do número (texto continua marrom: DA-15). */
+  .etapa__numero::before {
+    content: '';
+    display: inline-block;
+    width: 1.5rem;
+    height: 2px;
+    margin-right: var(--cm-espaco-1);
+    vertical-align: middle;
+    background-color: var(--cm-laranja-queimado);
+  }
+
+  .etapa__titulo {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .etapa__texto {
+    max-width: 42ch;
+  }
+
+  .etapa__cta {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: var(--cm-espaco-1);
+    padding: var(--cm-espaco-1) var(--cm-espaco-3);
+    border-radius: var(--cm-raio-pilula);
+    background-color: var(--cm-marrom);
+    color: var(--cm-branco);
+    font-weight: 600;
+    text-decoration: none;
   }
 
   @media (min-width: 48rem) {
-    .hero {
+    .hero__abertura {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--cm-espaco-3) var(--cm-espaco-6);
+      align-items: center;
       padding-inline: var(--cm-espaco-4);
     }
 
-    .hero__conteudo {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--cm-espaco-6);
+    .hero__quarto {
+      grid-column: 2;
+      grid-row: 1;
     }
 
-    .hero__texto {
-      flex: 1 1 36rem;
+    .hero__rolar {
+      grid-column: 1 / -1;
     }
 
-    .hero__marca {
-      flex: 0 0 auto;
+    .hero__etapas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding-inline: var(--cm-espaco-4);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .hero__etapas {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* ===================== Modo 3D (quarto-3d.ts) ===================== */
+  /* A seção vira o trecho de rolagem; o palco fica preso na tela. Sobe por baixo do header (sticky, por cima). */
+  .hero[data-quarto-modo='3d'] {
+    height: 900vh;
+    margin-top: calc(-1 * var(--cm-altura-header));
+  }
+
+  [data-quarto-modo='3d'] .hero__palco {
+    --quarto-tinta: var(--cm-quarto-0-tinta);
+    --quarto-suave: var(--cm-quarto-0-suave);
+    --quarto-palavra: var(--cm-quarto-0-palavra);
+
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    color: var(--quarto-tinta);
+    background-color: var(--cm-quarto-0-fundo);
+  }
+
+  [data-quarto-modo='3d'] .hero__palco[data-quarto-paleta='1'] {
+    --quarto-tinta: var(--cm-quarto-1-tinta);
+    --quarto-suave: var(--cm-quarto-1-suave);
+    --quarto-palavra: var(--cm-quarto-1-palavra);
+  }
+
+  [data-quarto-modo='3d'] .hero__palco[data-quarto-paleta='2'] {
+    --quarto-tinta: var(--cm-quarto-2-tinta);
+    --quarto-suave: var(--cm-quarto-2-suave);
+    --quarto-palavra: var(--cm-quarto-2-palavra);
+  }
+
+  [data-quarto-modo='3d'] .hero__palco[data-quarto-paleta='3'] {
+    --quarto-tinta: var(--cm-quarto-3-tinta);
+    --quarto-suave: var(--cm-quarto-3-suave);
+    --quarto-palavra: var(--cm-quarto-3-palavra);
+  }
+
+  [data-quarto-modo='3d'] .hero__palco[data-quarto-paleta='4'] {
+    --quarto-tinta: var(--cm-quarto-4-tinta);
+    --quarto-suave: var(--cm-quarto-4-suave);
+    --quarto-palavra: var(--cm-quarto-4-palavra);
+  }
+
+  [data-quarto-modo='3d'] .hero__palco[data-quarto-paleta='5'] {
+    --quarto-tinta: var(--cm-quarto-5-tinta);
+    --quarto-suave: var(--cm-quarto-5-suave);
+    --quarto-palavra: var(--cm-quarto-5-palavra);
+  }
+
+  [data-quarto-modo='3d'] .hero__so3d {
+    display: block;
+  }
+
+  /* Fundos por etapa empilhados: a troca é só por opacidade (nunca se anima background). */
+  .hero__fundo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0;
+  }
+
+  .hero__fundo[data-quarto-camada='0'] {
+    opacity: 1;
+    background-color: var(--cm-quarto-0-fundo);
+  }
+
+  .hero__fundo[data-quarto-camada='1'] {
+    background-color: var(--cm-quarto-1-fundo);
+  }
+
+  .hero__fundo[data-quarto-camada='2'] {
+    background-color: var(--cm-quarto-2-fundo);
+  }
+
+  .hero__fundo[data-quarto-camada='3'] {
+    background-color: var(--cm-quarto-3-fundo);
+  }
+
+  .hero__fundo[data-quarto-camada='4'] {
+    background-color: var(--cm-quarto-4-fundo);
+  }
+
+  .hero__fundo[data-quarto-camada='5'] {
+    background-color: var(--cm-quarto-5-fundo);
+  }
+
+  .hero__brilho {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: var(--cm-quarto-brilho-movel);
+  }
+
+  .hero__palavra-caixa {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  [data-quarto-modo='3d'] .hero__palavra-caixa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero__palavra {
+    display: flex;
+    font-family: var(--cm-fonte-titulo);
+    font-size: 31vw;
+    font-style: italic;
+    font-weight: 600;
+    line-height: 0.8;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    color: var(--quarto-palavra);
+    transform: translateY(-14vh);
+  }
+
+  .hero__palavra :global(span) {
+    display: inline-block;
+  }
+
+  .hero__palco :global(.hero__canvas) {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero__rotulos {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .hero__rotulo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    white-space: nowrap;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--quarto-tinta);
+    opacity: 0;
+  }
+
+  .hero__rotulo::before {
+    content: '';
+    width: 1.375rem;
+    height: 1px;
+    background-color: color-mix(in srgb, var(--quarto-tinta) 45%, transparent);
+  }
+
+  .hero__rotulo i {
+    position: absolute;
+    left: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: var(--cm-raio-pilula);
+    background-color: var(--cm-laranja);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--cm-laranja) 25%, transparent);
+  }
+
+  .hero__rotulo b {
+    font-family: var(--cm-fonte-titulo);
+    font-size: 0.875rem;
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  .hero__rotulo span {
+    display: none;
+    color: var(--quarto-suave);
+  }
+
+  /* Texto do Hero no palco: embaixo à esquerda, acima do botão flutuante do WhatsApp. */
+  [data-quarto-modo='3d'] .hero__abertura {
+    position: absolute;
+    right: clamp(1rem, 4vw, 3.5rem);
+    bottom: var(--cm-reserva-fab);
+    left: clamp(1rem, 4vw, 3.5rem);
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-2);
+    width: auto;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  [data-quarto-modo='3d'] .hero__quarto {
+    display: none;
+  }
+
+  [data-quarto-modo='3d'] .hero__titulo {
+    color: var(--quarto-tinta);
+    font-size: clamp(2.25rem, 1rem + 3.6vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  /* Laranja sobre café: 5,97:1 (tokens.css). */
+  [data-quarto-modo='3d'] .hero__destaque {
+    color: var(--cm-laranja);
+  }
+
+  [data-quarto-modo='3d'] .hero__subtitulo,
+  [data-quarto-modo='3d'] .hero__rolar {
+    color: var(--quarto-suave);
+  }
+
+  [data-quarto-modo='3d'] .hero__botao--secundario {
+    background-color: transparent;
+    color: var(--quarto-tinta);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--quarto-tinta) 45%, transparent);
+  }
+
+  /* Etapas: empilhadas no mesmo lugar (grid 1×1); o script mostra só a atual (opacidade/visibility). */
+  [data-quarto-modo='3d'] .hero__etapas {
+    position: absolute;
+    right: clamp(1rem, 4vw, 3.5rem);
+    bottom: var(--cm-reserva-fab);
+    left: clamp(1rem, 4vw, 3.5rem);
+    z-index: 4;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+
+  [data-quarto-modo='3d'] .etapa {
+    grid-area: 1 / 1;
+    align-self: end;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  [data-quarto-modo='3d'] .etapa__palavra {
+    display: none;
+  }
+
+  [data-quarto-modo='3d'] .etapa__titulo {
+    color: var(--quarto-tinta);
+    font-size: 1.75rem;
+    line-height: 1.05;
+  }
+
+  [data-quarto-modo='3d'] .etapa__texto {
+    color: var(--quarto-suave);
+    font-size: 0.9375rem;
+  }
+
+  [data-quarto-modo='3d'] .hero__contador {
+    position: absolute;
+    top: calc(var(--cm-altura-header) + var(--cm-espaco-1));
+    right: clamp(1rem, 4vw, 3.5rem);
+    z-index: 4;
+    display: grid;
+    justify-items: end;
+    gap: var(--cm-espaco-1);
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .hero__contador-num {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-family: var(--cm-fonte-titulo);
+    font-size: 2.2rem;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+    color: var(--quarto-tinta);
+  }
+
+  .hero__contador-de {
+    font-size: 0.36em;
+    color: var(--quarto-suave);
+  }
+
+  .hero__contador-trilho {
+    position: relative;
+    width: 5.5rem;
+    height: 1px;
+    background-color: color-mix(in srgb, var(--quarto-tinta) 18%, transparent);
+  }
+
+  .hero__contador-barra {
+    position: absolute;
+    inset: 0;
+    background-color: var(--quarto-tinta);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .hero__contador-nome {
+    display: none;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--quarto-suave);
+  }
+
+  @media (min-width: 48rem) {
+    .hero[data-quarto-modo='3d'] {
+      height: 1000vh;
     }
 
-    .hero__logo {
-      width: 10rem;
-      height: 10rem;
-      border-radius: var(--cm-raio-card);
-      transform: rotate(-3deg);
+    .hero__brilho {
+      background-image: var(--cm-quarto-brilho);
+    }
+
+    .hero__palavra {
+      font-size: min(24vw, 42vh);
+      transform: translateY(-4vh);
+    }
+
+    .hero__rotulo {
+      gap: 0.625rem;
+      font-size: 0.8rem;
+    }
+
+    .hero__rotulo::before {
+      width: 2.875rem;
+    }
+
+    .hero__rotulo b {
+      font-size: 1.15rem;
+    }
+
+    .hero__rotulo span {
+      display: inline;
+    }
+
+    [data-quarto-modo='3d'] .hero__abertura {
+      right: auto;
+      bottom: clamp(1.75rem, 7vh, 5rem);
+      max-width: min(44rem, 46vw);
+    }
+
+    [data-quarto-modo='3d'] .hero__etapas {
+      top: 50%;
+      right: auto;
+      bottom: auto;
+      width: min(24rem, 34vw);
+      transform: translateY(-35%);
+    }
+
+
+    [data-quarto-modo='3d'] .etapa {
+      align-self: start;
+    }
+
+    [data-quarto-modo='3d'] .etapa__titulo {
+      font-size: clamp(2rem, 3.4vw, 3.25rem);
+    }
+
+    [data-quarto-modo='3d'] .etapa__texto {
+      font-size: 1rem;
+    }
+
+    /* Contador embaixo à direita, acima do botão flutuante do WhatsApp. */
+    [data-quarto-modo='3d'] .hero__contador {
+      top: auto;
+      bottom: calc(var(--cm-reserva-fab) + var(--cm-espaco-2));
+    }
+
+    .hero__contador-num {
+      font-size: clamp(2.6rem, 4.4vw, 4.4rem);
+    }
+
+    .hero__contador-trilho {
+      width: 11rem;
+    }
+
+    .hero__contador-nome {
+      display: block;
     }
   }
 </style>

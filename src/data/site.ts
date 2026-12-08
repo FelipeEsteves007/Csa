@@ -109,6 +109,66 @@ export const hero = {
   rolarParaContinuar: 'Role para continuar',
 } as const;
 
+/** Uma etapa da abertura com o quarto 3D (T082). `palavra` = palavra gigante; `cta` = rótulo do link para as lojas. */
+export type EtapaQuarto = { palavra: string; titulo: string; texto: string; cta?: string };
+/** Camada do colchão mostrada na etapa "Descanso" (rótulo ao lado da camada). */
+export type CamadaQuarto = { nome: string; detalhe: string };
+
+/**
+ * Textos da abertura com o quarto 3D (T082; DA-22, textos da referência aprovada — specs/referencia/main.js STEPS).
+ * Ordem da montagem: colchão em camadas → cama → paredes e janela → roupa de cama, tapete, quadro e banco →
+ * criados-mudos e luminária acesa → guarda-roupa (quarto completo, com link para as lojas).
+ * A frase final não cita cidades nem datas de loja (Itaí segue PENDENTE, DA-5). `camadas` de cima para baixo.
+ * `imagemAlt` descreve a imagem estática do quarto pronto (sem WebGL, reduzir movimento, sem JS, celular fraco).
+ * provisório — validar com o usuário (DA-13, T085)
+ */
+export const quartoCena: { imagemAlt: string; camadas: CamadaQuarto[]; etapas: EtapaQuarto[] } = {
+  imagemAlt:
+    'Quarto montado: cama de casal com cabeceira estofada e roupa de cama clara, criados-mudos com luminária acesa, guarda-roupa, tapete, quadro e banco aos pés da cama',
+  camadas: [
+    { nome: 'Tecido', detalhe: 'toque macio e respirável' },
+    { nome: 'Pillow top', detalhe: 'maciez extra por cima' },
+    { nome: 'Camada de conforto', detalhe: 'acompanha o corpo' },
+    { nome: 'Espuma de alta resiliência', detalhe: 'sustenta sem afundar' },
+    { nome: 'Molas ensacadas', detalhe: 'cada mola trabalha sozinha' },
+  ],
+  etapas: [
+    {
+      palavra: 'Descanso',
+      titulo: 'Tudo começa por dentro.',
+      texto:
+        'Molas ensacadas, espuma de alta resiliência e camadas de conforto. É o que você não vê que decide como você acorda.',
+    },
+    {
+      palavra: 'Estrutura',
+      titulo: 'Uma base que segura o dia.',
+      texto: 'Base firme e cabeceira estofada. O colchão encaixa e a cama ganha presença no quarto.',
+    },
+    {
+      palavra: 'Abrigo',
+      titulo: 'O quarto ganha paredes.',
+      texto: 'Janela, luz da manhã e espaço para respirar. Tudo em volta de onde você dorme.',
+    },
+    {
+      palavra: 'Aconchego',
+      titulo: 'Agora ele é seu.',
+      texto:
+        'Edredom, travesseiros, manta, tapete e um banco nos pés da cama. Os detalhes que fazem o quarto parecer casa.',
+    },
+    {
+      palavra: 'Luz',
+      titulo: 'O fim do dia tem outra cor.',
+      texto: 'Criados-mudos, livros na cabeceira e a luminária acesa. A luz baixa avisa que é hora de desacelerar.',
+    },
+    {
+      palavra: 'Casa',
+      titulo: 'O quarto inteiro, numa loja perto de você.',
+      texto: 'Do colchão ao guarda-roupa: venha ver de perto, escolha com calma e fale direto com a loja mais perto de você.',
+      cta: 'Ver as lojas',
+    },
+  ],
+};
+
 /**
  * Textos da seção Sobre (T032; specs/design.md §2.2 item 02). O texto institucional é `sobre` (DA-11).
  * provisório — validar com o usuário (DA-13)

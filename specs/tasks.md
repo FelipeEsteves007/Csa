@@ -213,7 +213,7 @@
   - Dep.: T080
   - Pronto quando: Destaques e Lojas como na referência (Lojas: "Visite uma de nossas lojas." + "Escolha a mais perto de você e fale direto com ela pelo WhatsApp."); Sobre, Parceiros, Pagamento e Depoimentos restilizados no mesmo padrão; CA01–CA14 seguem passando.
 
-- [ ] **T082 Cena 3D do quarto (abertura)**
+- [x] **T082 Cena 3D do quarto (abertura)**
   - Dep.: T080
   - Arquivos: `sections/Hero.astro` (ou `QuartoCena.astro`), `src/scripts/quarto-3d.ts`; `three` em `dependencies` (versão fixa)
   - Pronto quando: quarto vazio → cama → colchão em camadas → criado-mudo e luminária → guarda-roupa → tapete e quadro, luz acende, com paleta por etapa e textos por etapa, como na referência; Three.js por `import()`; **sem WebGL, com "reduzir movimento", sem JS ou celular fraco:** imagem estática do quarto pronto + textos, sem pin. Botão do WhatsApp sempre visível.
