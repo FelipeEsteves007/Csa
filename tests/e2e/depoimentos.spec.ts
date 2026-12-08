@@ -23,14 +23,14 @@ test.describe('DA-1 — Depoimentos do Google na página', () => {
     await expect(estrelas).toHaveCount(6);
     await expect(secao).not.toContainText(/PENDENTE|R\$|parcelamento/i);
 
-    // Links "Ver avaliações no Google" das lojas com Maps real (Cerqueira César e Avaré).
+    // Links "Ver avaliações no Google" das lojas com Maps real (Cerqueira César, Itaí e Avaré).
     const blocoGoogle = secao.locator('[data-depoimentos-google]');
     await expect(blocoGoogle).toBeVisible();
     await expect(blocoGoogle).toContainText(site.depoimentosSecao.verNoGoogle);
 
     const links = blocoGoogle.locator('a');
-    await expect(links).toHaveCount(2);
-    for (let i = 0; i < 2; i++) {
+    await expect(links).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
       const a = links.nth(i);
       await expect(a).toHaveAttribute('target', '_blank');
       await expect(a).toHaveAttribute('rel', /noopener/);
