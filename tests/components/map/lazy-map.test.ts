@@ -83,23 +83,8 @@ function comMapa(id: string) {
 }
 
 comMapa('cerqueira-cesar');
+comMapa('itai');
 comMapa('avare');
-
-describe('loja itai (link real e endereço PENDENTE — DA-5)', () => {
-  const itai = entrada('itai');
-
-  it('mostra o link "Como chegar" sem botão "Ver mapa" nem PENDENTE', async () => {
-    const html = await renderizar(itai);
-    const els = elementos(html);
-    expect(els.filter((e) => 'data-ver-mapa' in e.attrs)).toHaveLength(0);
-    const links = els.filter((e) => 'data-como-chegar' in e.attrs);
-    expect(links).toHaveLength(1);
-    expect(links[0].attrs.href).toBe(itai.data.mapa.linkComoChegar);
-    expect(links[0].attrs.target).toBe('_blank');
-    expect(tokens(links[0].attrs.rel)).toEqual(expect.arrayContaining(['noopener', 'noreferrer']));
-    expect(html).not.toMatch(/PENDENTE/);
-  });
-});
 
 describe('casos parciais (lojas fictícias)', () => {
   const base = entrada('avare');

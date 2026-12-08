@@ -105,10 +105,12 @@ describe.each(INSTAGRAM_DECIDIDO)('dados reais — Instagram decidido de %s', (i
   });
 });
 
-// WhatsApp decidido (DA-5, parcial): Cerqueira César e Avaré têm número real; Itaí segue PENDENTE.
+// WhatsApp decidido (DA-5): todas as 3 lojas têm número real.
 // Lê os JSON (os números só aparecem aqui uma vez) e exige link direto com a mensagem fixa (DA-7).
+// O fallback de loja com WhatsApp PENDENTE segue coberto por fixture em WhatsAppButton.test.ts.
 const WHATSAPP_DECIDIDO = [
   ['cerqueira-cesar', '551437141610'],
+  ['itai', '5514998782028'],
   ['avare', '5514998912650'],
 ] as const;
 
@@ -124,15 +126,5 @@ describe.each(WHATSAPP_DECIDIDO)('dados reais — WhatsApp decidido de %s', (id,
     expect(el.attrs.href).toBe(`https://wa.me/${numero}?text=${encodeURIComponent('Olá! Vim pelo site.')}`);
     expect(el.attrs.target).toBe('_blank');
     expect(html).not.toMatch(/PENDENTE/);
-  });
-});
-
-describe('dados reais — Itaí sem WhatsApp continua no seletor, sem link quebrado', () => {
-  it('cai no seletor enquanto o número for PENDENTE', async () => {
-    const itai = LOJAS.find((l) => l.id === 'itai');
-    if (itai && hasWhatsApp(itai)) return; // número chegou: o teste genérico acima cobre
-    const html = await renderizar('WhatsAppButton', { lojaId: 'itai' });
-    expect(unicoElemento(html).tag).toBe('button');
-    expect(html).not.toMatch(/wa\.me|PENDENTE/);
   });
 });
