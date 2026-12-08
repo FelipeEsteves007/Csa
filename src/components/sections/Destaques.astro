@@ -30,7 +30,7 @@ const { titulo, subtitulo, dica } = destaquesSecao;
         <ul class="destaques__lista" data-destaques-faixa data-anim="stagger">
           {
             produtos.map(({ id, data }, indice) => (
-              <li class:list={['destaques__card', { 'destaques__card--alto': indice % 2 === 1 }]} data-produto-id={id}>
+              <li class:list={['destaques__card', { 'destaques__card--alto': indice % 2 === 1 }]} data-produto-id={id} data-tilt>
                 <div class="destaques__midia">
                   <Image class="destaques__imagem" src={data.imagem} alt={data.nome} width={640} loading="lazy" />
                 </div>
@@ -47,6 +47,12 @@ const { titulo, subtitulo, dica } = destaquesSecao;
     <div class="destaques__progresso" aria-hidden="true"><span data-faixa-progresso></span></div>
   </div>
 </section>
+
+<script>
+  import { iniciarTiltCards } from '../../scripts/tilt-card';
+
+  iniciarTiltCards(document);
+</script>
 
 <style>
   /* Fundo cacau sólido (sem degradê), texto linho (13,5:1). */
@@ -77,8 +83,9 @@ const { titulo, subtitulo, dica } = destaquesSecao;
   }
 
   .destaques__titulo {
-    max-width: 12ch;
-    font-size: clamp(2.75rem, 1.6rem + 4.6vw, 6.25rem);
+    min-width: min-content;
+    max-width: 13ch;
+    font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4.75rem);
     font-weight: 300;
     line-height: 0.92;
     letter-spacing: -0.04em;
@@ -107,6 +114,7 @@ const { titulo, subtitulo, dica } = destaquesSecao;
     margin: 0;
     padding: 0;
     list-style: none;
+    perspective: 1400px;
   }
 
   .destaques__card {
@@ -122,6 +130,7 @@ const { titulo, subtitulo, dica } = destaquesSecao;
     border-radius: 0.375rem 0.375rem 8rem 0.375rem;
     background-color: var(--cm-cafe);
     box-shadow: 0 2.5rem 5rem -1.875rem color-mix(in srgb, var(--cm-cafe) 85%, transparent);
+    transform: translateZ(0);
   }
 
   .destaques__card--alto .destaques__midia {
@@ -137,8 +146,19 @@ const { titulo, subtitulo, dica } = destaquesSecao;
     transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
 
-  .destaques__card:hover .destaques__imagem {
-    transform: scale(1.02);
+  @media (hover: hover) {
+    .destaques__card {
+      transform-style: preserve-3d;
+      transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .destaques__corpo {
+      transform: translateZ(40px);
+    }
+
+    .destaques__card:hover .destaques__imagem {
+      transform: scale(1.02);
+    }
   }
 
   .destaques__corpo {
@@ -177,8 +197,13 @@ const { titulo, subtitulo, dica } = destaquesSecao;
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .destaques__card,
     .destaques__imagem {
       transition: none;
+    }
+
+    .destaques__card:hover .destaques__imagem {
+      transform: scale(1.08);
     }
   }
 
@@ -210,8 +235,10 @@ const { titulo, subtitulo, dica } = destaquesSecao;
   }
 
   :global(html[data-motion='completo']) .destaques__intro {
-    flex: 0 0 min(32rem, 80vw);
-    padding-right: 4vw;
+    flex: 0 0 auto;
+    min-width: min-content;
+    width: clamp(23rem, 36vw, 36rem);
+    padding-right: clamp(1.5rem, 3vw, 3rem);
   }
 
   :global(html[data-motion='completo']) .destaques__dica {

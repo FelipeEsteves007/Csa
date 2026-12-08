@@ -135,10 +135,11 @@ describe('Depoimentos.astro — com depoimentos', () => {
     expect(html.match(/<section\b[^>]*>/i)![0]).not.toMatch(/data-anim="stagger"/);
   });
 
-  it('um card [data-depoimento] por depoimento, com <blockquote> e <figcaption>', async () => {
+  it('um card [data-depoimento] por depoimento, com data-tilt, <blockquote> e <figcaption>', async () => {
     const lista = cards(await renderizar());
     expect(lista).toHaveLength(3);
     for (const c of lista) {
+      expect(c).toMatch(/\bdata-tilt\b/i);
       expect(c).toMatch(/<blockquote\b/i);
       expect(c).toMatch(/<figcaption\b/i);
     }

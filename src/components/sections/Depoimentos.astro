@@ -32,7 +32,7 @@ const itens = depoimentos.map(({ id, data }) => ({
         </div>
         <div class="depoimentos__lista" data-anim="stagger">
           {itens.map((item) => (
-            <figure class="depoimentos__item" data-depoimento={item.id}>
+            <figure class="depoimentos__item" data-depoimento={item.id} data-tilt>
               <blockquote class="depoimentos__texto">
                 <p>{item.texto}</p>
               </blockquote>
@@ -88,6 +88,7 @@ const itens = depoimentos.map(({ id, data }) => ({
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(1rem, 2vw, 1.75rem);
+    perspective: 1400px;
   }
 
   /* Cartão linho com o canto inferior direito arredondado e um fio laranja à esquerda (decorativo). */
@@ -102,6 +103,23 @@ const itens = depoimentos.map(({ id, data }) => ({
     border-left: 3px solid var(--cm-laranja);
     border-radius: 0.25rem 0.25rem 1.75rem 0.25rem;
     background-color: var(--cm-linho);
+  }
+
+  @media (hover: hover) {
+    .depoimentos__item {
+      transform-style: preserve-3d;
+      transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .depoimentos__legenda {
+      transform: translateZ(20px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .depoimentos__item {
+      transition: none;
+    }
   }
 
   .depoimentos__texto {

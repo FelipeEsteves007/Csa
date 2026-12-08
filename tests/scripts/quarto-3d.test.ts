@@ -33,6 +33,12 @@ type Modulo = {
   celularFraco?: (s: { deviceMemory?: number; hardwareConcurrency?: number; saveData?: boolean }) => boolean;
   decidirModo?: (e: { temWebGL: boolean; reduzMovimento: boolean; celularFraco: boolean }) => '3d' | 'estatico';
   etapaDoProgresso?: (progresso: number, total: number) => number;
+  areaLivreQuarto?: (e: { largura: number; altura: number; textoDireita: number; topoHeader: number }) => {
+    x0: number;
+    x1: number;
+    y0: number;
+    y1: number;
+  };
 };
 
 async function carregar(): Promise<Required<Modulo>> {
@@ -45,6 +51,7 @@ async function carregar(): Promise<Required<Modulo>> {
   expect(mod.celularFraco, 'export celularFraco ausente').toBeTypeOf('function');
   expect(mod.decidirModo, 'export decidirModo ausente').toBeTypeOf('function');
   expect(mod.etapaDoProgresso, 'export etapaDoProgresso ausente').toBeTypeOf('function');
+  expect(mod.areaLivreQuarto, 'export areaLivreQuarto ausente').toBeTypeOf('function');
   return mod as Required<Modulo>;
 }
 
@@ -188,6 +195,33 @@ describe('T082 — quarto-3d.ts: three só por import() dinâmico', () => {
 
   it('o módulo carrega em Node sem DOM (nada de window/document no topo)', async () => {
     await expect(carregar()).resolves.toBeDefined();
+  });
+});
+
+describe('T087 — areaLivreQuarto (reserva a coluna do texto de 1024 a 1920 px)', () => {
+  it.each([
+    [1024, 768, 369, 72],
+    [1280, 800, 435, 72],
+    [1440, 900, 440, 72],
+    [1920, 1080, 440, 72],
+  ])('em %ix%i, a área livre começa à direita da coluna do texto (%i px) com folga e cabe na tela', async (largura, altura, textoDireita, topoHeader) => {
+    const { areaLivreQuarto } = await carregar();
+    const a = areaLivreQuarto({ largura, altura, textoDireita, topoHeader });
+    expect(a.x0, 'área 3D não pode invadir a coluna do texto').toBeGreaterThanOrEqual(textoDireita + 20);
+    expect(a.x1).toBeLessThan(largura);
+    expect(a.x1 - a.x0, 'deve sobrar espaço real para a cena 3D').toBeGreaterThan(largura * 0.45);
+    expect(a.y0).toBeGreaterThanOrEqual(topoHeader);
+    expect(a.y1).toBeLessThan(altura);
+    expect(a.y1 - a.y0).toBeGreaterThan(altura * 0.55);
+  });
+
+  it('no celular (< 768 px), usa a largura da tela com margens laterais', async () => {
+    const { areaLivreQuarto } = await carregar();
+    const a = areaLivreQuarto({ largura: 360, altura: 800, textoDireita: 344, topoHeader: 72 });
+    expect(a.x0).toBeGreaterThanOrEqual(8);
+    expect(a.x0).toBeLessThan(40);
+    expect(a.x1).toBeGreaterThan(320);
+    expect(a.x1).toBeLessThanOrEqual(360);
   });
 });
 

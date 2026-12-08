@@ -227,10 +227,10 @@
   - Pronto quando: seção Pagamento removida (componente, dados de cartão/crediário em `site.ts`, testes que a exigiam — CA01 passa a não listar Pagamento); frase "sempre tem descontos especiais" (texto em `site.ts`) dentro da seção Frete, junto de "Frete e montagem grátis"; CA08 atualizado com teste; nada de preço ou condição; texto sobre laranja em café/marrom (DA-15).
   - CA: CA01, CA08
 
-- [ ] **T087 Cortes de texto e hover das fotos dos Destaques**
+- [x] **T087 Cortes de texto e hover das fotos dos Destaques**
   - Dep.: T083
   - Prints do usuário (GPU real, desktop): `specs/referencia/prints/2026-12-08-corte-hero-etapa.png` e `2026-12-08-corte-destaques-titulo.png`.
-  - Pronto quando: (1) textos das etapas do quarto (ex. "O fim do dia tem outra cor.") não ficam por baixo/cortados pela parede da cena 3D — reservar a coluna do texto ou enquadrar a câmera fora dela, de 1024 a 1920 px de largura; (2) título "Experimente antes de levar." dos Destaques não é coberto pelo primeiro card da faixa horizontal no início da trava; (3) varrer a página em 360, 768, 1024, 1440 e 1920 px procurando outros cortes/sobreposições (e2e com screenshot onde der); (4) fotos dos cards dos Destaques ganham a animação de mouse da referência (`specs/referencia/main.js` ~l.962–990, `[data-tilt]`: inclinação 3D seguindo o ponteiro + leve zoom/realce da foto), só com `hover: hover` e sem reduced-motion, só `transform`, script em `src/scripts/` (nada de GSAP em componente).
+  - Pronto quando: (1) textos das etapas do quarto (ex. "O fim do dia tem outra cor.") não ficam por baixo/cortados pela parede da cena 3D — reservar a coluna do texto ou enquadrar a câmera fora dela, de 1024 a 1920 px de largura; (2) título "Experimente antes de levar." dos Destaques não é coberto pelo primeiro card da faixa horizontal no início da trava; (3) varrer a página em 360, 768, 1024, 1440 e 1920 px procurando outros cortes/sobreposições (e2e com screenshot onde der); (4) fotos dos cards dos Destaques e cards de avaliações/Depoimentos (DA-1) ganham a animação de mouse da referência (`specs/referencia/main.js` ~l.962–990, `[data-tilt]`: inclinação 3D seguindo o ponteiro + leve zoom/realce da foto quando houver), só com `hover: hover` e sem reduced-motion, só `transform`, script em `src/scripts/` (nada de GSAP em componente).
 
 - [ ] **T084 Desempenho e celular de verdade**
   - Dep.: T081–T083

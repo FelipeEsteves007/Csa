@@ -9,6 +9,8 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { Gsap } from './motion';
 
+export type RetanguloQuarto = { x0: number; x1: number; y0: number; y1: number };
+
 export type OpcoesCena = {
   canvas: HTMLCanvasElement;
   gsap: Gsap;
@@ -23,7 +25,93 @@ export type OpcoesCena = {
   marcos: number[];
   /** Colchão sobe na entrada (só quando a página abre no topo). */
   entrada: boolean;
+  /** Área livre da tela (fora do texto das etapas e do header), em px do canvas (T087). */
+  area?: () => RetanguloQuarto;
 };
+
+/** Dimensões da caixa do quarto (piso + paredes + folga mínima de moldura/peitoril). */
+const QUARTO_FX = 2.8;
+const QUARTO_FZ = 2.2;
+const QUARTO_WH = 2.7;
+
+/** 8 cantos do volume do quarto usados para enquadrar a câmera fora da coluna de texto (T087). */
+export const CANTOS_QUARTO: readonly THREE.Vector3[] = (() => {
+  const xs = [-QUARTO_FX - 0.1, QUARTO_FX + 0.05];
+  const ys = [-0.28, QUARTO_WH + 0.05];
+  const zs = [-QUARTO_FZ - 0.05, QUARTO_FZ + 0.05];
+  const pts: THREE.Vector3[] = [];
+  for (const x of xs) for (const y of ys) for (const z of zs) pts.push(new THREE.Vector3(x, y, z));
+  return pts;
+})();
+
+const vEnq = new THREE.Vector3();
+
+/**
+ * Calcula a menor distância >= `rMin` e o recorte `setViewOffset(ox, oy)` para que TODOS os `pontos`
+ * projetados caibam inteiros dentro de `area` (T087 — mesma técnica da maquete do frete).
+ * Não aproxima mais do que `rMin`: só afasta quando a largura/altura livre pede.
+ */
+export function enquadrarPontosNaArea(entrada: {
+  camera: THREE.PerspectiveCamera;
+  pontos: readonly THREE.Vector3[];
+  alvo: THREE.Vector3;
+  rMin: number;
+  th: number;
+  ph: number;
+  vw: number;
+  vh: number;
+  area: RetanguloQuarto;
+}): { r: number; ox: number; oy: number } {
+  const { camera, pontos, alvo, rMin, th, ph, vw, vh, area } = entrada;
+  const larg = Math.max(40, area.x1 - area.x0);
+  const alt = Math.max(40, area.y1 - area.y0);
+  const cosPh = Math.cos(ph);
+  const sinPh = Math.sin(ph);
+  const sinTh = Math.sin(th);
+  const cosTh = Math.cos(th);
+
+  camera.clearViewOffset();
+
+  const medirEm = (r: number): { cabe: boolean; cx: number; cy: number } => {
+    camera.position.set(alvo.x + r * cosPh * sinTh, alvo.y + r * sinPh, alvo.z + r * cosPh * cosTh);
+    camera.lookAt(alvo);
+    camera.updateMatrixWorld();
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let y0 = Infinity;
+    let y1 = -Infinity;
+    for (const p of pontos) {
+      vEnq.copy(p).applyMatrix4(camera.matrixWorldInverse);
+      if (vEnq.z > -camera.near) return { cabe: false, cx: 0, cy: 0 };
+      vEnq.applyMatrix4(camera.projectionMatrix);
+      const x = (vEnq.x * vw) / 2;
+      const y = (-vEnq.y * vh) / 2;
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+    }
+    return { cabe: x1 - x0 <= larg && y1 - y0 <= alt, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+  };
+
+  let m = medirEm(rMin);
+  let rFinal = rMin;
+  if (!m.cabe) {
+    let lo = rMin;
+    let hi = Math.max(rMin * 2, 60);
+    for (let k = 0; k < 22; k++) {
+      const meio = (lo + hi) / 2;
+      if (medirEm(meio).cabe) hi = meio;
+      else lo = meio;
+    }
+    rFinal = hi;
+    m = medirEm(rFinal);
+  }
+
+  const ox = -((area.x0 + area.x1) / 2 - vw / 2 - m.cx);
+  const oy = -((area.y0 + area.y1) / 2 - vh / 2 - m.cy);
+  return { r: rFinal, ox, oy };
+}
 
 export type Cena = {
   definirTempo(t: number): void;
@@ -528,9 +616,9 @@ export function montarCena(o: OpcoesCena): Cena {
   /* ------------------------------ Quarto ------------------------------ */
   const quarto = new THREE.Group();
   scene.add(quarto);
-  const FX = 2.8;
-  const FZ = 2.2;
-  const WH = 2.7;
+  const FX = QUARTO_FX;
+  const FZ = QUARTO_FZ;
+  const WH = QUARTO_WH;
   const WT = 0.15;
   const camaX = -0.4;
   const camaZ = -0.95;
@@ -1086,6 +1174,7 @@ export function montarCena(o: OpcoesCena): Cena {
 
   const camadasDeCima = [...camadas].reverse();
   const v3 = new THREE.Vector3();
+  const alvoCam = new THREE.Vector3();
   const relogio = new THREE.Clock();
   let giro = 0;
   const intro = { y: 0, ry: 0 };
@@ -1142,11 +1231,61 @@ export function montarCena(o: OpcoesCena): Cena {
     const quartoK = aspecto < 1 ? 1 + 0.24 * Math.min(1, Math.max(0, (tl.time() - B[1]) / 1.2)) : 1;
     const th = cam.th + mouse.sx * 0.05;
     const ph = cam.ph - mouse.sy * 0.025;
-    const r = cam.r * estreito * quartoK;
-    camera.position.set(cam.tx + r * Math.cos(ph) * Math.sin(th), cam.ty + r * Math.sin(ph), cam.tz + r * Math.cos(ph) * Math.cos(th));
-    camera.lookAt(cam.tx, cam.ty, cam.tz);
-    if (cam.shift) camera.setViewOffset(vw, vh, -cam.shift * vw, 0, vw, vh);
-    else camera.clearViewOffset();
+    const rBase = cam.r * estreito * quartoK;
+    alvoCam.set(cam.tx, cam.ty, cam.tz);
+
+    // T087: no desktop, enquadra o quarto dentro da área livre à direita da coluna de texto das etapas,
+    // para a parede/piso nunca cobrirem ou cortarem o texto (1024..1920 px).
+    if (o.area && !movel && vw >= 768) {
+      const a = o.area();
+      const kQuarto = Math.min(1, Math.max(0, (tl.time() - B[1]) / 0.7));
+      // Antes do quarto aparecer (abertura e colchão explodido), mantém o colchão centralizado na área livre
+      // (com folga extra à direita durante a explosão, para os rótulos das camadas caberem na tela).
+      const folgaRotulos = ex > 0.02 ? Math.min(190, vw * 0.14) : 0;
+      const centroLivreX = (a.x0 + Math.max(a.x0 + 160, a.x1 - folgaRotulos)) / 2;
+      const oxBase = -(centroLivreX - vw / 2);
+      const oyBase = 0;
+
+      if (kQuarto > 0) {
+        const enq = enquadrarPontosNaArea({
+          camera,
+          pontos: CANTOS_QUARTO,
+          alvo: alvoCam,
+          rMin: rBase,
+          th,
+          ph,
+          vw,
+          vh,
+          area: a,
+        });
+        const r = rBase + (enq.r - rBase) * kQuarto;
+        const ox = oxBase + (enq.ox - oxBase) * kQuarto;
+        const oy = oyBase + (enq.oy - oyBase) * kQuarto;
+        camera.position.set(cam.tx + r * Math.cos(ph) * Math.sin(th), cam.ty + r * Math.sin(ph), cam.tz + r * Math.cos(ph) * Math.cos(th));
+        camera.lookAt(alvoCam);
+        camera.setViewOffset(vw, vh, ox, oy, vw, vh);
+      } else {
+        camera.position.set(
+          cam.tx + rBase * Math.cos(ph) * Math.sin(th),
+          cam.ty + rBase * Math.sin(ph),
+          cam.tz + rBase * Math.cos(ph) * Math.cos(th),
+        );
+        camera.lookAt(alvoCam);
+        camera.setViewOffset(vw, vh, oxBase, oyBase, vw, vh);
+      }
+    } else {
+      camera.position.set(
+        cam.tx + rBase * Math.cos(ph) * Math.sin(th),
+        cam.ty + rBase * Math.sin(ph),
+        cam.tz + rBase * Math.cos(ph) * Math.cos(th),
+      );
+      camera.lookAt(alvoCam);
+      // T087: no celular o texto fica na parte inferior da tela; desloca a cena para cima (oy > 0) para
+      // aproveitar a área livre acima do título na abertura e nas etapas, sem o colchão cobrir o texto.
+      const oyMovel = movel ? vh * (0.24 - 0.09 * Math.min(1, Math.max(0, tl.time() / B[0]))) : 0;
+      if (cam.shift || oyMovel) camera.setViewOffset(vw, vh, -cam.shift * vw, oyMovel, vw, vh);
+      else camera.clearViewOffset();
+    }
 
     renderer.render(scene, camera);
 

@@ -125,6 +125,14 @@ describe('T033 — destaques: lista só da coleção, ordenada (CA05)', () => {
     expect(cards().map((c) => c.id)).toEqual(produtos.map((p) => p.id));
   });
 
+  it('cada card declara data-tilt para a inclinação 3D no mouse (T087)', () => {
+    const aberturasCards = [...secao().matchAll(/<li\b([^>]*\bdata-produto-id\s*=[^>]*)>/gi)].map((m) => lerAtributos(m[1]));
+    expect(aberturasCards).toHaveLength(produtos.length);
+    for (const attrs of aberturasCards) {
+      expect(attrs, `card ${String(attrs['data-produto-id'])} sem data-tilt`).toHaveProperty('data-tilt');
+    }
+  });
+
   it.each(produtos.map((p) => [p.id, p] as const))('%s: nome em <h3> e categoria visíveis', (id, p) => {
     const card = cards().find((c) => c.id === id);
     expect(card, `card de ${id} ausente`).toBeDefined();

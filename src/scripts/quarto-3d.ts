@@ -7,11 +7,39 @@
 //   - 'estatico': imagem do quarto pronto + textos das etapas em fluxo normal (o CSS do Hero), sem pin.
 // O módulo não toca em DOM no topo (roda em Node nos testes).
 import type { Gsap, ModoMotion, ScrollTriggerTipo } from './motion';
-import type { Cena } from './quarto-3d-cena';
+import type { Cena, RetanguloQuarto } from './quarto-3d-cena';
 
 export type ModoCena = '3d' | 'estatico';
 
 export type SinaisCelular = { deviceMemory?: number; hardwareConcurrency?: number; saveData?: boolean };
+
+/**
+ * Área livre para a cena 3D (em px do palco): no computador (>= 768 px) reserva a coluna do texto das etapas
+ * à esquerda + folga, para a parede do quarto nunca encostar ou cobrir o texto (T087). No celular usa margens laterais.
+ */
+export function areaLivreQuarto(entrada: {
+  largura: number;
+  altura: number;
+  textoDireita: number;
+  topoHeader: number;
+}): RetanguloQuarto {
+  const { largura, altura, textoDireita, topoHeader } = entrada;
+  if (largura >= 768) {
+    const folga = Math.max(24, largura * 0.025);
+    const x0 = Math.min(largura - 120, Math.max(folga, textoDireita + folga));
+    const x1 = Math.max(x0 + 80, largura - folga);
+    const y0 = Math.max(folga, topoHeader + folga * 0.5);
+    const y1 = Math.max(y0 + 120, altura - folga);
+    return { x0, x1, y0, y1 };
+  }
+  const folga = Math.max(12, largura * 0.03);
+  return {
+    x0: folga,
+    x1: Math.max(folga + 80, largura - folga),
+    y0: Math.max(folga, topoHeader + folga * 0.5),
+    y1: Math.max(topoHeader + 120, altura - folga),
+  };
+}
 
 /** Aparelho fraco: memória <= 2 GB, <= 2 núcleos ou economia de dados. Sinal ausente não conta. */
 export function celularFraco(sinais: SinaisCelular): boolean {
@@ -215,6 +243,19 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
     ScrollTrigger.refresh();
   };
 
+  const listaEtapas = sel('[data-quarto-etapas]');
+  const area = (): RetanguloQuarto => {
+    const tela = palco.getBoundingClientRect();
+    const header = doc.querySelector('[data-header]')?.getBoundingClientRect();
+    const texto = listaEtapas?.getBoundingClientRect();
+    return areaLivreQuarto({
+      largura: tela.width,
+      altura: tela.height,
+      textoDireita: texto ? texto.right - tela.left : 0,
+      topoHeader: Math.max(0, (header?.bottom ?? 0) - tela.top),
+    });
+  };
+
   const carregar = async (): Promise<void> => {
     // O Three e a cena vêm em paralelo, em chunks próprios (nunca no JS inicial).
     const [, modulo] = await Promise.all([import('three'), import('./quarto-3d-cena')]);
@@ -230,6 +271,7 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
       rotulosCaixa,
       marcos,
       entrada: janela.scrollY < 5,
+      area,
     });
     cena.definirTempo(linha.time());
     cena.ativar(visivel);
