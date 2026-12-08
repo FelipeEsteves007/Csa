@@ -87,23 +87,27 @@ const itens = parceiros.map(({ id, data }) => ({
   }
 
   .parceiros__cabecalho {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: var(--cm-espaco-3);
-    align-items: end;
+    max-width: 52rem;
+    margin-inline: auto;
+    text-align: center;
   }
 
   .parceiros__titulo {
-    font-size: clamp(2.75rem, 1.6rem + 4.6vw, 6.25rem);
+    font-size: clamp(2.5rem, 1.5rem + 3.4vw, 4.75rem);
     font-weight: 300;
-    line-height: 0.92;
-    letter-spacing: -0.04em;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
   }
 
   .parceiros__subtitulo {
-    max-width: 40ch;
-    font-size: 1.0625rem;
-    line-height: 1.6;
+    max-width: 46ch;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: color-mix(in srgb, var(--cm-marrom) 82%, var(--cm-linho));
   }
 
   .parceiros__lista {
@@ -180,17 +184,6 @@ const itens = parceiros.map(({ id, data }) => ({
   @media (min-width: 48rem) {
     .parceiros__lista {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 56.25rem) {
-    .parceiros__cabecalho {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-      gap: var(--cm-espaco-6);
-    }
-
-    .parceiros__subtitulo {
-      justify-self: end;
     }
   }
 </style>

@@ -36,6 +36,32 @@ test.describe('DA-1 — Depoimentos do Google na página', () => {
       await expect(a).toHaveAttribute('rel', /noopener/);
       await expect(a).toHaveAttribute('href', /^https:\/\/maps\.app\.goo\.gl\//);
     }
+
+    // Cabeçalhos de Depoimentos e Parceiros centralizados, sem subtítulo sobreposto ou jogado pro lado.
+    for (const [sec, tit, sub] of [
+      ['#depoimentos', '.depoimentos__titulo', '.depoimentos__subtitulo'],
+      ['#parceiros', '.parceiros__titulo', '.parceiros__subtitulo'],
+    ] as const) {
+      const med = await page.evaluate(
+        ({ sec, tit, sub }) => {
+          const s = document.querySelector<HTMLElement>(sec)!;
+          const h = s.querySelector<HTMLElement>(tit)!;
+          const p = s.querySelector<HTMLElement>(sub)!;
+          const rh = h.getBoundingClientRect();
+          const rp = p.getBoundingClientRect();
+          const rs = s.getBoundingClientRect();
+          return {
+            alinhamento: getComputedStyle(p).textAlign,
+            abaixo: rp.top >= rh.bottom - 1,
+            centroDiff: Math.abs((rp.left + rp.width / 2) - (rs.left + rs.width / 2)),
+          };
+        },
+        { sec, tit, sub },
+      );
+      expect(med.alinhamento, `${sec} subtítulo centralizado`).toBe('center');
+      expect(med.abaixo, `${sec} subtítulo abaixo do título`).toBe(true);
+      expect(med.centroDiff, `${sec} subtítulo centralizado na seção`).toBeLessThanOrEqual(4);
+    }
   });
 
   test('desktop: mover o mouse inclina o card de avaliação em 3D e sair zera o transform', async ({ page }) => {

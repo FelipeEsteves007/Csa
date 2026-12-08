@@ -9,6 +9,12 @@ export const seo = {
     'Móveis e colchões para toda a casa, com lojas em Cerqueira César, Itaí e Avaré (SP). Escolha sua loja e fale com a gente pelo WhatsApp.',
 } as const;
 
+/** Textos da tela de carregamento na abertura (Carregador.astro). */
+export const carregador = {
+  boasVindas: 'Bem-vindo ao site da',
+  marca: seo.nomeSite,
+} as const;
+
 /** Texto "Sobre a empresa" — aguardando história/texto do usuário (DA-11). */
 export const sobre: string = 'PENDENTE: texto sobre a empresa e sua história (DA-11)';
 

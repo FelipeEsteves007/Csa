@@ -1,5 +1,6 @@
 ---
 import { Font } from 'astro:assets';
+import Carregador from '../components/layout/Carregador.astro';
 import { seo } from '../data/site';
 import '../styles/tokens.css';
 import '../styles/global.css';
@@ -19,16 +20,23 @@ const urlCanonica = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {/* T041: antes da primeira pintura, esconde só os [data-anim] do Hero (global.css) enquanto o
-        motion.ts não aplica o estado inicial (evita aparecer, sumir e animar). Sem JS não roda; em
-        reduced-motion não marca. Rede de segurança: se o motion não carregar, reaparece em 2,5s. */}
+    {/* T041 + tela de loading: antes da primeira pintura, marca carregamento só com JS, sem reduced-motion
+        e fora de aparelho fraco (mesmo critério de quarto-3d.ts). Sem JS nada aparece bloqueando.
+        Rede de segurança: libera tudo em 3s caso algum script/rede falhe. */}
     <script is:inline>
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         var raiz = document.documentElement;
+        var nav = navigator;
+        var fraco =
+          (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 2) ||
+          (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 2) ||
+          Boolean(nav.connection && nav.connection.saveData);
         raiz.setAttribute('data-motion-carregando', '');
+        if (!fraco) raiz.setAttribute('data-carregando', '');
         setTimeout(function () {
           raiz.removeAttribute('data-motion-carregando');
-        }, 2500);
+          raiz.removeAttribute('data-carregando');
+        }, 3000);
       }
     </script>
     <Font cssVariable="--font-inter" preload={[{ weight: 400, style: 'normal' }]} />
@@ -45,6 +53,7 @@ const urlCanonica = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : 
     {urlCanonica && <meta property="og:url" content={urlCanonica} />}
   </head>
   <body>
+    <Carregador />
     <slot />
     <script>
       // T040: motion (Lenis + ScrollTrigger) como módulo, sem bloquear a renderização.

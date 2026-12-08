@@ -138,7 +138,9 @@ function ligarAncoras(doc: Document): void {
     if (!alvo) return;
     evento.preventDefault();
     if (doc.location.hash !== hash) history.pushState(null, '', hash);
-    lenis.scrollTo(destinoAncora(alvo));
+    // Salta direto para a seção (evita atravessar todo o trajeto de cenas 3D/pins no clique do menu).
+    lenis.scrollTo(destinoAncora(alvo), { immediate: true });
+    ScrollTrigger.update();
     focarAlvo(alvo);
   });
 }
@@ -201,6 +203,10 @@ export function iniciarMotion(doc: Document = document): void {
   } finally {
     // Estado inicial já aplicado (ou reduzido/erro): libera o Hero escondido pelo script do <head>.
     doc.documentElement.removeAttribute('data-motion-carregando');
+    // Se não entrou no modo 3D do quarto, libera a tela de loading na hora.
+    if (!doc.querySelector('[data-quarto-cena][data-quarto-modo="3d"]')) {
+      doc.documentElement.removeAttribute('data-carregando');
+    }
   }
 }
 

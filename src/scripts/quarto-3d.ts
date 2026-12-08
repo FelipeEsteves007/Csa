@@ -114,7 +114,10 @@ export function iniciarQuarto3d(secao: HTMLElement, modoMotion: ModoMotion, gsap
   // A sonda de WebGL só roda quando ainda pode dar 3D (ela cria um contexto).
   const modo = decidirModo({ temWebGL: !reduz && !fraco && temWebGLAcelerado(doc), reduzMovimento: reduz, celularFraco: fraco });
   secao.dataset.quartoModo = modo;
-  if (modo === 'estatico') return nada;
+  if (modo === 'estatico') {
+    doc.documentElement.removeAttribute('data-carregando');
+    return nada;
+  }
   return montar3d(secao, janela, modoMotion === 'movel', gsap, ScrollTrigger);
 }
 
@@ -237,9 +240,14 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
 
   const lerCor = (nome: string): string => janela.getComputedStyle(doc.documentElement).getPropertyValue(`--cm-3d-${nome}`).trim();
 
+  const liberarCarregador = (): void => {
+    doc.documentElement.removeAttribute('data-carregando');
+  };
+
   const voltarEstatico = (): void => {
     limpar();
     secao.dataset.quartoModo = 'estatico';
+    liberarCarregador();
     ScrollTrigger.refresh();
   };
 
@@ -275,20 +283,16 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
     });
     cena.definirTempo(linha.time());
     cena.ativar(visivel);
-    gsap.to(canvas, { autoAlpha: 1, duration: 0.9, ease: 'power2.out' });
+    gsap.to(canvas, { autoAlpha: 1, duration: 0.5, ease: 'power2.out' });
+    // Espera 1 quadro pintado pela GPU antes de revelar a tela (evita piscada na entrada).
+    janela.requestAnimationFrame(() => liberarCarregador());
   };
 
-  let idle: number | null = null;
-  let espera: number | null = null;
   const agendar = (): void => {
-    const rodar = (): void => {
-      carregar().catch(() => {
-        // Sem o módulo (rede) ou sem contexto WebGL: fica a versão estática, que é completa.
-        if (!cancelado) voltarEstatico();
-      });
-    };
-    if (typeof janela.requestIdleCallback === 'function') idle = janela.requestIdleCallback(rodar, { timeout: 2500 });
-    else espera = janela.setTimeout(rodar, 300);
+    carregar().catch(() => {
+      // Sem o módulo (rede) ou sem contexto WebGL: fica a versão estática, que é completa.
+      if (!cancelado) voltarEstatico();
+    });
   };
   if (doc.readyState === 'complete') agendar();
   else janela.addEventListener('load', agendar, { once: true });
@@ -296,8 +300,7 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
   function limpar(): void {
     cancelado = true;
     janela.removeEventListener('load', agendar);
-    if (idle !== null) janela.cancelIdleCallback(idle);
-    if (espera !== null) janela.clearTimeout(espera);
+    liberarCarregador();
     observador.disconnect();
     gatilho.kill();
     linha.kill();

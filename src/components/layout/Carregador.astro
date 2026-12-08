@@ -1,0 +1,117 @@
+---
+// Tela de carregamento suave na abertura (só aparece com JS ativo, fora de reduced-motion e fora de celular fraco,
+// controlada por `html[data-carregando]` em Base.astro + quarto-3d.ts). Sem JS fica invisível e inerte.
+// Cores só por tokens (--cm-cafe, --cm-linho, --cm-laranja); animação só por transform e opacity.
+import { carregador } from '../../data/site';
+import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
+---
+
+<div class="carregador" data-carregador aria-hidden="true">
+  <div class="carregador__miolo">
+    <img class="carregador__simbolo" src={simbolo.src} alt="" width="64" height="64" decoding="sync" />
+    <p class="carregador__texto">
+      <span class="carregador__boas-vindas">{carregador.boasVindas}</span>
+      <span class="carregador__marca">{carregador.marca}</span>
+    </p>
+    <span class="carregador__trilho"><span class="carregador__barra"></span></span>
+  </div>
+</div>
+
+<style>
+  .carregador {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--cm-espaco-4);
+    background-color: var(--cm-cafe);
+    color: var(--cm-linho);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 450ms ease,
+      visibility 450ms ease;
+  }
+
+  :global(html[data-carregando]) .carregador {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .carregador__miolo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--cm-espaco-2);
+    text-align: center;
+  }
+
+  .carregador__simbolo {
+    width: 4rem;
+    height: 4rem;
+    border-radius: var(--cm-raio-pilula);
+  }
+
+  .carregador__texto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .carregador__boas-vindas {
+    font-size: 0.9375rem;
+    color: color-mix(in srgb, var(--cm-linho) 78%, var(--cm-cafe));
+  }
+
+  .carregador__marca {
+    font-family: var(--cm-fonte-titulo);
+    font-size: clamp(1.375rem, 1rem + 1.2vw, 1.875rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--cm-linho);
+  }
+
+  .carregador__trilho {
+    display: block;
+    width: 10rem;
+    height: 2px;
+    margin-top: var(--cm-espaco-1);
+    overflow: hidden;
+    border-radius: var(--cm-raio-pilula);
+    background-color: color-mix(in srgb, var(--cm-linho) 18%, transparent);
+  }
+
+  .carregador__barra {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: var(--cm-laranja);
+    transform-origin: left;
+    animation: carregador-pulso 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes carregador-pulso {
+    0% {
+      transform: translateX(-100%) scaleX(0.35);
+    }
+
+    50% {
+      transform: translateX(0%) scaleX(0.75);
+    }
+
+    100% {
+      transform: translateX(100%) scaleX(0.35);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carregador {
+      display: none;
+    }
+  }
+</style>

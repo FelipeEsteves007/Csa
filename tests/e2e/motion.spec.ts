@@ -198,4 +198,47 @@ test.describe('T040 — âncoras com Lenis', () => {
     expect(new URL(page.url()).hash).toBe('#lojas');
     expect(page.url().endsWith('#lojas')).toBe(true);
   });
+
+  test('desktop: clique em "Fale com a loja" pula direto para #lojas (sem fazer todo o caminho)', async ({ page }) => {
+    test.skip(ehCelular(), 'verificado no desktop');
+    await abrirPagina(page);
+    await expect(page.locator('html')).toHaveClass(/(^|\s)lenis(\s|$)/);
+    await page.locator('[data-header]').getByRole('link', { name: 'Fale com a loja' }).click();
+    // Pulo imediato: #lojas chega ao topo em menos de 350 ms.
+    await expect
+      .poll(async () => page.evaluate(() => Math.abs(document.querySelector('#lojas')!.getBoundingClientRect().top)), {
+        timeout: 350,
+      })
+      .toBeLessThanOrEqual(140);
+  });
+});
+
+test.describe('Tela de carregamento (Carregador)', () => {
+  test('não bloqueia a página depois do carregamento', async ({ page }) => {
+    await abrirPagina(page);
+    await expect(page.locator('html')).not.toHaveAttribute('data-carregando', /.*/);
+    await expect(page.locator('[data-carregador]')).toHaveCSS('pointer-events', 'none');
+    await expect(page.locator('[data-carregador]')).toHaveCSS('visibility', 'hidden');
+  });
+});
+
+test.describe('Tela de carregamento — sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('invisível e inerte sem JS', async ({ page }) => {
+    await abrirPagina(page);
+    await expect(page.locator('html')).not.toHaveAttribute('data-carregando', /.*/);
+    await expect(page.locator('[data-carregador]')).toHaveCSS('pointer-events', 'none');
+    await expect(page.locator('[data-carregador]')).toHaveCSS('visibility', 'hidden');
+  });
+});
+
+test.describe('Tela de carregamento — prefers-reduced-motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('desligada com reduzir movimento', async ({ page }) => {
+    await abrirPagina(page);
+    await expect(page.locator('html')).not.toHaveAttribute('data-carregando', /.*/);
+    await expect(page.locator('[data-carregador]')).toHaveCSS('display', 'none');
+  });
 });
