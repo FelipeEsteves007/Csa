@@ -10,26 +10,17 @@ import Depoimentos from '../components/sections/Depoimentos.astro';
 import Lojas from '../components/sections/Lojas.astro';
 import FundoPalco from '../components/layout/FundoPalco.astro';
 import Footer from '../components/layout/Footer.astro';
-import LayersBuild from '../components/experiments/LayersBuild.astro';
-import QuartoBuild from '../components/experiments/QuartoBuild.astro';
-import QuartoFundo from '../components/experiments/QuartoFundo.astro';
 import StoreSelector from '../components/contact/StoreSelector.astro';
 import WhatsAppFab from '../components/layout/WhatsAppFab.astro';
-import { flags } from '../data/site';
 ---
 
 <Base>
   <FundoPalco />
-  {/* T053 — experimento X01, protótipo 2 (DA-4): só com CM_EXPERIMENTO_QUARTO=1 no build/dev. */}
-  {flags.experimentoQuarto && <QuartoFundo />}
   <Header />
   <main>
     <Hero />
     <Sobre />
     <Destaques />
-    {/* T050 — experimento X01 (DA-4): só com CM_EXPERIMENTO_CAMADAS=1 no build/dev. */}
-    {flags.experimentoCamadas && <LayersBuild />}
-    {flags.experimentoQuarto && <QuartoBuild />}
     <Parceiros />
     <Pagamento />
     <Depoimentos />

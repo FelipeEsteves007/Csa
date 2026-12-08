@@ -26,7 +26,7 @@ Para cada tarefa, na ordem do `tasks.md` (respeitando **Dep.**):
 - Componentes `.astro` em PascalCase; scripts em kebab-case (`lazy-map.ts`).
 - Nada de conteúdo da empresa hard-coded em componente: tudo vem de `src/content/**` ou `src/data/site.ts` (Art. VII).
 - CSS usa apenas tokens de `tokens.css` para cores (Art. IX). Nenhum hex solto em componentes.
-- Animações declaradas por atributo (`data-anim="reveal-lines"`, `data-anim="stagger"`), lidas por `motion.ts`. Componentes não importam GSAP diretamente (exceto o experimento X01).
+- Animações declaradas por atributo (`data-anim="reveal-lines"`, `data-anim="stagger"`), lidas por `motion.ts`. Componentes não importam GSAP diretamente.
 - Animar só `transform` e `opacity`.
 
 ### Conteúdo

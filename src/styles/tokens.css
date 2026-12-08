@@ -32,8 +32,6 @@
      primeiros ~7,5rem do raio de 10rem. O título nunca chega lá: no celular fica abaixo do logo
      (>= 9,5rem do topo) e no desktop à esquerda do logo (>= 15rem da borda direita).
      Nunca animar background: a troca de fundo (T043) é só por opacidade das camadas. */
-  --cm-degrade-pessego: radial-gradient(ellipse at 0% 0%, var(--cm-creme) 0%, var(--cm-pessego) 60%);
-  --cm-degrade-creme: radial-gradient(ellipse at 100% 100%, var(--cm-pessego) 0%, var(--cm-creme) 60%);
   --cm-degrade-hero: radial-gradient(circle at 100% 0%, var(--cm-laranja-claro) 0%, var(--cm-pessego) 10rem, var(--cm-creme) 100%);
   --cm-degrade-laranja: linear-gradient(135deg, var(--cm-laranja-claro) 0%, var(--cm-laranja) 100%);
   /* T081 (DA-22): fundos claros da paleta nova, só entre linho e papel (vizinhas). Texto marrom no pior
@@ -161,7 +159,6 @@
   --cm-espaco-6: 3rem;
   --cm-espaco-8: 4rem;
   --cm-largura-max: 72rem;
-  --cm-largura-texto: 65ch;
 
   /* Layout fixo: altura do header sticky (T030; T080: barra escura com símbolo de 44px) e reserva no fim da página para o FAB (T023:
      56px de botão + 16px de margem + folga) */

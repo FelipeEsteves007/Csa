@@ -71,7 +71,7 @@ O objetivo é criar uma **landing page bonita, moderna e interativa** (animaçõ
 | **M04 · Contato (WhatsApp/Instagram)** | Seletor de loja, montagem do link `wa.me` com mensagem pré-preenchida, links de Instagram. |
 | **M05 · Mapa** | Mapa de cada loja com carregamento sob demanda + link "Como chegar". |
 | **M06 · Motion (Animações)** | Rolagem suave e animações guiadas por rolagem (revelação de títulos, entrada em cascata, faixa horizontal, troca de cor de fundo por seção). Respeita dispositivos fracos. |
-| **M07 · Experimento de Camadas** | Protótipo isolado da montagem em camadas (X01). Pode ser ligado/desligado sem afetar o resto. |
+| **M07 · Experimento de Camadas** | Protótipo isolado da montagem em camadas (X01). **Encerrado:** aprovado como cena 3D do quarto na abertura (DA-4, T082); protótipos removidos na T052. |
 | **M08 · Design System** | Tokens de cor (paleta A2), tipografia, espaçamentos e componentes base (botões, cards). |
 | **M09 · SEO & Metadados** | Título, descrição, Open Graph (pré-visualização ao compartilhar no WhatsApp), favicon. |
 | **M10 · Build & Deploy** | Build estático e publicação na Vercel (plano gratuito); domínio próprio opcional **[DA-8]**. |
@@ -136,7 +136,7 @@ O objetivo é criar uma **landing page bonita, moderna e interativa** (animaçõ
 - **CA22** — Tudo é operável por teclado (inclusive o seletor de loja), com foco visível.
 
 ### Experimento X01
-- **CA20** — O protótipo de montagem em camadas roda isolado, pode ser desligado por configuração, e é apresentado para aprovação antes de ir para a página final.
+- **CA20** — O protótipo de montagem em camadas roda isolado, pode ser desligado por configuração, e é apresentado para aprovação antes de ir para a página final. *(Cumprido nas T050/T053/T051; protótipos removidos na T052.)*
 
 ---
 

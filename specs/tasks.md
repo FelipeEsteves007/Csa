@@ -196,7 +196,7 @@
   - Pronto quando: usuário aprova/reprova; decisão (e tema: colchão ou quarto) registrada em `open-decisions.md`.
   - Resultado: quarto como cena 3D de abertura (DA-4, DA-22); segue na Fase 8.
 
-- [ ] **T052 Remover os protótipos T050/T053**
+- [x] **T052 Remover os protótipos T050/T053**
   - Dep.: T082
   - Pronto quando: `experiments/`, `quarto.ts`, `FundoPalco` (se só servia ao X01) e as flags `experimentoCamadas`/`experimentoQuarto` saem do código e dos testes; `npm run verify` verde.
 

@@ -6,8 +6,6 @@
 // T041: revelação de títulos por linha, cascata e parallax leve, declarados por `data-anim`.
 // T042: faixa horizontal dos Destaques (pin + scrub), só no modo completo.
 // T043: transição de fundo entre seções claras (T081: papel ↔ linho) por opacidade de camadas fixas; seções escuras (cacau) entram como cortina.
-// T050: experimento X01 (montagem em camadas) carregado sob demanda só se a seção existir (flag no build).
-// T053: 2º protótipo X01 (quarto se montando), idem, com flag própria.
 // T082: abertura com o quarto 3D (quarto-3d.ts): decide 3d/estático e monta o palco; roda antes das outras
 // animações para a altura do palco já valer quando os gatilhos delas forem medidos.
 import { gsap } from 'gsap';
@@ -17,9 +15,9 @@ import Lenis from 'lenis';
 import { iniciarQuarto3d } from './quarto-3d';
 
 export type ModoMotion = 'reduzido' | 'movel' | 'completo';
-/** Tipo do gsap para módulos carregados sob demanda (T050), que o recebem por parâmetro em vez de importar. */
+/** Tipo do gsap para módulos que o recebem por parâmetro em vez de importar (quarto-3d.ts, T082). */
 export type Gsap = typeof gsap;
-/** Idem para o ScrollTrigger (T053). */
+/** Idem para o ScrollTrigger. */
 export type ScrollTriggerTipo = typeof ScrollTrigger;
 export type RecursosMotion = { lenis: boolean; pin: boolean; horizontal: boolean; entradas: boolean };
 export type ContextoMotion = { modo: ModoMotion; recursos: RecursosMotion; doc: Document };
@@ -232,7 +230,7 @@ function montarMotion(doc: Document): void {
 
       const limpezas: Array<() => void> = [];
       if (recursos.lenis) limpezas.push(criarLenis(doc));
-      for (const animacao of [animarQuarto3d, animarEntradas, animarFundo, animarCamadas, animarQuarto, ...animacoes]) {
+      for (const animacao of [animarQuarto3d, animarEntradas, animarFundo, ...animacoes]) {
         const limpeza = animacao({ modo, recursos, doc });
         if (limpeza) limpezas.push(limpeza);
       }
@@ -439,67 +437,6 @@ function animarFundo({ modo, doc }: ContextoMotion): void | (() => void) {
   return () => {
     doc.documentElement.removeAttribute('data-fundo-ativo');
     for (const camada of camadas) camada!.style.removeProperty('opacity');
-  };
-}
-
-// ---------------------------------------------------------------------------------------------
-// T050 — experimento X01 "montagem em camadas". A seção só existe no HTML com `flags.experimentoCamadas`
-// ligada no build; sem ela, o código do experimento (camadas.ts) nunca é baixado. O tipo `camadas` fica fora
-// de TIPOS_ANIMACAO: não é animação genérica por elemento, e o módulo é carregado à parte. Como o import é
-// assíncrono, o que ele cria fica fora do contexto do matchMedia: a limpeza devolvida aqui desfaz.
-
-const ID_EXPERIMENTO_CAMADAS = 'camadas';
-
-function animarCamadas({ modo, doc }: ContextoMotion): void | (() => void) {
-  const secao = doc.getElementById(ID_EXPERIMENTO_CAMADAS);
-  if (!secao || secao.dataset.anim !== ID_EXPERIMENTO_CAMADAS) return;
-  let cancelado = false;
-  let limpeza: (() => void) | undefined;
-  import('./camadas')
-    .then(({ iniciarCamadas }) => {
-      if (cancelado) return;
-      limpeza = iniciarCamadas(secao, modo, gsap);
-      // O pin acrescenta altura à página abaixo da seção: reordena e recalcula os gatilhos já criados.
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-    })
-    .catch(() => {
-      // Sem o módulo a seção continua estática e legível (colchão completo e lista).
-    });
-  return () => {
-    cancelado = true;
-    limpeza?.();
-    limpeza = undefined;
-  };
-}
-
-// ---------------------------------------------------------------------------------------------
-// T053 — experimento X01, protótipo 2 "quarto se montando". Mesmo esquema do T050: a seção só existe com
-// `flags.experimentoQuarto` ligada no build; sem ela, quarto.ts nunca é baixado. O tipo fica fora de
-// TIPOS_ANIMACAO. No computador o quarto vai para o palco do fundo e a seção some (muda a altura da página):
-// os gatilhos são recalculados depois de montar.
-
-const ID_EXPERIMENTO_QUARTO = 'quarto';
-
-function animarQuarto({ modo, doc }: ContextoMotion): void | (() => void) {
-  const secao = doc.getElementById(ID_EXPERIMENTO_QUARTO);
-  if (!secao || secao.dataset.anim !== ID_EXPERIMENTO_QUARTO || modo === 'reduzido') return;
-  let cancelado = false;
-  let limpeza: (() => void) | undefined;
-  import('./quarto')
-    .then(({ iniciarQuarto }) => {
-      if (cancelado) return;
-      limpeza = iniciarQuarto(secao, modo, gsap, ScrollTrigger);
-      ScrollTrigger.sort();
-      ScrollTrigger.refresh();
-    })
-    .catch(() => {
-      // Sem o módulo a seção continua estática e legível (quarto completo e lista).
-    });
-  return () => {
-    cancelado = true;
-    limpeza?.();
-    limpeza = undefined;
   };
 }
 

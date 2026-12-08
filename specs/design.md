@@ -118,7 +118,7 @@ Canônica no [CLAUDE.md](../CLAUDE.md#estrutura-de-pastas-canônica) (não dupli
 | M04 Contato | `components/contact/*`, `scripts/whatsapp.ts` |
 | M05 Mapa | `components/map/LazyMap.astro`, `scripts/lazy-map.ts` |
 | M06 Motion | `scripts/motion.ts` + atributos `data-anim` nos componentes |
-| M07 Experimento | `components/experiments/LayersBuild.astro` + flag em `site.ts` |
+| M07 Experimento | Encerrado (T052): virou a cena 3D do Hero (`sections/Hero.astro` + `scripts/quarto-3d*.ts`) |
 | M08 Design System | `styles/tokens.css`, `components/ui/*` |
 | M09 SEO | `layouts/Base.astro` |
 | M10 Build & Deploy | `astro.config.mjs`, projeto Vercel |
@@ -192,7 +192,7 @@ type Site = {
   servicos: string[];                    // ["Entrega", "Montagem"] [DA-11]
   whatsappMensagem: (loja: Loja) => string;   // [DA-7]
   linktree?: string;                     // "linktr.ee/casamoveiscolchoes" (observado)
-  flags: { experimentoCamadas: boolean; experimentoQuarto: boolean; feedInstagram: boolean };  // experimentoQuarto: 2º protótipo X01 (T053)
+  flags: { feedInstagram: boolean };  // flags dos protótipos X01 removidas na T052
 };
 ```
 

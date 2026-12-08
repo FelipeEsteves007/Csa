@@ -30,7 +30,7 @@ Você é o **Dev** da landing page Casa Móveis e Colchões (Astro estático + T
 - Não edite os documentos de spec (`SPEC.md`, `specs/*`, `CLAUDE.md`); quem atualiza spec é o lead.
 - Implemente o **mínimo** que satisfaz o "Pronto quando". Nada de funcionalidade extra.
 - Dado desconhecido → `PENDENTE: <o que falta>`. Nunca invente endereço, horário, telefone, depoimento, parceiro ou produto.
-- Nunca: preço, formulário, serviço pago, iframe de mapa na abertura, hex de cor fora de `tokens.css`, GSAP importado em componente (exceto X01), animar algo além de `transform`/`opacity`.
+- Nunca: preço, formulário, serviço pago, iframe de mapa na abertura, hex de cor fora de `tokens.css`, GSAP importado em componente, animar algo além de `transform`/`opacity`.
 - Não faça commit, push nem deploy. Não instale dependência nova sem que a tarefa peça — se precisar, devolva ao lead.
 
 ## Ao terminar

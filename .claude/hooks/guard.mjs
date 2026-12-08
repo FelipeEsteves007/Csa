@@ -183,7 +183,6 @@ function checkContent() {
   const problems = [];
   const isSchema = /(^|\/)content(\.config|\/config)\.(ts|mjs|js)$/.test(rel);
   const isTokens = rel === 'src/styles/tokens.css';
-  const inExperiments = rel.startsWith('src/components/experiments/');
   const isContentData = rel.startsWith('src/content/') || rel === 'src/data/site.ts';
 
   if (!isSchema && /\bpre[cç]os?\b|\bprices?\b|R\$\s?\d/i.test(text))
@@ -196,8 +195,8 @@ function checkContent() {
     problems.push('Cor hex fora de src/styles/tokens.css — use os tokens da paleta A2 (Art. IX / CA13).');
   if (!isTokens && /\.(astro|css|scss)$/.test(rel) && /\b(rgba?|hsla?)\(\s*\d/.test(text))
     problems.push('Cor rgb/hsl literal fora de tokens.css — use os tokens da paleta A2.');
-  if (!inExperiments && /^(src\/components|src\/pages|src\/layouts)\//.test(rel) && /from\s+['"]gsap|import\s*\(\s*['"]gsap|from\s+['"]lenis/.test(text))
-    problems.push('Componente importando GSAP/Lenis — animações são declaradas por data-anim e lidas por src/scripts/motion.ts (exceto experiments/).');
+  if (/^(src\/components|src\/pages|src\/layouts)\//.test(rel) && /from\s+['"]gsap|import\s*\(\s*['"]gsap|from\s+['"]lenis/.test(text))
+    problems.push('Componente importando GSAP/Lenis — animações são declaradas por data-anim e lidas por src/scripts/motion.ts');
   if (rel.endsWith('.astro') && /<iframe[^>]*google\.[^>]*maps|<iframe[^>]*maps\.google/i.test(text))
     problems.push('iframe do Google Maps no markup — o mapa só pode ser injetado sob demanda (CA10), via src/scripts/lazy-map.ts.');
   if (!isContentData && /wa\.me\/\d|\b55\d{10,11}\b|instagram\.com\/[a-z0-9._]+/i.test(text))

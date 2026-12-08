@@ -27,7 +27,7 @@ Astro 7 (estático) · TypeScript estrito · GSAP + ScrollTrigger · Lenis · Co
 │  ├─ data/site.ts            # textos institucionais, mensagem do WhatsApp, flags
 │  ├─ assets/                 # imagens otimizadas pelo Astro
 │  ├─ styles/                 # tokens.css (única fonte de cores) e global.css
-│  ├─ components/             # layout/, sections/, contact/, map/, ui/, experiments/ (X01)
+│  ├─ components/             # layout/, sections/, contact/, map/, ui/
 │  ├─ scripts/                # TS do cliente: motion, whatsapp, lazy-map
 │  ├─ layouts/Base.astro      # <head>, SEO, fontes
 │  └─ pages/index.astro       # página única
@@ -49,7 +49,7 @@ npm run verify    # check → build → test  (obrigatório antes de concluir ta
 
 - Arquivos: componentes `.astro` em PascalCase; scripts TS em kebab-case; conteúdo em kebab-case (`cerqueira-cesar.json`); testes `*.test.ts`.
 - Código em camelCase / tipos em PascalCase; campos de conteúdo em português (modelo em `specs/design.md` §4).
-- Um componente por seção; experimento X01 isolado e desligável por flag.
+- Um componente por seção.
 - Conteúdo da empresa só em `src/content/**` ou `src/data/site.ts`; cores só em `tokens.css`; animação declarada por `data-anim` e lida por `motion.ts`.
 
 ## Testes

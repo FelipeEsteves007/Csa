@@ -23,7 +23,7 @@ Os arquivos alterados na tarefa indicada pelo lead (use `git diff` se houver rep
 3. **Sem formulário:** nenhum `<form>`, `<input>` de contato.
 4. **Sem dado inventado:** endereço, horário, telefone, Instagram, depoimento, parceiro e produto vêm de `src/content/**` ou `src/data/site.ts`, e o que não foi fornecido está como `PENDENTE:`. Compare com `specs/open-decisions.md`.
 5. **Cores:** nenhum hex/rgb solto fora de `src/styles/tokens.css`.
-6. **Motion:** componentes não importam GSAP (exceto `src/components/experiments/`); só `transform`/`opacity`; `prefers-reduced-motion` respeitado.
+6. **Motion:** componentes não importam GSAP; só `transform`/`opacity`; `prefers-reduced-motion` respeitado.
 7. **Mapa:** nenhum iframe do Google Maps renderizado na abertura.
 8. **Conteúdo hard-coded:** nenhum texto da empresa dentro de componente.
 9. **Código:** TypeScript estrito, sem `any` explícito; nomes conforme `CLAUDE.md`; sem código morto ou dependência nova não pedida.

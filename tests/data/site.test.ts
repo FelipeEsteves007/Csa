@@ -155,18 +155,18 @@ describe('src/data/site.ts — linktree (T014, opcional)', () => {
 });
 
 describe('src/data/site.ts — flags (T014, DA-3, DA-4)', () => {
-  it('exporta `flags` com experimentoCamadas e feedInstagram booleanas', async () => {
+  it('exporta `flags` com feedInstagram booleana', async () => {
     const { flags } = await carregarSite();
     expect(flags, 'export `flags` ausente').toBeDefined();
     const f = flags as Record<string, unknown>;
-    expect(typeof f.experimentoCamadas, 'flags.experimentoCamadas').toBe('boolean');
     expect(typeof f.feedInstagram, 'flags.feedInstagram').toBe('boolean');
   });
 
-  it('X01 desligado (DA-4) e feed do Instagram fora (DA-3) por padrão', async () => {
+  it('feed do Instagram fora (DA-3) por padrão; flags dos protótipos X01 removidas (T052)', async () => {
     const { flags } = await carregarSite();
     const f = (flags ?? {}) as Record<string, unknown>;
-    expect(f.experimentoCamadas, 'flags.experimentoCamadas deve ser false').toBe(false);
+    expect('experimentoCamadas' in f, 'flags.experimentoCamadas foi removida (T052)').toBe(false);
+    expect('experimentoQuarto' in f, 'flags.experimentoQuarto foi removida (T052)').toBe(false);
     expect(f.feedInstagram, 'flags.feedInstagram deve ser false').toBe(false);
   });
 });

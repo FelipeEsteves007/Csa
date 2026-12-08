@@ -48,31 +48,10 @@ export const rotulos = {
 /** Linktree da empresa (observado na entrevista). */
 export const linktree = 'https://linktr.ee/casamoveiscolchoes';
 
-/**
- * Variável de ambiente igual a "1" (lida no Node: build, dev e testes). Este módulo também vai para o navegador
- * (src/scripts/whatsapp.ts): o `typeof` evita erro sem `process`, e a chamada marcada como pura some do bundle
- * do cliente, que não usa `flags`.
- */
-function variavelLigada(nome: string): boolean {
-  return typeof process !== 'undefined' && process.env[nome] === '1';
-}
-
-/**
- * Flags de funcionalidades: X01 (DA-4) e feed do Instagram (DA-3), desligados por padrão.
- * `experimentoCamadas` (T050) liga o protótipo "montagem em camadas" entre Destaques e Parceiros. Só é lido
- * no build/dev (Node), pela variável de ambiente `CM_EXPERIMENTO_CAMADAS=1`, para ver o protótipo localmente:
- *   PowerShell: $env:CM_EXPERIMENTO_CAMADAS='1'; npm run dev
- * Sem a variável (CI, Vercel), o experimento não entra no HTML nem no JS.
- */
+/** Flags de funcionalidades: feed do Instagram (DA-3), desligado por padrão. */
 export const flags = {
-  experimentoCamadas: /* @__PURE__ */ variavelLigada('CM_EXPERIMENTO_CAMADAS'),
-  /**
-   * T053 — 2º protótipo X01 (tema quarto), independente do colchão: `CM_EXPERIMENTO_QUARTO=1`.
-   *   PowerShell: $env:CM_EXPERIMENTO_QUARTO='1'; npm run dev
-   */
-  experimentoQuarto: /* @__PURE__ */ variavelLigada('CM_EXPERIMENTO_QUARTO'),
   feedInstagram: false,
-} as const satisfies { experimentoCamadas: boolean; experimentoQuarto: boolean; feedInstagram: boolean };
+} as const satisfies { feedInstagram: boolean };
 
 /** Item do menu principal (T030): rótulo visível e âncora da seção. */
 export type ItemNavegacao = { rotulo: string; ancora: string };
@@ -257,43 +236,3 @@ export const rodape = {
   voltarAoTopo: 'Voltar ao topo',
   direitos: (ano: number) => `© ${ano} ${seo.nomeSite}`,
 } as const;
-
-/**
- * Textos do experimento X01 "montagem em camadas" (T050; specs/design.md §2.2 item 03b; DA-4, tema colchão).
- * `camadas` vai de baixo para cima (base → tecido). Descrições genéricas de como um colchão é feito, sem citar
- * produto, marca nem valores.
- * provisório — validar com o usuário (DA-13, T051)
- */
-export const camadasSecao = {
-  sobretitulo: 'Camada por camada',
-  titulo: 'Por dentro do colchão',
-  subtitulo: 'Da base ao tecido: veja o que forma um colchão confortável.',
-  /** Nome acessível da ilustração (o colchão desenhado). */
-  rotuloIlustracao: 'Ilustração de um colchão montado em cinco camadas, da base com molas ao tecido',
-  camadas: [
-    { nome: 'Base com molas', frase: 'Sustenta o corpo e distribui o peso por igual.' },
-    { nome: 'Espuma', frase: 'Dá firmeza e mantém o formato do colchão.' },
-    { nome: 'Camada de conforto', frase: 'Acolhe o corpo e alivia os pontos de pressão.' },
-    { nome: 'Pillow top', frase: 'Uma almofada extra por cima, para um toque mais macio.' },
-    { nome: 'Tecido', frase: 'O acabamento acolchoado que fica em contato com você.' },
-  ],
-} as const;
-
-/**
- * Textos do experimento X01, protótipo 2 "quarto se montando" (T053; DA-4, tema quarto). `moveis` na ordem de
- * montagem (igual a MOVEIS em src/scripts/quarto.ts). Frases genéricas, sem produto, marca nem valores.
- * provisório — validar com o usuário (DA-13, T051)
- */
-export type MovelQuarto = { id: string; nome: string; frase: string };
-export const quartoSecao: { sobretitulo: string; titulo: string; subtitulo: string; moveis: MovelQuarto[] } = {
-  sobretitulo: 'Peça por peça',
-  titulo: 'Monte o seu quarto',
-  subtitulo: 'Da cama ao tapete: tudo o que deixa o quarto pronto para descansar.',
-  moveis: [
-    { id: 'cama', nome: 'Cama', frase: 'O ponto de partida do quarto, firme e do tamanho certo.' },
-    { id: 'colchao', nome: 'Colchão', frase: 'Montado em camadas, da base com molas ao tecido macio.' },
-    { id: 'criado-mudo', nome: 'Criado-mudo', frase: 'Ao lado da cama, com lugar para a luminária.' },
-    { id: 'guarda-roupa', nome: 'Guarda-roupa', frase: 'Espaço para as roupas e a roupa de cama.' },
-    { id: 'tapete', nome: 'Tapete e quadro', frase: 'O toque final: a luz acesa e o quarto completo.' },
-  ],
-};
