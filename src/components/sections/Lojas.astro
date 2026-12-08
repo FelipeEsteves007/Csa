@@ -3,7 +3,7 @@
 // specs/referencia/ `.stores`, DA-22). Fundo linho, texto marrom; cards papel (marrom sobre papel 13,6:1).
 // Uma loja por JSON de src/content/lojas, em ordem de `ordem`. Campo PENDENTE (DA-5) → `lojasSecao.emBreve`.
 // Título com a quebra de linha da referência (o "\n" de `lojasSecao.titulo` vira <br>; o espaço antes dele
-// mantém o texto e o nome acessível corretos). Mobile-first: 1 coluna no celular, 3 a partir de 64rem; cabeçalho em 2 colunas a partir de 56,25rem.
+// mantém o texto e o nome acessível corretos). Mobile-first: cabeçalho centralizado; grade em 1 coluna no celular, 3 a partir de 64rem.
 // Visível sem JS: `data-anim` só declara (T041/T043).
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
@@ -116,10 +116,13 @@ const itens = lojas.map((entrada) => {
   }
 
   .lojas__cabecalho {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: var(--cm-espaco-3);
-    align-items: end;
+    max-width: 64rem;
+    margin-inline: auto;
+    text-align: center;
   }
 
   .lojas__titulo {
@@ -131,9 +134,10 @@ const itens = lojas.map((entrada) => {
   }
 
   .lojas__subtitulo {
-    max-width: 40ch;
-    font-size: 1.0625rem;
-    line-height: 1.6;
+    max-width: 46ch;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: color-mix(in srgb, var(--cm-marrom) 82%, var(--cm-linho));
   }
 
   .lojas__grade {
@@ -329,17 +333,6 @@ const itens = lojas.map((entrada) => {
 
   .loja :global(.mapa__como-chegar:hover) {
     text-decoration-color: var(--cm-marrom);
-  }
-
-  @media (min-width: 56.25rem) {
-    .lojas__cabecalho {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-      gap: var(--cm-espaco-6);
-    }
-
-    .lojas__subtitulo {
-      justify-self: end;
-    }
   }
 
   @media (min-width: 64rem) {
