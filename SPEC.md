@@ -103,7 +103,7 @@ O objetivo é criar uma **landing page bonita, moderna e interativa** (animaçõ
 ## Critérios de aceitação
 
 ### Conteúdo e funcionalidades
-- **CA01** — A página exibe as seções: Hero, Sobre, Destaques, Parceiros, Pagamento & Entrega, Depoimentos e Lojas.
+- **CA01** — A página exibe as seções: Hero, Sobre, Frete e montagem, Destaques, Parceiros, Depoimentos e Lojas (Pagamento saiu — DA-11, 2026-12-08).
 - **CA02** — Existem exatamente três lojas cadastradas (Cerqueira César, Itaí, Avaré), cada uma com endereço, horário, foto, mapa, WhatsApp e Instagram próprios. Campos ainda não fornecidos aparecem como pendência no conteúdo, nunca como dado inventado.
 - **CA03** — Dado um visitante que clica em qualquer botão "Chamar no WhatsApp", quando ele escolhe uma loja, então abre-se em nova aba `https://wa.me/<whatsapp daquela loja>?text=<mensagem codificada>`, com o número da loja escolhida (só dígitos, com 55) e a mensagem de `site.whatsappMensagem`.
 - **CA04** — Cada botão de Instagram abre o perfil correto da respectiva loja em nova aba.

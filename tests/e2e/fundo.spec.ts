@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 //   - com JS e sem reduced-motion: <html data-fundo-ativo>; o palco [data-anim="fundo"] aparece e as seções
 //     claras ficam transparentes; as camadas (linho, papel) mudam SÓ de opacidade pela rolagem;
 //   - o palco só alterna entre fundos CLAROS (linho e papel); não há camada escura;
-//   - seções escuras (#destaques, #pagamento) mantêm o próprio cacau sólido (mesmo com o palco ativo) e entram
+//   - seção escura (#destaques; #pagamento saiu na T086) mantém o próprio cacau sólido (mesmo com o palco ativo) e entram
 //     subindo como cortina;
 //   - T083: #frete mantém o próprio laranja (fundo próprio, como as escuras);
 //   - reduced-motion e sem JS: sem data-fundo-ativo, palco display none, cada seção com sua cor sólida.
@@ -16,7 +16,7 @@ const PAPEL = 'rgb(250, 246, 240)';
 const CACAU = 'rgb(42, 26, 18)';
 const LARANJA = 'rgb(232, 116, 26)';
 const TRANSPARENTE = 'rgba(0, 0, 0, 0)';
-const ESCURAS = ['destaques', 'pagamento'];
+const ESCURAS = ['destaques'];
 
 const PALCO = '[data-anim="fundo"]';
 const camada = (cor: string): string => `${PALCO} [data-fundo-camada="${cor}"]`;
@@ -99,31 +99,31 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeGreaterThan(0.99);
   });
 
-  test('CONTRASTE: de #pagamento até #lojas, #pagamento segue cacau sólido e #lojas (clara) fica sobre o palco claro', async ({ page }) => {
+  test('CONTRASTE: de #destaques até #parceiros, #destaques segue cacau sólido e #parceiros (clara) fica sobre o palco claro', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     const falhas: string[] = [];
-    // topo de #lojas de 110% a -10% da tela, em passos de 5%
+    // topo de #parceiros de 110% a -10% da tela, em passos de 5%
     for (let f = 1.1; f >= -0.1; f -= 0.05) {
-      await rolarSecaoPara(page, '#lojas', f);
+      await rolarSecaoPara(page, '#parceiros', f);
       const e = await page.evaluate(() => {
-        const lojas = document.querySelector('#lojas')!;
+        const lojas = document.querySelector('#parceiros')!;
         return {
           topoLojas: lojas.getBoundingClientRect().top,
           vh: window.innerHeight,
           bgLojas: getComputedStyle(lojas).backgroundColor,
-          bgPagamento: getComputedStyle(document.querySelector('#pagamento')!).backgroundColor,
+          bgPagamento: getComputedStyle(document.querySelector('#destaques')!).backgroundColor,
         };
       });
-      const rotulo = `topo#lojas=${Math.round(e.topoLojas)}/${e.vh}`;
-      if (e.bgPagamento !== CACAU) falhas.push(`${rotulo}: #pagamento com fundo ${e.bgPagamento}, esperado o cacau sólido`);
-      if (e.bgLojas !== TRANSPARENTE) falhas.push(`${rotulo}: #lojas com fundo ${e.bgLojas}, esperado transparente (palco claro)`);
+      const rotulo = `topo#parceiros=${Math.round(e.topoLojas)}/${e.vh}`;
+      if (e.bgPagamento !== CACAU) falhas.push(`${rotulo}: #destaques com fundo ${e.bgPagamento}, esperado o cacau sólido`);
+      if (e.bgLojas !== TRANSPARENTE) falhas.push(`${rotulo}: #parceiros com fundo ${e.bgLojas}, esperado transparente (palco claro)`);
       const visivel = (await opacidade(page, 'linho')) + (await opacidade(page, 'papel'));
       if (visivel < 0.99) falhas.push(`${rotulo}: palco sem camada clara visível (${visivel})`);
     }
     expect(falhas, falhas.join(' | ')).toEqual([]);
   });
 
-  test('#destaques e #pagamento têm o cacau sólido do token também com o palco ativo (sem degradê)', async ({ page }) => {
+  test('#destaques tem o cacau sólido do token também com o palco ativo (sem degradê)', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     for (const id of ESCURAS) {
       const cor = await page.evaluate((sel) => {
@@ -135,17 +135,17 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     }
   });
 
-  test('seção escura como cortina: ao entrar, o cacau cobre a tela de baixo para cima (topo de #pagamento desce até 0)', async ({ page }) => {
+  test('seção escura como cortina: ao entrar, o cacau cobre a tela de baixo para cima (topo de #destaques desce até 0)', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    await rolarSecaoPara(page, '#pagamento', 0.5);
+    await rolarSecaoPara(page, '#destaques', 0.5);
     const r = await page.evaluate(() => {
-      const l = document.querySelector('#pagamento')!.getBoundingClientRect();
+      const l = document.querySelector('#destaques')!.getBoundingClientRect();
       const x = Math.floor(window.innerWidth / 2);
-      const noMeioBaixo = document.elementsFromPoint(x, Math.floor(window.innerHeight * 0.9)).some((e) => e.closest('#pagamento'));
+      const noMeioBaixo = document.elementsFromPoint(x, Math.floor(window.innerHeight * 0.9)).some((e) => e.closest('#destaques'));
       return { topo: l.top, vh: window.innerHeight, noMeioBaixo };
     });
     expect(r.topo).toBeGreaterThan(0);
-    expect(r.noMeioBaixo, 'abaixo do topo de #pagamento deve haver conteúdo da seção cacau').toBe(true);
+    expect(r.noMeioBaixo, 'abaixo do topo de #destaques deve haver conteúdo da seção cacau').toBe(true);
   });
 
   test('a troca papel ↔ linho continua: Sobre (papel) leva o papel a 1 e Parceiros (linho) o zera', async ({ page }) => {
@@ -184,7 +184,6 @@ async function verificarFundoEstatico(page: Page): Promise<void> {
   expect(fundos.inicio, '#inicio').toBe(PESSEGO);
   expect(fundos.destaques, '#destaques').toBe(CACAU);
   expect(fundos.parceiros, '#parceiros').toBe(LINHO);
-  expect(fundos.pagamento, '#pagamento').toBe(CACAU);
   expect(fundos.frete, '#frete').toBe(LARANJA);
 }
 

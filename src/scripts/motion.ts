@@ -68,7 +68,7 @@ export function animacaoAtiva(modo: ModoMotion, tipo: string): boolean {
 
 /**
  * T043/T081: cores que o palco mistura, na ordem das camadas (de baixo para cima). Só fundos claros da paleta
- * nova (linho e papel): seções escuras (`data-fundo="cacau"`: Destaques, Pagamento) e o Hero (`pessego`, até a
+ * nova (linho e papel): seções escuras (`data-fundo="cacau"`: Destaques) e o Hero (`pessego`, até a
  * T082) têm fundo próprio e ficam fora da mistura; as escuras entram como cortina.
  */
 export const CORES_FUNDO = ['linho', 'papel'] as const;

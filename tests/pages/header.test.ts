@@ -88,7 +88,7 @@ describe('T080 — header no HTML publicado', () => {
     expect(links.map((l) => l.texto)).toEqual(NAVEGACAO.map((i) => i.rotulo));
   });
 
-  it('o header não aponta para as seções que saíram do menu (#sobre, #parceiros, #pagamento, #depoimentos)', () => {
+  it('o header não aponta para as seções que saíram do menu (#sobre, #parceiros, #depoimentos; #pagamento não existe mais)', () => {
     for (const ancora of ['#sobre', '#parceiros', '#pagamento', '#depoimentos']) {
       expect(header(), `link ${ancora} não deve estar no header`).not.toMatch(
         new RegExp(`href\\s*=\\s*["']${ancora}["']`, 'i'),

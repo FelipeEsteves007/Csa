@@ -222,7 +222,7 @@
   - Dep.: T082
   - Pronto quando: seção entre a abertura e Destaques; maquete 3D (van sai da loja e para em frente à casa, móvel montado com a luminária por último); texto "Frete e montagem grátis" sem condição (DA-11); mesma regra de versão estática da T082; Three.js compartilhado com a T082 (um só carregamento).
 
-- [ ] **T086 Pagamento sai; "descontos especiais" no Frete (DA-11, DA-23)**
+- [x] **T086 Pagamento sai; "descontos especiais" no Frete (DA-11, DA-23)**
   - Dep.: T083
   - Pronto quando: seção Pagamento removida (componente, dados de cartão/crediário em `site.ts`, testes que a exigiam — CA01 passa a não listar Pagamento); frase "sempre tem descontos especiais" (texto em `site.ts`) dentro da seção Frete, junto de "Frete e montagem grátis"; CA08 atualizado com teste; nada de preço ou condição; texto sobre laranja em café/marrom (DA-15).
   - CA: CA01, CA08

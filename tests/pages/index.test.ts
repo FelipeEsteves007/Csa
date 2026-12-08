@@ -31,7 +31,7 @@ describe('T039 — montagem da página', () => {
   const DIR_DEPOIMENTOS = fileURLToPath(new URL('../../src/content/depoimentos', import.meta.url));
   const TEM_DEPOIMENTOS =
     existsSync(DIR_DEPOIMENTOS) && readdirSync(DIR_DEPOIMENTOS).some((f) => f.endsWith('.json'));
-  const ORDEM = ['inicio', 'sobre', 'destaques', 'parceiros', 'pagamento', 'depoimentos', 'lojas'].filter(
+  const ORDEM = ['inicio', 'sobre', 'destaques', 'parceiros', 'depoimentos', 'lojas'].filter(
     (id) => TEM_DEPOIMENTOS || id !== 'depoimentos',
   );
 

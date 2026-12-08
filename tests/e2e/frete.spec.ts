@@ -9,8 +9,8 @@ import * as site from '../../src/data/site';
 //   - sem JS: sem data-frete-modo; imagem e textos visíveis.
 // O "3d" real (van sai da loja, para em frente à casa, luminária por último) é verificação manual.
 
-type Frete = { titulo: string; imagemAlt: string; passos: { titulo: string; texto: string }[] };
-const frete = (site as { freteSecao?: Frete }).freteSecao;
+type Frete = { titulo: string; imagemAlt: string; passos: { titulo: string; texto: string }[]; descontos: string };
+const frete = (site as unknown as { freteSecao?: Frete }).freteSecao;
 const SECAO = '#frete';
 const IMG = `${SECAO} img[data-frete-estatico]`;
 
@@ -34,6 +34,11 @@ async function conteudoVisivel(page: Page): Promise<void> {
   const d = dados();
   await page.locator(SECAO).scrollIntoViewIfNeeded();
   await expect(page.locator(`${SECAO} h2`)).toContainText(d.titulo);
+  // T086 (CA08): "sempre tem descontos especiais" visível dentro de #frete, em cor legível sobre o laranja (nunca branca)
+  const frase = page.locator(SECAO).getByText(d.descontos, { exact: false });
+  await expect(frase).toBeVisible();
+  const cor = await frase.first().evaluate((el) => getComputedStyle(el).color);
+  expect(cor, 'texto sobre laranja não pode ser branco/claro (DA-15)').not.toBe('rgb(255, 255, 255)');
   const img = page.locator(IMG);
   await expect(img).toHaveCount(1);
   await img.scrollIntoViewIfNeeded();

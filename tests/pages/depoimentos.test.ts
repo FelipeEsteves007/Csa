@@ -7,10 +7,10 @@ import { describe, expect, it } from 'vitest';
 // como tests/pages/header.test.ts:
 //   - pasta vazia/inexistente (estado atual): NENHUM `id="depoimentos"`, nenhum link `#depoimentos`,
 //     nenhum <section> de depoimentos;
-//   - com JSONs: <section id="depoimentos"> depois de #pagamento (e antes de #lojas, se existir),
+//   - com JSONs: <section id="depoimentos"> depois de #parceiros (e antes de #lojas, se existir),
 //     um [data-depoimento] por JSON, h2 único = depoimentosSecao.titulo, link #depoimentos no menu.
 // Contrato do componente: tests/components/sections/Depoimentos.test.ts. <Depoimentos /> vai em
-// src/pages/index.astro logo depois de <Pagamento />.
+// src/pages/index.astro logo depois de <Parceiros />.
 
 const dist = fileURLToPath(new URL('../../dist/index.html', import.meta.url));
 const html = readFileSync(dist, 'utf8');
@@ -26,13 +26,13 @@ describe('index.html — Depoimentos', () => {
       expect(semScripts).not.toMatch(/href="#depoimentos"/);
       expect(semScripts).not.toMatch(/data-depoimento\b/);
     });
-    it('a seção anterior (Pagamento) continua presente', () => {
-      expect(semScripts).toMatch(/<section\b[^>]*id="pagamento"/);
+    it('a seção anterior (Parceiros) continua presente', () => {
+      expect(semScripts).toMatch(/<section\b[^>]*id="parceiros"/);
     });
   } else {
-    it('seção #depoimentos existe, depois de #pagamento e antes de #lojas (se houver)', () => {
+    it('seção #depoimentos existe, depois de #parceiros e antes de #lojas (se houver)', () => {
       const pos = (id: string) => semScripts.search(new RegExp(`<section\\b[^>]*id="${id}"`));
-      expect(pos('depoimentos')).toBeGreaterThan(pos('pagamento'));
+      expect(pos('depoimentos')).toBeGreaterThan(pos('parceiros'));
       if (pos('lojas') >= 0) expect(pos('depoimentos')).toBeLessThan(pos('lojas'));
     });
     it('um card por JSON (T080: sem link no menu)', () => {

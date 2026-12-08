@@ -18,7 +18,8 @@ import { elementos } from '../components/contact/helpers';
 //   - NENHUM <canvas> no HTML inicial; o script grava data-frete-modo="3d"|"estatico" (sem JS: atributo ausente);
 //   - sem condição de entrega (DA-11: "valem sempre"): nada de PENDENTE, preço, "acima de", "consulte", condiç*, região, km, CEP.
 // CONTRATO de src/data/site.ts:
-//   export const freteSecao: { titulo: string; imagemAlt: string; passos: { titulo: string; texto: string }[] }  // 2 passos
+//   export const freteSecao: { titulo: string; imagemAlt: string; passos: { titulo: string; texto: string }[]; descontos: string }  // 2 passos
+//   T086 (DA-11, DA-23): `descontos` = frase "sempre tem descontos especiais" dentro de #frete (sem condição, preço, cartão/crediário).
 // Textos só em site.ts; cores só em tokens.css.
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -26,10 +27,10 @@ const html = readFileSync(resolve(ROOT, 'dist/index.html'), 'utf8');
 const semScripts = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
 
 type Passo = { titulo?: string; texto?: string };
-type Frete = { titulo?: string; imagemAlt?: string; passos?: Passo[] };
+type Frete = { titulo?: string; imagemAlt?: string; passos?: Passo[]; descontos?: string };
 const { freteSecao } = (await import('../../src/data/site')) as { freteSecao?: Frete };
 
-function dados(): { titulo: string; imagemAlt: string; passos: Required<Passo>[] } {
+function dados(): { titulo: string; imagemAlt: string; passos: Required<Passo>[]; descontos: string } {
   expect(freteSecao, 'export `freteSecao` ausente em src/data/site.ts').toBeDefined();
   expect(typeof freteSecao!.titulo, 'freteSecao.titulo ausente').toBe('string');
   expect(typeof freteSecao!.imagemAlt, 'freteSecao.imagemAlt ausente').toBe('string');
@@ -77,7 +78,7 @@ function passosNoHtml(): { indice: string; tag: string; interno: string }[] {
 }
 
 const PROIBIDO_CONDICAO =
-  /PENDENTE|R\$|\d+[.,]\d{2}\b|reais|desconto|promo|acima de|a partir de|consulte|condi[cç]|regi[aã]o|\bkm\b|\bcep\b|raio|dependendo|sujeit|exceto/i;
+  /PENDENTE|R\$|\d+[.,]\d{2}\b|reais|promo|acima de|a partir de|consulte|condi[cç]|regi[aã]o|\bkm\b|\bcep\b|raio|dependendo|sujeit|exceto/i;
 
 describe('T083 — textos (site.ts)', () => {
   it('freteSecao: título "Frete e montagem grátis", 2 passos (Entrega, Montagem) com texto, e imagemAlt', () => {
@@ -92,6 +93,14 @@ describe('T083 — textos (site.ts)', () => {
 
   it('sem condição, preço nem PENDENTE (DA-11: frete e montagem valem sempre)', () => {
     expect(JSON.stringify(dados())).not.toMatch(PROIBIDO_CONDICAO);
+  });
+
+  it('T086: `descontos` diz "descontos especiais", sem condição, preço, cartão nem crediário (DA-11, DA-23)', () => {
+    const d = dados();
+    expect(typeof d.descontos, 'campo `freteSecao.descontos` ausente em site.ts').toBe('string');
+    expect(norm(d.descontos).toLowerCase()).toContain('descontos especiais');
+    expect(d.descontos).not.toMatch(PROIBIDO_CONDICAO);
+    expect(d.descontos).not.toMatch(/cart[aã]o|credi[aá]rio|parcel|juros|boleto|\bpix\b/i);
   });
 
   it('o texto dos passos descreve entrega e montagem', () => {
@@ -140,6 +149,33 @@ describe('T083 — HTML estático da seção #frete', () => {
       expect(t).toContain(norm(d.passos[i].titulo));
       expect(t).toContain(norm(d.passos[i].texto));
     }
+  });
+
+  it('T086 (CA08): a frase de descontos especiais está dentro de #frete, perto do título, visível e fora do <h2>', () => {
+    const d = dados();
+    const sec = secaoFrete();
+    const t = texto(sec);
+    expect(t, 'frase de `freteSecao.descontos` ausente em #frete').toContain(norm(d.descontos));
+    expect(t.toLowerCase()).toContain('descontos especiais');
+    expect(t).toContain('Frete e montagem grátis');
+    const h2 = texto(sec.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)![1]);
+    expect(h2, 'o título continua só "Frete e montagem grátis"').toBe(norm(d.titulo));
+    // a frase vem antes da lista de passos (junto do título), em elemento próprio com texto exato
+    const iFrase = sec.indexOf(d.descontos.slice(0, 20));
+    expect(iFrase, 'frase não encontrada no HTML da seção').toBeGreaterThan(-1);
+    expect(iFrase, 'a frase deve vir depois do título').toBeGreaterThan(sec.search(/<h2\b/i));
+    expect(iFrase, 'a frase deve vir antes dos passos (<ol>)').toBeLessThan(sec.search(/<ol\b/i));
+  });
+
+  it('T086 (CA08/DA-11): a página inteira não tem seção/âncora #pagamento, nem "crediário" nem cartão como pagamento', () => {
+    expect(semScripts).not.toMatch(/\bid\s*=\s*["']pagamento["']/i);
+    expect(semScripts).not.toMatch(/href\s*=\s*["']#pagamento["']/i);
+    expect(semScripts).not.toMatch(/data-grupo\s*=\s*["']pagamento["']/i);
+    const t = texto(semScripts).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    expect(t, '"crediario" não pode aparecer na página').not.toContain('crediario');
+    expect(t, '"cartao" não pode aparecer na página').not.toMatch(/\bcart(ao|oes)\b/);
+    expect(t).not.toMatch(/forma(s)? de pagamento|pagamento e entrega/);
+    expect(html).not.toMatch(/R\$\s?\d/);
   });
 
   it('nada escondido no HTML inicial (visível sem JS)', () => {
@@ -244,6 +280,23 @@ describe('T083 — Frete.astro: textos em site.ts e cores em tokens.css (DA-15)'
     expect(c).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(c).not.toMatch(/\b(rgba?|hsla?)\s*\(/i);
     expect(c).not.toMatch(/:\s*[^;]*\b(white|black)\b/i);
+  });
+
+  it('T086: o elemento da frase de descontos usa `freteSecao.descontos` (não escrito à mão) e tem cor café/cacau/marrom (DA-15)', () => {
+    const f = fonte().normalize('NFC');
+    expect(f, 'a frase deve vir de freteSecao.descontos').toMatch(/freteSecao\.descontos|descontos\b[^}]*\}\s*=\s*freteSecao|\{\s*[^}]*\bdescontos\b[^}]*\}\s*=\s*freteSecao/);
+    expect(f).not.toContain(norm(dados().descontos));
+    const abertura = secaoFrete().match(/<([a-z][a-z0-9]*)\b([^>]*)>[^<]*descontos especiais/i);
+    expect(abertura, 'elemento que contém "descontos especiais" não encontrado').not.toBeNull();
+    const classe = atributos(abertura![2]).class;
+    expect(typeof classe, 'o elemento da frase precisa de class (ex.: frete__descontos) para receber a cor').toBe('string');
+    const c = String(classe).split(/\s+/).find((k) => /descont/.test(k));
+    expect(c, 'class com "descont" ausente').toBeDefined();
+    const bloco = css().match(new RegExp(`\.${c}\b[^{]*\{([^}]*)\}`));
+    const cor = (bloco?.[1] ?? '').match(/(?:^|[;{\s])color\s*:\s*([^;}]+)/)?.[1] ?? '';
+    // sem regra própria, herda a cor da seção (que já é café/cacau/marrom, testado abaixo)
+    if (cor) expect(cor, `cor da frase: ${cor}`).toMatch(/--cm-(cafe|cacau|marrom)/);
+    expect(cor).not.toMatch(/cm-(branco|linho|papel|creme|pessego)|white/i);
   });
 
   it('texto sobre o laranja é marrom/café/cacau, nunca branco/linho/papel/creme (DA-15)', () => {

@@ -41,7 +41,6 @@ describe('src/data/site.ts — seo', () => {
 type SiteModulo = {
   seo?: unknown;
   sobre?: unknown;
-  pagamento?: unknown;
   servicos?: unknown;
   whatsappMensagem?: unknown;
   linktree?: unknown;
@@ -92,21 +91,6 @@ describe('src/data/site.ts — sobre (T014, DA-11)', () => {
     expect(sobre, 'export `sobre` ausente').toBeDefined();
     expect(typeof sobre).toBe('string');
     expect((sobre as string).trim()).not.toBe('');
-  });
-});
-
-describe('src/data/site.ts — pagamento (T014, CA08)', () => {
-  it('exporta `pagamento` como lista de textos não vazios', async () => {
-    const { pagamento } = await carregarSite();
-    expect(pagamento, 'export `pagamento` ausente').toBeDefined();
-    listaDeTextos(pagamento, 'pagamento');
-  });
-
-  it('pagamento menciona cartão e crediário', async () => {
-    const { pagamento } = await carregarSite();
-    const texto = normalizar(listaDeTextos(pagamento, 'pagamento').join(' | '));
-    expect(texto, 'falta "cartão"').toContain('cartao');
-    expect(texto, 'falta "crediário"').toContain('crediario');
   });
 });
 
@@ -281,16 +265,24 @@ describe('src/data/site.ts — parceirosSecao', () => {
   });
 });
 
-// T035 — textos da seção Pagamento, entrega e montagem (export `pagamentoSecao`).
-describe('src/data/site.ts — pagamentoSecao', () => {
-  it('exporta titulo, subtitulo, tituloPagamento e tituloServicos como textos não vazios, sem PENDENTE', async () => {
-    const mod = (await import('../../src/data/site.ts')) as { pagamentoSecao?: Record<string, unknown> };
-    expect(mod.pagamentoSecao, 'export `pagamentoSecao` ausente').toBeDefined();
-    for (const campo of ['titulo', 'subtitulo', 'tituloPagamento', 'tituloServicos']) {
-      const valor = mod.pagamentoSecao?.[campo];
-      expect(typeof valor, campo).toBe('string');
-      expect((valor as string).trim(), campo).not.toBe('');
-      expect(valor as string, campo).not.toMatch(/PENDENTE/i);
-    }
+// T086 (DA-11, DA-23) — Pagamento saiu: `pagamento` e `pagamentoSecao` não existem mais; "descontos especiais" mora em
+// `freteSecao.descontos` (frase sem condição, sem preço, sem cartão/crediário).
+describe('src/data/site.ts — T086: Pagamento saiu, descontos especiais no Frete (CA08)', () => {
+  it('não exporta mais `pagamento` nem `pagamentoSecao`', async () => {
+    const mod = (await import('../../src/data/site.ts')) as Record<string, unknown>;
+    expect(mod, 'export `pagamento` deveria ter saído').not.toHaveProperty('pagamento');
+    expect(mod, 'export `pagamentoSecao` deveria ter saído').not.toHaveProperty('pagamentoSecao');
+  });
+
+  it('`freteSecao.descontos` é um texto não vazio que diz "descontos especiais", sem PENDENTE, preço, condição, cartão nem crediário', async () => {
+    const mod = (await import('../../src/data/site.ts')) as { freteSecao?: { descontos?: unknown } };
+    const d = mod.freteSecao?.descontos;
+    expect(typeof d, 'campo `freteSecao.descontos` ausente').toBe('string');
+    const t = normalizar(d as string);
+    expect(t.trim()).not.toBe('');
+    expect(t, 'falta "descontos especiais"').toContain('descontos especiais');
+    expect(t).not.toMatch(/pendente|cartao|crediario|parcel|juros|boleto|pix/);
+    expect(t).not.toMatch(/acima de|a partir de|consulte|condic|regiao|\bkm\b|\bcep\b/);
+    expect(d as string).not.toMatch(PRECO);
   });
 });

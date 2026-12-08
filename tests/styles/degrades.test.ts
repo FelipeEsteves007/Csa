@@ -234,7 +234,7 @@ describe('T044 — degradês aplicados (Hero, fundos, destaques) e presentes no 
   });
 
   // Fundos claros: cada componente usa o token do degradê da sua cor-base.
-  // T081 (DA-22): fundos claros na paleta nova (papel/linho). Destaques e Pagamento passaram a cacau sólido
+  // T081 (DA-22): fundos claros na paleta nova (papel/linho). Destaques passou a cacau sólido
   // (seções escuras, sem degradê — verificado em "estados sem degradê no CSS publicado").
   const FUNDOS: Array<[string, string[], string[]]> = [
     ['Sobre', ['sections', 'Sobre.astro'], ['papel']],
@@ -314,12 +314,11 @@ describe('T044 / DA-15 — estados sem degradê no CSS publicado', () => {
     }
   });
 
-  // T081 (DA-22): as seções escuras agora são Destaques e Pagamento (cacau); Lojas passou a linho (clara).
-  it('seções escuras (.destaques, .pagamento) são cacau sólido, sem degradê; o palco não tem camada escura', () => {
+  // T081 (DA-22): as seções escuras agora é só Destaques (cacau; Pagamento saiu na T086); Lojas passou a linho (clara).
+  it('seção escura (.destaques) é cacau sólido, sem degradê; o palco não tem camada escura', () => {
     const css = cssDoBuild();
     for (const [nome, sel] of [
       ['seção .destaques', /^\s*\.destaques\[[^\]]+\]\s*$/],
-      ['seção .pagamento', /^\s*\.pagamento\[[^\]]+\]\s*$/],
     ] as const) {
       const r = corpos(css, sel);
       expect(r.length, `regra ${nome} ausente`).toBeGreaterThan(0);

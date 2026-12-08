@@ -25,7 +25,6 @@ const ESPERADO: Record<string, string> = {
   frete: 'laranja',
   destaques: 'cacau',
   parceiros: 'linho',
-  pagamento: 'cacau',
   depoimentos: 'papel',
   lojas: 'linho',
 };
@@ -110,9 +109,9 @@ describe('T043 — data-fundo nas seções', () => {
     for (const s of sections) expect(CORES_VALIDAS, s).toContain(attr(s, 'data-fundo'));
   });
 
-  it('as cores seguem o mapa: inicio = pessego (até a T082); sobre, depoimentos = papel; parceiros, lojas = linho; destaques, pagamento = cacau', () => {
+  it('as cores seguem o mapa: inicio = pessego (até a T082); sobre, depoimentos = papel; parceiros, lojas = linho; destaques = cacau', () => {
     const ids = sections.map((s) => attr(s, 'id'));
-    for (const obrigatoria of ['inicio', 'sobre', 'destaques', 'parceiros', 'pagamento', 'lojas']) {
+    for (const obrigatoria of ['inicio', 'sobre', 'destaques', 'parceiros', 'lojas']) {
       expect(ids, `section#${obrigatoria} ausente`).toContain(obrigatoria);
     }
     for (const s of sections) {

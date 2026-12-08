@@ -1,5 +1,5 @@
 // Conteúdo institucional da Casa Móveis e Colchões (CLAUDE.md: conteúdo da empresa só aqui ou em src/content/**).
-// T012: textos de SEO. T014: sobre, pagamento, serviços, mensagem do WhatsApp, linktree e flags (specs/design.md §4.5).
+// T012: textos de SEO. T014: sobre, serviços, mensagem do WhatsApp, linktree e flags (specs/design.md §4.5).
 // Valores desconhecidos ficam como `PENDENTE: ...` (DA-11).
 
 export const seo = {
@@ -11,9 +11,6 @@ export const seo = {
 
 /** Texto "Sobre a empresa" — aguardando história/texto do usuário (DA-11). */
 export const sobre: string = 'PENDENTE: texto sobre a empresa e sua história (DA-11)';
-
-/** Formas de pagamento (SPEC F08/CA08). Bandeiras, parcelas e condições do crediário: DA-11. */
-export const pagamento: readonly string[] = ['Cartão', 'Crediário'];
 
 /** Serviços oferecidos (SPEC F08/CA08). Área de entrega e custos: DA-11. */
 export const servicos: readonly string[] = ['Entrega', 'Montagem'];
@@ -163,8 +160,10 @@ export const sobreSecao = {
  * Textos da seção "Frete e montagem grátis" (T083; textos da referência aprovada, specs/referencia/ `.frete` — DA-22).
  * Sem condição de entrega: frete e montagem valem sempre (DA-11).
  */
-export const freteSecao: { titulo: string; imagemAlt: string; passos: { titulo: string; texto: string }[] } = {
+export const freteSecao: { titulo: string; descontos: string; imagemAlt: string; passos: { titulo: string; texto: string }[] } = {
   titulo: 'Frete e montagem grátis',
+  /** Frase dos descontos (DA-23): sem preço, sem condição. */
+  descontos: 'E na Casa Móveis sempre tem descontos especiais.',
   imagemAlt:
     'Maquete da cidade: a van da Casa Móveis estacionada em frente à casa do cliente, depois de sair da loja, com um criado-mudo montado na porta e a luminária acesa em cima dele',
   passos: [
@@ -195,19 +194,6 @@ export const parceirosSecao = {
   subtitulo:
     'Trabalhamos com fabricantes de confiança. Conheça algumas das marcas que você encontra nas nossas lojas.',
   nomeProvisorio: 'Marca parceira',
-} as const;
-
-/**
- * Textos da seção Pagamento, entrega e montagem (T035; specs/design.md §2.2 item 05). Itens vêm de
- * `pagamento` e `servicos` acima. Bandeiras, parcelas e área de entrega seguem PENDENTES (DA-11): o
- * subtítulo não promete condições.
- * provisório — validar com o usuário (DA-13)
- */
-export const pagamentoSecao = {
-  titulo: 'Pagamento, entrega e montagem',
-  subtitulo: 'Facilidades para você levar o que precisa. Consulte as condições com a loja pelo WhatsApp.',
-  tituloPagamento: 'Formas de pagamento',
-  tituloServicos: 'Entrega e montagem',
 } as const;
 
 /**

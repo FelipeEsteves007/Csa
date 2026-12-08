@@ -80,11 +80,11 @@ function tags(h: string, nome: string): Array<Record<string, string>> {
 }
 
 describe('T038 — Lojas: seção na página', () => {
-  it('<section id="lojas"> é a ÚLTIMA seção do <main> (depois de Depoimentos/Pagamento)', () => {
+  it('<section id="lojas"> é a ÚLTIMA seção do <main> (depois de Depoimentos)', () => {
     const ids = [...semScripts.matchAll(/<section\b[^>]*\bid="([^"]+)"/gi)].map((m) => m[1]);
     expect(ids).toContain('lojas');
     expect(ids.at(-1)).toBe('lojas');
-    expect(ids.indexOf('lojas')).toBeGreaterThan(ids.indexOf('pagamento'));
+    expect(ids.indexOf('lojas')).toBeGreaterThan(ids.indexOf('parceiros'));
     const main = semScripts.match(/<main\b[\s\S]*<\/main>/i)![0];
     expect(main).toMatch(/<section\b[^>]*\bid="lojas"/i);
   });

@@ -1,8 +1,7 @@
 ---
 // T043 — Palco do fundo animado (SPEC CA12; design §2.2): fixo atrás de todo o conteúdo. O motion.ts só
 // muda a opacidade das camadas claras pela rolagem. Decorativo (aria-hidden, sem texto).
-// T081 (DA-22): camadas na paleta nova — linho (base) e papel. Seções escuras (`data-fundo="cacau"`: Destaques,
-// Pagamento) não passam pelo palco: mantêm o próprio fundo sólido e entram por cima como cortina (o palco tem
+// T081 (DA-22): camadas na paleta nova — linho (base) e papel. Seções escuras (`data-fundo="cacau"`: Destaques) não passam pelo palco: mantêm o próprio fundo sólido e entram por cima como cortina (o palco tem
 // uma cor só para a tela inteira; escuro nele apagaria a seção clara).
 // Sem JS ou em reduced-motion fica escondido e cada seção mostra sua cor sólida; só aparece quando o
 // motion marca `<html data-fundo-ativo>`, que também deixa as seções com fundo transparente.
