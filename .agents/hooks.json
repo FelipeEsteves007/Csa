@@ -1,0 +1,45 @@
+{
+  "casa-moveis-guard": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node hooks/guard.mjs session",
+        "timeout": 15
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/guard.mjs bash",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "read_file|edit_file|write_file|view_file|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/guard.mjs files",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hooks/guard.mjs content",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

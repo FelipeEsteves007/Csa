@@ -13,13 +13,19 @@ escreve por extenso as travas que, no Claude Code, eram automáticas (hooks em `
 5. `specs/tasks.md` e `specs/progress.md`: o que está feito, o que falta e o que ficou "para depois".
 6. `specs/implement.md`: como implementar e validar uma tarefa.
 
-`.claude/` (agentes, comandos, hooks) é configuração do Claude Code. Leia para entender o fluxo, mas
-não dependa dela: aqui **você** faz o papel de lead, dev, qa e review, e **você** confere as travas abaixo.
+`.claude/` (agentes, comandos, hooks) é a configuração do Claude Code.
+`.agents/` é a configuração equivalente do **Antigravity**:
+- `.agents/skills/lead/SKILL.md` — comando `/lead` (orquestração).
+- `.agents/plugins/casa-moveis/` — subagentes `dev`, `qa` e `review`.
+- `.agents/hooks.json` + `.agents/hooks/guard.mjs` — travas automáticas (`SessionStart`, `PreToolUse`, `PostToolUse`).
+
+Se estiver rodando em outra IA sem esses hooks ou subagentes, **você** faz o papel de lead, dev, qa e review e confere as travas abaixo manualmente.
 
 ## 2. Como trabalhar (uma tarefa por vez)
 
-No Antigravity, `/lead` (skill em `.agents/skills/lead/SKILL.md`) roda este ciclo. Ao mudar o ciclo aqui
-ou em `.claude/commands/lead.md`, atualize a skill também.
+No Antigravity, `/lead` (skill em `.agents/skills/lead/SKILL.md`) orquestra este ciclo usando os subagentes
+`qa`, `dev` e `review` (`.agents/plugins/casa-moveis/agents/`). Ao mudar o ciclo aqui ou em
+`.claude/commands/lead.md`, atualize a skill do Antigravity também.
 
 1. Pegue a primeira tarefa `[ ]` do `specs/tasks.md` cujas dependências (**Dep.**) estão `[x]`.
    Diga ao usuário, em português simples, o que vai fazer.
@@ -43,7 +49,7 @@ ou em `.claude/commands/lead.md`, atualize a skill também.
 
 O usuário não é técnico: explique o quadro geral primeiro, sem jargão de infraestrutura.
 
-## 3. Travas (no Claude Code eram automáticas; aqui você é responsável)
+## 3. Travas (automáticas no Claude Code e no Antigravity; confira também manualmente)
 
 **Git**
 - Nunca commitar direto em `main` ou `producao`. Nelas, só `git merge --ff-only` de uma branch cujo CI está verde.
