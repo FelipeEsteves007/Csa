@@ -110,6 +110,7 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
   const contadorNum = sel('[data-quarto-contador-num]');
   const contadorNome = sel('[data-quarto-contador-nome]');
   const contadorBarra = sel('[data-quarto-contador-barra]');
+  const rolarProgresso = sel('[data-quarto-rolar-progresso]');
   const rotulosCaixa = sel('[data-quarto-rotulos]');
   const rotulos = todos('[data-quarto-rotulo]');
   const palavras = etapas.map((el) => el.dataset.palavra ?? '');
@@ -176,6 +177,8 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
   const linha = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
   linha.set({}, {}, fim);
   linha.to(abertura, { autoAlpha: 0, y: -40, duration: 0.45, ease: 'power2.in' }, 0.15);
+  // Indicador "Role para montar o quarto": o trecho laranja já aparece um pouco e completa enquanto a abertura sai.
+  if (rolarProgresso) linha.fromTo(rolarProgresso, { scaleX: 0.3 }, { scaleX: 1, duration: 0.5 }, 0);
   linha.fromTo(palavraCaixa, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, immediateRender: false }, marcos[0] - 0.2);
   if (brilho) linha.to(brilho, { autoAlpha: 0, duration: 0.6 }, marcos[1]);
   fundos.forEach((f, i) => {
@@ -261,7 +264,7 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
     cena?.destruir();
     cena = null;
     canvas.remove();
-    const tocados = [abertura, palavraCaixa, ...etapas, ...fundos, brilho, contador, contadorBarra, canvas].filter(
+    const tocados = [abertura, palavraCaixa, ...etapas, ...fundos, brilho, contador, contadorBarra, rolarProgresso, canvas].filter(
       (el): el is HTMLElement => el !== null,
     );
     gsap.killTweensOf(tocados);

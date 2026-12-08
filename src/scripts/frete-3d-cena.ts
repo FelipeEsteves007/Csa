@@ -240,6 +240,9 @@ function construir(o: OpcoesFrete, desfazer: (() => void)[], liberar: () => void
     pmrem.dispose();
   });
   scene.environment = envAlvo.texture;
+  // Luz ambiente da referência (0,45). No three >= 0.163 vale `scene.environmentIntensity`, não o
+  // `envMapIntensity` dos materiais.
+  scene.environmentIntensity = 0.45;
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
 
   scene.add(new THREE.HemisphereLight(C('frete-luz-ceu'), C('frete-luz-chao'), 0.7));
@@ -294,7 +297,6 @@ function construir(o: OpcoesFrete, desfazer: (() => void)[], liberar: () => void
     cupula: fisico({ color: C('cupula'), roughness: 0.9, side: THREE.DoubleSide, emissive: C('cupula-acesa'), emissiveIntensity: 0 }),
     lampada: padrao({ color: C('lampada'), emissive: C('lampada-acesa'), emissiveIntensity: 0 }),
   };
-  for (const m of mats) m.envMapIntensity = 0.45;
   const matSombra = new THREE.MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false, color: C('sombra') });
   const extras: THREE.Material[] = [matSombra];
 
@@ -421,9 +423,12 @@ function construir(o: OpcoesFrete, desfazer: (() => void)[], liberar: () => void
   arvore(4.4, 1.9, 0.75);
 
   // Rota da loja até a casa.
+  // A rota começa na calçada em frente à loja, com a van inteira do lado de fora: a fachada fica em z = -0,30 e o
+  // toldo vai até z ≈ 0; a traseira da van fica 0,45 atrás do centro (escala 0,85), então o início em z = 0,75 deixa
+  // ~0,3 de folga. No fim (casa: frente em z = -0,35) a frente da van, 0,52 à frente do centro, para em z ≈ 0.
   const curva = new THREE.CatmullRomCurve3(
     [
-      [-3.7, 0.02, 0.05],
+      [-3.7, 0.02, 0.75],
       [-3.2, 0.02, 1.25],
       [-1.7, 0.02, 1.35],
       [-0.6, 0.02, 0.1],

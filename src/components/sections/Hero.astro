@@ -56,8 +56,9 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
         </div>
       </div>
       <p class="hero__rolar" data-hero-rolar>
-        <span class="hero__seta" aria-hidden="true"></span>
-        {hero.rolarParaContinuar}
+        <span class="hero__rolar-linha" aria-hidden="true"><span class="hero__rolar-progresso" data-quarto-rolar-progresso></span></span>
+        <span class="hero__rolar-estatico">{hero.rolarParaContinuar}</span>
+        <span class="hero__rolar-3d">{hero.rolarParaMontar}</span>
       </p>
       <div class="hero__quarto">
         <Image
@@ -190,22 +191,53 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
     background-color: color-mix(in srgb, var(--cm-marrom) 85%, var(--cm-laranja-queimado));
   }
 
+  /* Indicador de rolagem (referência aprovada `.scroll-cue`): linha fina + texto em minúsculas. O trecho laranja
+     da linha só existe no 3D e avança com a rolagem (scaleX, quarto-3d.ts); no estático fica só a linha parada e o
+     texto genérico de `hero.rolarParaContinuar` (não promete o quarto se montando). */
   .hero__rolar {
     display: flex;
     align-items: center;
-    gap: var(--cm-espaco-1);
-    font-family: var(--cm-fonte-mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    gap: 0.875rem;
+    font-size: 0.82rem;
   }
 
-  .hero__seta {
-    width: 0.625rem;
-    height: 0.625rem;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: rotate(45deg) translate(-2px, -2px);
+  .hero__rolar-linha {
+    position: relative;
+    flex: none;
+    width: 4rem;
+    height: 1px;
+    overflow: hidden;
+    background-color: color-mix(in srgb, currentColor 30%, transparent);
+  }
+
+  .hero__rolar-progresso {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background-color: var(--cm-laranja);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .hero__rolar-3d {
+    display: none;
+  }
+
+  /* No palco 3D a abertura é flex em coluna centralizada: o indicador encosta à esquerda, junto do texto. */
+  [data-quarto-modo='3d'] .hero__rolar {
+    align-self: flex-start;
+  }
+
+  [data-quarto-modo='3d'] .hero__rolar-progresso {
+    display: block;
+  }
+
+  [data-quarto-modo='3d'] .hero__rolar-3d {
+    display: inline;
+  }
+
+  [data-quarto-modo='3d'] .hero__rolar-estatico {
+    display: none;
   }
 
   .hero__quarto-img {

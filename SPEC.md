@@ -37,7 +37,7 @@ O objetivo é criar uma **landing page bonita, moderna e interativa** (animaçõ
 | F05 | **Vitrine de destaques** | Seleção de **alguns** produtos (não catálogo completo), com foto, nome e categoria. **Sem preço.** Os produtos aparecem com animação ao rolar. |
 | F06 | **Parceiros** | Marcas/fabricantes revendidas: logo + alguns produtos de cada marca. |
 | F07 | **Depoimentos de clientes** | Seção de depoimentos. Origem do conteúdo: **[DA-1]**. |
-| F08 | **Pagamento, entrega e montagem** | Informa formas de pagamento (cartão e crediário) e o serviço de entrega + montagem. |
+| F08 | **Frete, montagem e descontos** | Frete e montagem grátis (sem condição) e "sempre tem descontos especiais"; cartão/crediário não aparecem (DA-11, 2026-12-08). |
 | F09 | **Contato via WhatsApp com escolha de loja** | Todo botão "Chamar no WhatsApp" abre um seletor com as três lojas; ao escolher, abre o WhatsApp daquela loja com **mensagem pré-preenchida**. Texto da mensagem: **[DA-7]**. **Não existe formulário de contato.** |
 | F10 | **Links de Instagram** | Botões para o Instagram de cada loja. |
 | F11 | **Experiência de rolagem animada** | Seções que se revelam com animação conforme a rolagem, inspiradas nos vídeos de referência (ver [Design](specs/design.md)), adaptadas a uma loja de móveis. |
@@ -110,7 +110,7 @@ O objetivo é criar uma **landing page bonita, moderna e interativa** (animaçõ
 - **CA05** — A vitrine mostra apenas produtos marcados como destaque; nenhum preço aparece na página.
 - **CA06** — O schema de produto **rejeita** um campo de preço (o build falha se alguém adicionar).
 - **CA07** — Cada parceiro exibe seu logo e ao menos um produto associado.
-- **CA08** — A seção de pagamento menciona cartão e crediário; a seção de serviços menciona entrega e montagem.
+- **CA08** — A página menciona frete e montagem grátis e descontos especiais, sem condição e sem citar cartão/crediário (DA-11).
 - **CA09** — Não existe nenhum formulário de contato na página.
 
 ### Mapa

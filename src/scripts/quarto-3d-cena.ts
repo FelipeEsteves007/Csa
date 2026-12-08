@@ -1124,7 +1124,9 @@ export function montarCena(o: OpcoesCena): Cena {
     frente.intensity = LT.frente;
     contra.intensity = LT.contra;
     renderer.toneMappingExposure = LT.exp;
-    for (const m of mats) m.envMapIntensity = LT.env;
+    // Intensidade da luz ambiente (RoomEnvironment) por etapa, como na referência. No three >= 0.163 o
+    // `material.envMapIntensity` é ignorado com `scene.environment`; vale `scene.environmentIntensity`.
+    scene.environmentIntensity = LT.env;
     const tremor = 1 + Math.sin(t * 13) * 0.01;
     recorte.visible = S.recorte > 0.5;
     feixe.visible = S.feixe > 0.01;

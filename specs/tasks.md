@@ -222,6 +222,11 @@
   - Dep.: T082
   - Pronto quando: seção entre a abertura e Destaques; maquete 3D (van sai da loja e para em frente à casa, móvel montado com a luminária por último); texto "Frete e montagem grátis" sem condição (DA-11); mesma regra de versão estática da T082; Three.js compartilhado com a T082 (um só carregamento).
 
+- [ ] **T086 Pagamento vira "descontos especiais" (DA-11, DA-23)**
+  - Dep.: T083
+  - Pronto quando: cartão e crediário saem do site; a mensagem "sempre tem descontos especiais" aparece junto de "Frete e montagem grátis" (onde: confirmar com o usuário — proposta: dentro da seção Frete, retirando a seção Pagamento); CA08 atualizado com teste; nada de preço ou condição.
+  - CA: CA08
+
 - [ ] **T084 Desempenho e celular de verdade**
   - Dep.: T081–T083
   - Pronto quando: Lighthouse mobile ≥ 90 (DA-9) com a cena 3D; testado com emulação de celular fraco e reduced-motion no Playwright; nenhum corte da maquete em 360 px nem em 1440 px.

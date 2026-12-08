@@ -86,6 +86,8 @@ export const hero = {
     'Três lojas para atender você em Cerqueira César, Itaí e Avaré. Escolha a mais perto e fale com a gente pelo WhatsApp.',
   verLojas: 'Ver lojas',
   rolarParaContinuar: 'Role para continuar',
+  /** Só no modo 3D (o quarto se monta com a rolagem); no estático vale `rolarParaContinuar`. */
+  rolarParaMontar: 'Role para montar o quarto',
 } as const;
 
 /** Uma etapa da abertura com o quarto 3D (T082). `palavra` = palavra gigante; `cta` = rótulo do link para as lojas. */
