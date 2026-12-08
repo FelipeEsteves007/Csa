@@ -1,15 +1,21 @@
 ---
 // T036 — Depoimentos (specs/design.md §2.2 item 06 e §4.4; SPEC CA01; DA-1).
 // T081 — novo visual (DA-22, padrão da referência): fundo papel, cartões linho, texto marrom (13,6:1 / 11,9:1).
+// DA-1 — avaliações reais do Google (primeiro nome + 5 estrelas), links "Ver avaliações no Google"
+// vindos das lojas com link real, e efeito 3D de inclinação no mouse (`data-tilt`, T087).
 // Coleção vazia → nada é renderizado (nem a seção nem o título). Ordem estável por `id`.
 // Mobile-first: 1 coluna no celular, 2 a partir de 40rem, 3 a partir de 64rem (como Destaques).
 // Visível sem JS: `data-anim` só declara (cards em cascata — T041). Cores só por tokens.
 import { getCollection } from 'astro:content';
 import { depoimentosSecao } from '../../data/site';
+import { temComoChegar } from '../../scripts/lazy-map';
 
 const depoimentos = (await getCollection('depoimentos')).sort((a, b) => a.id.localeCompare(b.id, 'pt'));
-const lojas = new Map((await getCollection('lojas')).map((l) => [l.id, l.data.nome]));
-const { titulo, origens } = depoimentosSecao;
+const colecaoLojas = (await getCollection('lojas')).sort((a, b) => a.data.ordem - b.data.ordem);
+const lojasPorId = new Map(colecaoLojas.map((l) => [l.id, l.data.nome]));
+const { titulo, subtitulo, origens, notaAria, verNoGoogle, verNoGoogleDe } = depoimentosSecao;
+
+const ESTRELAS = [1, 2, 3, 4, 5] as const;
 
 const itens = depoimentos.map(({ id, data }) => ({
   id,
@@ -17,8 +23,17 @@ const itens = depoimentos.map(({ id, data }) => ({
   texto: data.texto,
   cidade: data.cidade,
   origem: origens[data.origem],
-  loja: data.lojaId ? lojas.get(data.lojaId) : undefined,
+  loja: data.lojaId ? lojasPorId.get(data.lojaId) : undefined,
+  nota: data.nota,
 }));
+
+const lojasComGoogle = colecaoLojas
+  .filter((l) => Boolean(l.data.mapa && temComoChegar(l.data)))
+  .map((l) => ({
+    id: l.id,
+    cidade: l.data.cidade,
+    linkGoogle: l.data.mapa.linkComoChegar,
+  }));
 ---
 
 {
@@ -29,13 +44,37 @@ const itens = depoimentos.map(({ id, data }) => ({
           <h2 id="depoimentos-titulo" class="depoimentos__titulo" data-anim="reveal-lines">
             {titulo}
           </h2>
+          {subtitulo && <p class="depoimentos__subtitulo">{subtitulo}</p>}
         </div>
         <div class="depoimentos__lista" data-anim="stagger">
           {itens.map((item) => (
             <figure class="depoimentos__item" data-depoimento={item.id} data-tilt>
-              <blockquote class="depoimentos__texto">
-                <p>{item.texto}</p>
-              </blockquote>
+              <div class="depoimentos__corpo">
+                {item.nota !== undefined && (
+                  <div class="depoimentos__estrelas" role="img" aria-label={notaAria(item.nota)} data-nota={item.nota}>
+                    {ESTRELAS.map((n) => (
+                      <svg
+                        class:list={['depoimentos__estrela', { 'depoimentos__estrela--cheia': n <= item.nota! }]}
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M12 2.5l2.92 5.92 6.53.95-4.72 4.6 1.11 6.5L12 17.4l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.5z"
+                          fill={n <= item.nota! ? 'currentColor' : 'none'}
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    ))}
+                  </div>
+                )}
+                <blockquote class="depoimentos__texto">
+                  <p>{item.texto}</p>
+                </blockquote>
+              </div>
               <figcaption class="depoimentos__legenda">
                 <span class="depoimentos__autor">{item.autor}</span>
                 {item.cidade && <span class="depoimentos__cidade">{item.cidade}</span>}
@@ -47,10 +86,35 @@ const itens = depoimentos.map(({ id, data }) => ({
             </figure>
           ))}
         </div>
+        {lojasComGoogle.length > 0 && (
+          <div class="depoimentos__rodape" data-depoimentos-google>
+            <span class="depoimentos__rodape-rotulo">{verNoGoogle}</span>
+            <div class="depoimentos__rodape-links">
+              {lojasComGoogle.map((loja) => (
+                <a
+                  class="depoimentos__google"
+                  href={loja.linkGoogle}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={verNoGoogleDe(loja.cidade)}
+                >
+                  <span>{loja.cidade}</span>
+                  <span class="depoimentos__seta" aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   )
 }
+
+<script>
+  import { iniciarTiltCards } from '../../scripts/tilt-card';
+
+  iniciarTiltCards(document);
+</script>
 
 <style>
   .depoimentos {
@@ -74,7 +138,7 @@ const itens = depoimentos.map(({ id, data }) => ({
   .depoimentos__cabecalho {
     display: flex;
     flex-direction: column;
-    gap: var(--cm-espaco-1);
+    gap: var(--cm-espaco-2);
   }
 
   .depoimentos__titulo {
@@ -82,6 +146,12 @@ const itens = depoimentos.map(({ id, data }) => ({
     font-weight: 300;
     line-height: 0.92;
     letter-spacing: -0.04em;
+  }
+
+  .depoimentos__subtitulo {
+    max-width: 42ch;
+    font-size: 1.0625rem;
+    line-height: 1.6;
   }
 
   .depoimentos__lista {
@@ -103,6 +173,26 @@ const itens = depoimentos.map(({ id, data }) => ({
     border-left: 3px solid var(--cm-laranja);
     border-radius: 0.25rem 0.25rem 1.75rem 0.25rem;
     background-color: var(--cm-linho);
+    box-shadow: 0 1.25rem 2.5rem -1.75rem color-mix(in srgb, var(--cm-cafe) 22%, transparent);
+  }
+
+  .depoimentos__corpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-espaco-2);
+  }
+
+  /* Laranja-queimado sobre linho = 3,64:1 (contraste gráfico ≥ 3:1). */
+  .depoimentos__estrelas {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    color: var(--cm-laranja-queimado);
+  }
+
+  .depoimentos__estrela {
+    display: block;
+    flex-shrink: 0;
   }
 
   @media (hover: hover) {
@@ -117,7 +207,8 @@ const itens = depoimentos.map(({ id, data }) => ({
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .depoimentos__item {
+    .depoimentos__item,
+    .depoimentos__google {
       transition: none;
     }
   }
@@ -145,6 +236,66 @@ const itens = depoimentos.map(({ id, data }) => ({
 
   .depoimentos__origem {
     font-weight: 600;
+  }
+
+  .depoimentos__rodape {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cm-espaco-2) var(--cm-espaco-3);
+    padding-top: var(--cm-espaco-2);
+    border-top: 1px solid color-mix(in srgb, var(--cm-marrom) 15%, transparent);
+  }
+
+  .depoimentos__rodape-rotulo {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+
+  .depoimentos__rodape-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cm-espaco-1);
+  }
+
+  /* Pílula contornada em marrom sobre papel (13,6:1); hover/foco preenche em marrom com texto linho (11,9:1). */
+  .depoimentos__google {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border: 1.5px solid var(--cm-marrom);
+    border-radius: var(--cm-raio-pilula);
+    background-color: transparent;
+    color: var(--cm-marrom);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      background-color 220ms ease,
+      color 220ms ease;
+  }
+
+  .depoimentos__seta {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  @media (hover: hover) {
+    .depoimentos__google:hover {
+      background-color: var(--cm-marrom);
+      color: var(--cm-linho);
+      transform: translateY(-2px);
+    }
+  }
+
+  .depoimentos__google:focus-visible {
+    background-color: var(--cm-marrom);
+    color: var(--cm-linho);
+    outline: 2px solid var(--cm-marrom);
+    outline-offset: 3px;
   }
 
   @media (min-width: 40rem) {

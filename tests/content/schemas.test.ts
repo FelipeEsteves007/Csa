@@ -273,6 +273,13 @@ describe('schema de depoimento', () => {
       expect(ok(depoimento, { ...depoimentoValido(), lojaId }), lojaId).toBe(true);
     expect(ok(depoimento, { ...depoimentoValido(), lojaId: 'botucatu' })).toBe(false);
   });
+
+  it('nota é opcional e aceita inteiro de 1 a 5 (DA-1)', () => {
+    for (const nota of [1, 2, 3, 4, 5])
+      expect(ok(depoimento, { ...depoimentoValido(), nota }), String(nota)).toBe(true);
+    for (const nota of [0, 6, -1, 4.5, '5'])
+      expect(ok(depoimento, { ...depoimentoValido(), nota }), String(nota)).toBe(false);
+  });
 });
 
 // ---------- collections ----------

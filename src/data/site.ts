@@ -197,17 +197,24 @@ export const parceirosSecao = {
 } as const;
 
 /**
- * Textos da seção Depoimentos (T036; specs/design.md §2.2 item 06). A seção só aparece se
+ * Textos da seção Depoimentos (T036, DA-1; specs/design.md §2.2 item 06). A seção só aparece se
  * src/content/depoimentos tiver itens (DA-1). `origens` = rótulo legível de cada origem do schema.
  * provisório — validar com o usuário (DA-13)
  */
 export const depoimentosSecao = {
   titulo: 'O que dizem nossos clientes',
+  subtitulo: 'Avaliações no Google de quem já comprou e recebeu em casa.',
   origens: {
     google: 'via Google',
     instagram: 'via Instagram',
     loja: 'na loja',
   },
+  /** Texto acessível das estrelas de nota (1–5). */
+  notaAria: (nota: number) => `${nota} de 5 estrelas`,
+  /** Rótulo do bloco de links para as avaliações no Google (DA-1). */
+  verNoGoogle: 'Ver avaliações no Google',
+  /** Nome acessível do link de avaliações no Google de cada loja (WCAG 2.5.3). */
+  verNoGoogleDe: (cidade: string) => `Ver avaliações no Google – ${cidade}`,
 } as const;
 
 /**

@@ -23,12 +23,38 @@ const estado = vi.hoisted(() => ({
 
 vi.mock('astro:content', async (original) => {
   const lojas = [
-    { id: 'itai', collection: 'lojas', data: { id: 'itai', nome: 'Loja Fictícia Itaí', cidade: 'Itaí', ordem: 2 } },
-    { id: 'avare', collection: 'lojas', data: { id: 'avare', nome: 'Loja Fictícia Avaré', cidade: 'Avaré', ordem: 3 } },
+    {
+      id: 'itai',
+      collection: 'lojas',
+      data: {
+        id: 'itai',
+        nome: 'Loja Fictícia Itaí',
+        cidade: 'Itaí',
+        mapa: { linkComoChegar: 'PENDENTE: link do Google Maps' },
+        ordem: 2,
+      },
+    },
+    {
+      id: 'avare',
+      collection: 'lojas',
+      data: {
+        id: 'avare',
+        nome: 'Loja Fictícia Avaré',
+        cidade: 'Avaré',
+        mapa: { linkComoChegar: 'https://maps.app.goo.gl/exemploAvare' },
+        ordem: 3,
+      },
+    },
     {
       id: 'cerqueira-cesar',
       collection: 'lojas',
-      data: { id: 'cerqueira-cesar', nome: 'Loja Fictícia CC', cidade: 'Cerqueira César', ordem: 1 },
+      data: {
+        id: 'cerqueira-cesar',
+        nome: 'Loja Fictícia CC',
+        cidade: 'Cerqueira César',
+        mapa: { linkComoChegar: 'https://maps.app.goo.gl/exemploCC' },
+        ordem: 1,
+      },
     },
   ];
   const pega = (c: string) => (c === 'lojas' ? lojas : c === 'depoimentos' ? estado.depoimentos : []);
@@ -90,7 +116,7 @@ describe('Depoimentos.astro — com depoimentos', () => {
     // Fora de ordem de propósito (ordem esperada: a-google, b-instagram, c-loja).
     estado.depoimentos = [
       dep('c-loja', { autor: 'Cliente Três', texto: 'Texto três', origem: 'loja', lojaId: 'avare' }),
-      dep('a-google', { autor: 'Cliente Um', texto: 'Texto um', origem: 'google', cidade: 'Cidade Fictícia Um' }),
+      dep('a-google', { autor: 'Cliente Um', texto: 'Texto um', origem: 'google', cidade: 'Cidade Fictícia Um', nota: 5 }),
       dep('b-instagram', { autor: 'Cliente Dois', texto: 'Texto dois', origem: 'instagram', lojaId: 'itai' }),
     ];
   });
@@ -186,9 +212,29 @@ describe('Depoimentos.astro — com depoimentos', () => {
     expect(txt(lista[2])).toContain('Loja Fictícia Avaré');
   });
 
+  it('DA-1: mostra estrelas só quando há nota e renderiza links "Ver avaliações no Google" das lojas com link real', async () => {
+    const html = semScripts(await renderizar());
+    const lista = cards(html);
+    expect(lista[0]).toMatch(/\bdata-nota="5"/);
+    expect(lista[0]).toMatch(/\brole="img"/);
+    expect(lista[1]).not.toMatch(/\bdata-nota=/);
+    expect(lista[2]).not.toMatch(/\bdata-nota=/);
+
+    // Links do Google: na ordem das lojas (CC, Avaré), pulando Itaí (PENDENTE).
+    const links = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)];
+    expect(links).toHaveLength(2);
+    expect(links[0][1]).toContain('https://maps.app.goo.gl/exemploCC');
+    expect(links[0][1]).toMatch(/target="_blank"/);
+    expect(links[0][1]).toMatch(/rel="[^"]*noopener/);
+    expect(links[0][1]).toContain('Cerqueira César');
+    expect(links[1][1]).toContain('https://maps.app.goo.gl/exemploAvare');
+    expect(links[1][1]).toContain('Avaré');
+    expect(html).not.toContain('PENDENTE');
+  });
+
   it('visível sem JS, sem preço, sem formulário, sem PENDENTE', async () => {
     const html = semScripts(await renderizar());
-    expect(html).not.toMatch(/\bhidden\b|display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0\b/i);
+    expect(html).not.toMatch(/(?<!aria-)\bhidden\b|display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0\b/i);
     expect(html).not.toMatch(/R\$|<form\b|PENDENTE/i);
     expect(html, 'cores só por tokens (nada de cor inline)').not.toMatch(/(?:style|fill|stroke)="[^"]*#[0-9a-f]{3,8}/i);
   });

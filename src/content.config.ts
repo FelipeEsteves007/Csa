@@ -75,6 +75,7 @@ export const depoimentoSchema = z
     texto: texto,
     origem: z.enum(['google', 'instagram', 'loja']), // DA-1
     lojaId: z.enum(lojaIds).optional(),
+    nota: z.number().int().min(1).max(5).optional(), // 1–5 estrelas (avaliações do Google — DA-1)
   })
   .strict();
 

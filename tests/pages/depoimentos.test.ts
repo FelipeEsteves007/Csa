@@ -40,12 +40,25 @@ describe('index.html — Depoimentos', () => {
       expect(semScripts, 'T080: #depoimentos saiu do menu').not.toMatch(/href="#depoimentos"/);
     });
     it('h2 único da seção = depoimentosSecao.titulo; sem preço nem form', async () => {
-      const { depoimentosSecao } = (await import('../../src/data/site')) as { depoimentosSecao?: { titulo: string } };
+      const { depoimentosSecao } = (await import('../../src/data/site')) as { depoimentosSecao?: { titulo: string; verNoGoogle: string } };
       const sec = semScripts.match(/<section\b[^>]*id="depoimentos"[\s\S]*?<\/section>/i)![0];
       const h2 = [...sec.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)];
       expect(h2).toHaveLength(1);
       expect(h2[0][1].replace(/<[^>]*>/g, '').trim()).toBe(depoimentosSecao?.titulo);
-      expect(sec).not.toMatch(/R\$|<form\b/i);
+      expect(sec).not.toMatch(/R\$|<form\b|PENDENTE|parcelamento|preço/i);
+    });
+    it('DA-1: avaliações 5 estrelas e links "Ver avaliações no Google" das lojas com Maps real', async () => {
+      const { depoimentosSecao } = (await import('../../src/data/site')) as { depoimentosSecao?: { verNoGoogle: string } };
+      const sec = semScripts.match(/<section\b[^>]*id="depoimentos"[\s\S]*?<\/section>/i)![0];
+      expect(sec.match(/\bdata-nota="5"/g) ?? []).toHaveLength(JSONS.length);
+      expect(sec).toContain(depoimentosSecao!.verNoGoogle);
+      const links = [...sec.matchAll(/<a\b([^>]*)>/gi)].map((m) => m[1]);
+      expect(links.length).toBeGreaterThanOrEqual(2);
+      for (const attrs of links) {
+        expect(attrs).toMatch(/href="https:\/\/maps\.app\.goo\.gl\//);
+        expect(attrs).toMatch(/target="_blank"/);
+        expect(attrs).toMatch(/rel="[^"]*noopener/);
+      }
     });
   }
 });
