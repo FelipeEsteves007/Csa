@@ -18,6 +18,9 @@ não dependa dela: aqui **você** faz o papel de lead, dev, qa e review, e **voc
 
 ## 2. Como trabalhar (uma tarefa por vez)
 
+No Antigravity, `/lead` (skill em `.agents/skills/lead/SKILL.md`) roda este ciclo. Ao mudar o ciclo aqui
+ou em `.claude/commands/lead.md`, atualize a skill também.
+
 1. Pegue a primeira tarefa `[ ]` do `specs/tasks.md` cujas dependências (**Dep.**) estão `[x]`.
    Diga ao usuário, em português simples, o que vai fazer.
 2. Se faltar decisão (DA-n em aberto sem provisório) ou dado real da loja: **pergunte ao usuário**.
