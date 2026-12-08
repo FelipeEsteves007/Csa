@@ -47,7 +47,8 @@ export function marcosDasEtapas(total: number): number[] {
 
 type NavegadorComSinais = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
 
-function sinaisDoNavegador(nav: Navigator): SinaisCelular {
+/** Sinais de aparelho fraco lidos do navegador (também usado pela maquete do frete, T083). */
+export function sinaisDoNavegador(nav: Navigator): SinaisCelular {
   const n = nav as NavegadorComSinais;
   return { deviceMemory: n.deviceMemory, hardwareConcurrency: n.hardwareConcurrency, saveData: n.connection?.saveData };
 }
@@ -56,7 +57,7 @@ function sinaisDoNavegador(nav: Navigator): SinaisCelular {
  * WebGL de verdade (com placa de vídeo). Renderizador por software (SwiftShader, llvmpipe) conta como sem WebGL:
  * nele a cena fica lenta, e a imagem estática é a experiência melhor.
  */
-function temWebGLAcelerado(doc: Document): boolean {
+export function temWebGLAcelerado(doc: Document): boolean {
   try {
     const canvas = doc.createElement('canvas');
     const gl = (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) as WebGLRenderingContext | null;

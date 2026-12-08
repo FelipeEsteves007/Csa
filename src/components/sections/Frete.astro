@@ -1,0 +1,314 @@
+---
+// T083 — Seção do frete e da montagem (tasks.md T083; DA-11: sem condição; DA-22: efeito da referência aprovada,
+// specs/referencia/ `.frete`; DA-15: texto café/marrom sobre o laranja).
+// HTML estático = modo estático (sem JS, reduzir movimento, sem WebGL, celular fraco): título, os 2 passos e a imagem
+// da maquete pronta em fluxo normal, sem pin. O script (frete-3d.ts, via motion.ts) grava `data-frete-modo`; no "3d"
+// a seção vira trecho de rolagem com o palco preso (sticky), o canvas nasce no script e a imagem sai de cena.
+// A câmera da maquete enquadra fora do texto (frete-3d-cena.ts), então o texto fica sobre o laranja liso.
+// Textos de site.ts; cores de tokens.css.
+import { Image } from 'astro:assets';
+import { cabecalho, freteSecao } from '../../data/site';
+import fretePronto from '../../assets/frete/frete-pronto.png';
+
+const numero = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<section
+  id="frete"
+  data-fundo="laranja"
+  class="frete"
+  data-frete-cena
+  data-frete-letreiro={cabecalho.nomeLinha1.toUpperCase()}
+  aria-labelledby="frete-titulo"
+>
+  <div class="frete__palco" data-frete-palco>
+    <div class="frete__copia" data-frete-copia>
+      <h2 id="frete-titulo" class="frete__titulo">{freteSecao.titulo}</h2>
+      <ol class="frete__passos">
+        {
+          freteSecao.passos.map((p, i) => (
+            <li class="frete__passo" data-frete-passo={i}>
+              <span class="frete__numero" aria-hidden="true">
+                {numero(i)}
+              </span>
+              <div>
+                <h3 class="frete__passo-titulo">{p.titulo}</h3>
+                <p class="frete__passo-texto">{p.texto}</p>
+              </div>
+              <span class="frete__barra" aria-hidden="true">
+                <span />
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div class="frete__figura">
+      <Image
+        class="frete__imagem"
+        src={fretePronto}
+        alt={freteSecao.imagemAlt}
+        widths={[480, 800, fretePronto.width]}
+        sizes="(min-width: 48rem) 55vw, 100vw"
+        format="webp"
+        loading="lazy"
+        data-frete-estatico
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ===================== Modo estático (padrão; sem JS) ===================== */
+  /* Laranja da marca (não o queimado): café 5,97:1 e marrom 4,84:1 sobre ele (DA-15). */
+  .frete {
+    background-color: var(--cm-laranja);
+    color: var(--cm-cafe);
+  }
+
+  /* Com o palco de fundo ativo (T043) a seção mantém o próprio laranja, como as seções escuras. */
+  :global(html[data-fundo-ativo]) .frete {
+    background-color: var(--cm-laranja);
+  }
+
+  .frete__palco {
+    display: grid;
+    gap: var(--cm-espaco-4);
+    width: 100%;
+    max-width: var(--cm-largura-max);
+    margin: 0 auto;
+    padding: var(--cm-espaco-8) var(--cm-espaco-2);
+    align-items: center;
+  }
+
+  .frete__barra {
+    display: none;
+  }
+
+  .frete__copia {
+    min-width: 0;
+  }
+
+  .frete__titulo {
+    max-width: 11ch;
+    font-size: clamp(2.5rem, 1.6rem + 4vw, 5.5rem);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+    color: var(--cm-cafe);
+  }
+
+  .frete__passos {
+    display: grid;
+    gap: var(--cm-espaco-3);
+    margin-top: var(--cm-espaco-4);
+    list-style: none;
+  }
+
+  .frete__passo {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    gap: 0.25rem 0.875rem;
+  }
+
+  .frete__numero {
+    font-family: var(--cm-fonte-titulo);
+    font-size: 1.6rem;
+    font-weight: 300;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    color: var(--cm-cafe);
+  }
+
+  .frete__passo-titulo {
+    font-size: 1.55rem;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--cm-cafe);
+  }
+
+  .frete__passo-texto {
+    max-width: 34ch;
+    margin-top: 0.375rem;
+    line-height: 1.55;
+    color: var(--cm-marrom);
+  }
+
+  .frete__figura {
+    min-width: 0;
+  }
+
+  .frete__imagem {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 48rem) {
+    .frete__palco {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      gap: var(--cm-espaco-6);
+      padding-inline: var(--cm-espaco-4);
+    }
+  }
+
+  /* ===================== Modo 3D (frete-3d.ts) ===================== */
+  /* A seção vira o trecho de rolagem; o palco fica preso na tela (sticky, sem pin). */
+  .frete[data-frete-modo='3d'] {
+    height: 300vh;
+  }
+
+  [data-frete-modo='3d'] .frete__palco {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100vh;
+    height: 100svh;
+    max-width: none;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  [data-frete-modo='3d'] .frete__figura {
+    display: none;
+  }
+
+  .frete__palco :global(.frete__canvas) {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Texto embaixo, acima do botão flutuante do WhatsApp. */
+  [data-frete-modo='3d'] .frete__copia {
+    position: absolute;
+    right: clamp(1rem, 4vw, 3.5rem);
+    bottom: var(--cm-reserva-fab);
+    left: clamp(1rem, 4vw, 3.5rem);
+    z-index: 3;
+  }
+
+  [data-frete-modo='3d'] .frete__titulo {
+    max-width: none;
+    font-size: clamp(2.25rem, 10vw, 3.2rem);
+  }
+
+  [data-frete-modo='3d'] .frete__passos {
+    gap: 0.75rem;
+    margin-top: var(--cm-espaco-2);
+  }
+
+  /* O passo atual se marca pela barra de progresso e por um ponto café antes do número (só transform);
+     os dois passos ficam com o texto em cor cheia (contraste AA, DA-15). */
+  [data-frete-modo='3d'] .frete__passo {
+    grid-template-columns: 1.875rem minmax(0, 1fr);
+  }
+
+  [data-frete-modo='3d'] .frete__numero {
+    position: relative;
+    align-self: start;
+    font-size: 1.25rem;
+  }
+
+  [data-frete-modo='3d'] .frete__numero::before {
+    content: '';
+    position: absolute;
+    top: 0.55em;
+    left: -0.75rem;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-top: -0.21875rem;
+    border-radius: var(--cm-raio-pilula);
+    background-color: var(--cm-cafe);
+    transform: scale(0);
+    transition: transform 0.4s;
+  }
+
+  [data-frete-modo='3d'] .frete__passo[data-frete-ativo] .frete__numero::before {
+    transform: scale(1);
+  }
+
+  [data-frete-modo='3d'] .frete__passo-titulo {
+    font-size: 1.25rem;
+  }
+
+  /* No celular só o texto do passo atual aparece (sobra mais tela para a maquete); o outro sai só da vista e
+     continua para o leitor de tela. */
+  [data-frete-modo='3d'] .frete__passo:not([data-frete-ativo]) .frete__passo-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-frete-modo='3d'] .frete__barra {
+    position: relative;
+    display: block;
+    grid-column: 2;
+    height: 1px;
+    margin-top: 0.625rem;
+    background-color: color-mix(in srgb, var(--cm-cafe) 22%, transparent);
+  }
+
+  .frete__barra > span {
+    position: absolute;
+    inset: 0;
+    background-color: var(--cm-cafe);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  @media (min-width: 48rem) {
+    .frete[data-frete-modo='3d'] {
+      height: 340vh;
+    }
+
+    [data-frete-modo='3d'] .frete__copia {
+      top: 50%;
+      right: auto;
+      bottom: auto;
+      left: clamp(1.5rem, 4vw, 3.5rem);
+      width: min(29rem, 34vw);
+      transform: translateY(-46%);
+    }
+
+    [data-frete-modo='3d'] .frete__titulo {
+      font-size: clamp(3rem, 5.4vw, 6.2rem);
+      line-height: 0.9;
+    }
+
+    [data-frete-modo='3d'] .frete__passos {
+      gap: 1.375rem;
+      margin-top: clamp(1.75rem, 5vh, 3.25rem);
+    }
+
+    [data-frete-modo='3d'] .frete__passo {
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+    }
+
+    [data-frete-modo='3d'] .frete__numero {
+      font-size: 1.6rem;
+    }
+
+    [data-frete-modo='3d'] .frete__passo-titulo {
+      font-size: 1.55rem;
+    }
+
+    [data-frete-modo='3d'] .frete__passo:not([data-frete-ativo]) .frete__passo-texto {
+      position: static;
+      width: auto;
+      height: auto;
+      margin-top: 0.375rem;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+</style>

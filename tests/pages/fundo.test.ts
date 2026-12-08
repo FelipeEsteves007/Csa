@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 //   - cada <section> de <main> declara data-fundo no próprio <section>.
 // T081 (DA-22, paleta nova): camadas do palco linho (base) e papel; seções escuras = cacau (fundo próprio, cortina);
 // o Hero segue pessego até a T082 (fundo próprio, fora da mistura).
+// T083: #frete = laranja (fundo próprio, fora da mistura, como as escuras).
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIST_INDEX = join(RAIZ, 'dist', 'index.html');
@@ -21,13 +22,14 @@ const main = abreMain >= 0 && fechaMain > abreMain ? limpo.slice(abreMain, fecha
 const ESPERADO: Record<string, string> = {
   inicio: 'pessego',
   sobre: 'papel',
+  frete: 'laranja',
   destaques: 'cacau',
   parceiros: 'linho',
   pagamento: 'cacau',
   depoimentos: 'papel',
   lojas: 'linho',
 };
-const CORES_VALIDAS = ['linho', 'papel', 'cacau', 'pessego'];
+const CORES_VALIDAS = ['linho', 'papel', 'cacau', 'pessego', 'laranja'];
 
 /** Tag de abertura + conteúdo interno de um elemento, por contagem de profundidade da mesma tag. */
 function elemento(fonte: string, inicio: number): { abertura: string; interno: string; fim: number } {

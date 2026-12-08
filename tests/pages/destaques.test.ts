@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 // T033 — Destaques (tasks.md T033; SPEC CA01, CA05; specs/design.md §1.2 e §2.2 item 03).
 // Teste sobre o HTML publicado (dist/index.html — o build roda antes dos testes).
 //
-// Contrato (src/components/sections/Destaques.astro, logo depois de <Sobre /> no <main>):
+// Contrato (src/components/sections/Destaques.astro, logo depois de <Frete /> (T083), que vem depois de <Sobre /> no <main>):
 //   - <section id="destaques" aria-labelledby="destaques-titulo"> (alvo do link "Destaques" — T030);
 //   - exatamente um <h2 id="destaques-titulo">{destaquesSecao.titulo}</h2> (novo export em site.ts);
 //   - <ul data-destaques-faixa> com um <li data-produto-id="<id>"> por produto de src/content/produtos,
@@ -92,11 +92,12 @@ describe('T033 — destaques: estrutura (CA01)', () => {
     expect(main![1]).toMatch(/<section\b[^>]*\bid\s*=\s*["']destaques["']/i);
   });
 
-  it('vem logo depois de #sobre', () => {
+  // T083: a seção "Frete e montagem grátis" (#frete) entra entre Sobre e Destaques.
+  it('vem depois de #sobre, só com #frete entre elas', () => {
     const ids = [...semScripts.matchAll(/<section\b([^>]*)>/gi)].map((m) => lerAtributos(m[1]).id);
     const i = ids.indexOf('sobre');
     expect(i, '#sobre ausente').toBeGreaterThanOrEqual(0);
-    expect(ids[i + 1], 'a seção depois de Sobre deve ser #destaques').toBe('destaques');
+    expect(ids.slice(i + 1, i + 3), 'depois de Sobre: #frete e então #destaques').toEqual(['frete', 'destaques']);
   });
 
   it('rotulada: aria-labelledby="destaques-titulo" e um único <h2 id="destaques-titulo"> com o título de site.ts', () => {

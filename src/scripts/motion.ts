@@ -8,11 +8,13 @@
 // T043: transição de fundo entre seções claras (T081: papel ↔ linho) por opacidade de camadas fixas; seções escuras (cacau) entram como cortina.
 // T082: abertura com o quarto 3D (quarto-3d.ts): decide 3d/estático e monta o palco; roda antes das outras
 // animações para a altura do palco já valer quando os gatilhos delas forem medidos.
+// T083: maquete do frete (frete-3d.ts), mesma regra e mesmo lugar na ordem (a altura da seção muda no modo 3d).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { iniciarQuarto3d } from './quarto-3d';
+import { iniciarFrete3d } from './frete-3d';
 
 export type ModoMotion = 'reduzido' | 'movel' | 'completo';
 /** Tipo do gsap para módulos que o recebem por parâmetro em vez de importar (quarto-3d.ts, T082). */
@@ -230,7 +232,7 @@ function montarMotion(doc: Document): void {
 
       const limpezas: Array<() => void> = [];
       if (recursos.lenis) limpezas.push(criarLenis(doc));
-      for (const animacao of [animarQuarto3d, animarEntradas, animarFundo, ...animacoes]) {
+      for (const animacao of [animarQuarto3d, animarFrete3d, animarEntradas, animarFundo, ...animacoes]) {
         const limpeza = animacao({ modo, recursos, doc });
         if (limpeza) limpezas.push(limpeza);
       }
@@ -448,4 +450,14 @@ function animarQuarto3d({ modo, doc }: ContextoMotion): void | (() => void) {
   const secao = doc.querySelector<HTMLElement>('[data-quarto-cena]');
   if (!secao) return;
   return iniciarQuarto3d(secao, modo, gsap, ScrollTrigger);
+}
+
+// ---------------------------------------------------------------------------------------------
+// T083 — maquete do frete. Em todo modo grava `data-frete-modo` na seção; o Three (o mesmo da abertura) só é
+// baixado por frete-3d.ts, no modo 3d, depois do `load` e com a seção por perto.
+
+function animarFrete3d({ modo, doc }: ContextoMotion): void | (() => void) {
+  const secao = doc.querySelector<HTMLElement>('[data-frete-cena]');
+  if (!secao) return;
+  return iniciarFrete3d(secao, modo, gsap, ScrollTrigger);
 }

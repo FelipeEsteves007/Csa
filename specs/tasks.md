@@ -218,7 +218,7 @@
   - Arquivos: `sections/Hero.astro` (ou `QuartoCena.astro`), `src/scripts/quarto-3d.ts`; `three` em `dependencies` (versão fixa)
   - Pronto quando: quarto vazio → cama → colchão em camadas → criado-mudo e luminária → guarda-roupa → tapete e quadro, luz acende, com paleta por etapa e textos por etapa, como na referência; Three.js por `import()`; **sem WebGL, com "reduzir movimento", sem JS ou celular fraco:** imagem estática do quarto pronto + textos, sem pin. Botão do WhatsApp sempre visível.
 
-- [ ] **T083 Seção "Frete e montagem grátis"**
+- [x] **T083 Seção "Frete e montagem grátis"**
   - Dep.: T082
   - Pronto quando: seção entre a abertura e Destaques; maquete 3D (van sai da loja e para em frente à casa, móvel montado com a luminária por último); texto "Frete e montagem grátis" sem condição (DA-11); mesma regra de versão estática da T082; Three.js compartilhado com a T082 (um só carregamento).
 

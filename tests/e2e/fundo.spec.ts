@@ -7,12 +7,14 @@ import { expect, test, type Page } from '@playwright/test';
 //   - o palco só alterna entre fundos CLAROS (linho e papel); não há camada escura;
 //   - seções escuras (#destaques, #pagamento) mantêm o próprio cacau sólido (mesmo com o palco ativo) e entram
 //     subindo como cortina;
+//   - T083: #frete mantém o próprio laranja (fundo próprio, como as escuras);
 //   - reduced-motion e sem JS: sem data-fundo-ativo, palco display none, cada seção com sua cor sólida.
 
 const PESSEGO = 'rgb(252, 227, 203)';
 const LINHO = 'rgb(239, 230, 218)';
 const PAPEL = 'rgb(250, 246, 240)';
 const CACAU = 'rgb(42, 26, 18)';
+const LARANJA = 'rgb(232, 116, 26)';
 const TRANSPARENTE = 'rgba(0, 0, 0, 0)';
 const ESCURAS = ['destaques', 'pagamento'];
 
@@ -68,7 +70,7 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     await expect(page.locator(PALCO)).toHaveCSS('display', /^(?!none$).+/);
     const fundos = await fundoDasSecoes(page);
     expect(Object.keys(fundos).length).toBeGreaterThanOrEqual(6);
-    for (const [id, cor] of Object.entries(fundos)) expect(cor, `#${id}`).toBe(ESCURAS.includes(id) ? CACAU : TRANSPARENTE);
+    for (const [id, cor] of Object.entries(fundos)) expect(cor, `#${id}`).toBe(ESCURAS.includes(id) ? CACAU : id === 'frete' ? LARANJA : TRANSPARENTE);
   });
 
   test('o palco só tem camadas claras (linho, papel): nenhuma camada escura', async ({ page }) => {
@@ -183,6 +185,7 @@ async function verificarFundoEstatico(page: Page): Promise<void> {
   expect(fundos.destaques, '#destaques').toBe(CACAU);
   expect(fundos.parceiros, '#parceiros').toBe(LINHO);
   expect(fundos.pagamento, '#pagamento').toBe(CACAU);
+  expect(fundos.frete, '#frete').toBe(LARANJA);
 }
 
 test.describe('T043 — prefers-reduced-motion', () => {

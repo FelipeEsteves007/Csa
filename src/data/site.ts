@@ -158,6 +158,20 @@ export const sobreSecao = {
 } as const;
 
 /**
+ * Textos da seção "Frete e montagem grátis" (T083; textos da referência aprovada, specs/referencia/ `.frete` — DA-22).
+ * Sem condição de entrega: frete e montagem valem sempre (DA-11).
+ */
+export const freteSecao: { titulo: string; imagemAlt: string; passos: { titulo: string; texto: string }[] } = {
+  titulo: 'Frete e montagem grátis',
+  imagemAlt:
+    'Maquete da cidade: a van da Casa Móveis estacionada em frente à casa do cliente, depois de sair da loja, com um criado-mudo montado na porta e a luminária acesa em cima dele',
+  passos: [
+    { titulo: 'Entrega', texto: 'Você escolhe na loja e a loja leva até a sua casa.' },
+    { titulo: 'Montagem', texto: 'A equipe da loja monta os móveis para você, no lugar onde eles vão ficar.' },
+  ],
+};
+
+/**
  * Textos da seção Destaques (T033, T081; alvo visual specs/referencia/ `.feat`, textos da referência aprovada — DA-22).
  * Produtos vêm de src/content/produtos (DA-10). `dica` só aparece na faixa horizontal (computador, com animação).
  * provisório — validar com o usuário (DA-13)

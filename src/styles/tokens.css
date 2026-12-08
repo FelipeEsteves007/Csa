@@ -143,6 +143,34 @@
   --cm-3d-quadro-morro: #3A2318;
   --cm-3d-quadro-detalhe: #E8741A;
   --cm-3d-quadro-linha: #D8C6AE;
+  /* T083 — maquete do frete (frete-3d-cena.ts; referência aprovada, DA-22). Madeiras, latão, cerâmica, cúpula,
+     lâmpada, halo e sombra reaproveitam os tokens do quarto acima. Os que são cor da paleta apontam para ela
+     (var(--cm-*)): a cena lê o valor calculado, já com o var() resolvido. */
+  --cm-3d-frete-chao: #EFE6DA;
+  --cm-3d-frete-chao-mancha: #785A3C;
+  --cm-3d-frete-chao-luz: var(--cm-papel);
+  --cm-3d-frete-base: #3A2318;
+  --cm-3d-frete-rota: var(--cm-laranja);
+  --cm-3d-frete-guia: #D8C8B3;
+  --cm-3d-frete-fachada: var(--cm-laranja);
+  --cm-3d-frete-faixa: #3A2318;
+  --cm-3d-frete-letreiro: #FAF6F0;
+  --cm-3d-frete-vidro: #2B1D16;
+  --cm-3d-frete-casa: #FAF6F0;
+  --cm-3d-frete-telhado: #5A3422;
+  --cm-3d-frete-janela: #FFC78A;
+  --cm-3d-frete-folha: #7B7142;
+  --cm-3d-frete-van: #FAF6F0;
+  --cm-3d-frete-van-texto: #3A2318;
+  --cm-3d-frete-pneu: #241812;
+  --cm-3d-frete-papelao: #C79A68;
+  --cm-3d-frete-fita: #E3C49A;
+  --cm-3d-frete-luz-ceu: #FFF0DC;
+  --cm-3d-frete-luz-chao: #5A3016;
+  --cm-3d-frete-luz-sol: #FFD6A8;
+  --cm-3d-frete-luz-preenche: #FFE7D0;
+  /* Véu sob o texto na vista de perto: o mesmo laranja do fundo da seção (--cm-laranja). */
+  --cm-3d-frete-veu: var(--cm-laranja);
 
   /* Tipografia (T011; famílias em teste — DA-13). --font-* vêm de <Font> (astro.config.mjs) */
   --cm-fonte-titulo: var(--font-fraunces), Georgia, serif;
