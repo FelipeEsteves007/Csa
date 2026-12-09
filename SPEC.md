@@ -31,7 +31,7 @@ O objetivo é criar uma **landing page bonita, moderna e interativa** (animaçõ
 | ID | Funcionalidade | Detalhe |
 |---|---|---|
 | F01 | **Hero / abertura** | Primeira dobra com logo, chamada principal e botão de WhatsApp. |
-| F02 | **Sobre a empresa** | Seção com a história/apresentação da empresa. Texto a ser fornecido. |
+| F02 | ~~**Sobre a empresa**~~ | **Removida (DA-11, 2026-12-09).** |
 | F03 | **Lojas** | Uma entrada por loja (Cerqueira César, Itaí, Avaré) com: endereço, horário de funcionamento, foto da fachada, mapa, botão de WhatsApp e botão de Instagram **próprios de cada loja**. |
 | F04 | **Mapa leve** | Google Maps embutido **somente se não pesar a página**: carregamento **só no clique** em "Ver mapa" (DA-16), com imagem/placeholder até lá, além de link "Como chegar". |
 | F05 | **Vitrine de destaques** | Seleção de **alguns** produtos (não catálogo completo), com foto, nome e categoria. **Sem preço.** Os produtos aparecem com animação ao rolar. |
@@ -67,7 +67,7 @@ O objetivo é criar uma **landing page bonita, moderna e interativa** (animaçõ
 |---|---|
 | **M01 · Conteúdo (Content Layer)** | Fonte única de dados tipados (lojas, produtos em destaque, parceiros, depoimentos, textos institucionais). Valida o schema em build e **proíbe campo de preço**. |
 | **M02 · Layout & Navegação** | Estrutura da página, cabeçalho com menu (âncoras para as seções), rodapé, botão flutuante de WhatsApp. |
-| **M03 · Seções** | Componentes de cada seção: Hero, Sobre, Destaques, Parceiros, Pagamento & Entrega, Depoimentos, Lojas. |
+| **M03 · Seções** | Componentes de cada seção: Hero, Frete e montagem, Destaques, Parceiros, Depoimentos, Lojas (Sobre e Pagamento saíram — DA-11). |
 | **M04 · Contato (WhatsApp/Instagram)** | Seletor de loja, montagem do link `wa.me` com mensagem pré-preenchida, links de Instagram. |
 | **M05 · Mapa** | Mapa de cada loja com carregamento sob demanda + link "Como chegar". |
 | **M06 · Motion (Animações)** | Rolagem suave e animações guiadas por rolagem (revelação de títulos, entrada em cascata, faixa horizontal, troca de cor de fundo por seção). Respeita dispositivos fracos. |
@@ -103,7 +103,7 @@ O objetivo é criar uma **landing page bonita, moderna e interativa** (animaçõ
 ## Critérios de aceitação
 
 ### Conteúdo e funcionalidades
-- **CA01** — A página exibe as seções: Hero, Sobre, Frete e montagem, Destaques, Parceiros, Depoimentos e Lojas (Pagamento saiu — DA-11, 2026-12-08).
+- **CA01** — A página exibe as seções: Hero, Frete e montagem, Destaques, Parceiros, Depoimentos e Lojas (Pagamento saiu em 2026-12-08 e Sobre em 2026-12-09 — DA-11).
 - **CA02** — Existem exatamente três lojas cadastradas (Cerqueira César, Itaí, Avaré), cada uma com endereço, horário, foto, mapa, WhatsApp e Instagram próprios. Campos ainda não fornecidos aparecem como pendência no conteúdo, nunca como dado inventado.
 - **CA03** — Dado um visitante que clica em qualquer botão "Chamar no WhatsApp", quando ele escolhe uma loja, então abre-se em nova aba `https://wa.me/<whatsapp daquela loja>?text=<mensagem codificada>`, com o número da loja escolhida (só dígitos, com 55) e a mensagem de `site.whatsappMensagem`.
 - **CA04** — Cada botão de Instagram abre o perfil correto da respectiva loja em nova aba.

@@ -26,7 +26,7 @@ Valores aproximados extraídos das imagens do Instagram; ajustar quando chegar o
 | `--cm-marrom` | `#3A2318` | Texto principal, seção de lojas, botões secundários |
 | `--cm-branco` | `#FFFFFF` | Texto sobre laranja/marrom |
 
-> **Substituído pela Fase 8 (DA-22, 2026-12-07; atualizado na T089, 2026-12-09):** a aplicação abaixo é a do mockup A2. Hoje vale a página de referência aprovada (`specs/referencia/`) com o ajuste das Lojas (T089): header/footer café, Destaques e Lojas em cacau com texto linho (cards das Lojas em café com detalhes laranja), Sobre/Depoimentos em papel, Parceiros em linho com cards papel; laranja em pílulas/destaques com texto marrom/café (DA-15 mantida).
+> **Substituído pela Fase 8 (DA-22, 2026-12-07; atualizado na T089, 2026-12-09):** a aplicação abaixo é a do mockup A2. Hoje vale a página de referência aprovada (`specs/referencia/`) com o ajuste das Lojas (T089): header/footer café, Destaques em cacau com texto linho, Lojas em linho com título café e cards em café com detalhes laranja (T090), Depoimentos em papel, Parceiros em linho com cards papel; laranja em pílulas/destaques com texto marrom/café (DA-15 mantida).
 
 Aplicação (conforme mockup A2 aprovado — histórico):
 - Menu superior em laranja com **texto marrom** (DA-15).
@@ -69,13 +69,13 @@ Ordem das seções **(proposta — em teste, ver DA-13)**:
 | # | Seção | Animação | Referência |
 |---|---|---|---|
 | 01 | **Hero** | Título revelado linha a linha; logo e botões entram em sequência; indicador "role para continuar". | R2, R1 |
-| 02 | **Sobre** | Texto revelado por palavras/linhas; foto da fachada com leve parallax. | R2 |
+| 02 | ~~**Sobre**~~ — **removida (DA-11, 2026-12-09, T092)**. | — |
 | 03 | **Destaques** | Faixa horizontal de produtos guiada pela rolagem vertical (pin + scroll horizontal) no desktop; no celular, cards em cascata ou carrossel com arraste. | R1 |
 | 03b | **Montagem em camadas** *(experimento X01)* | Seção fixa (pin) onde um colchão — ou quarto — é montado camada por camada; contador `01 / 0N`; fundo muda de tom a cada camada. **[DA-4]** Protótipo 2 (T053): quarto que se enche de móveis ao longo do site (fundo, no computador) / seção própria (celular). | R3 |
 | 04 | **Parceiros** | Logos entram em cascata; ao focar um parceiro, seus produtos aparecem. | R2 |
 | 05 | ~~**Pagamento, entrega e montagem**~~ — **removida (T086, DA-11, 2026-12-08)**: "frete e montagem grátis" + "sempre tem descontos especiais" ficam na seção Frete (T083). | — |
 | 06 | **Depoimentos** | Cards em cascata ou carrossel. **[DA-1]** | R2 |
-| 07 | **Lojas** | Fundo cacau escuro com detalhes em laranja (T089, DA-13); três cards modernos lado a lado em café com cantos arredondados suaves (sem arco), foto da fachada no topo com cidade sobre véu escuro, infos com ícones, botões alinhados na mesma altura e mapa abrindo em modal (`<dialog>`) sob demanda ao clicar em "Ver mapa" (sem esticar cards vizinhos). | R1, R3 |
+| 07 | **Lojas** | Fundo claro linho (T090, DA-13; antes cacau na T089) com detalhes em laranja; três cards modernos lado a lado em café com cantos arredondados suaves (sem arco), foto da fachada no topo com cidade sobre véu escuro, infos com ícones, botões alinhados na mesma altura e mapa abrindo em modal (`<dialog>`) sob demanda ao clicar em "Ver mapa" (sem esticar cards vizinhos). | R1, R3 |
 | — | **Rodapé** | Estático. | — |
 
 ### 2.3 Regras de movimento
