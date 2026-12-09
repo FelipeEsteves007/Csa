@@ -244,6 +244,13 @@
   - Pronto quando: (1) alinhado com o usuário o que incomoda nas cores (seção `#lojas` ou paleta geral do site) e novas cores aprovadas e aplicadas só via `tokens.css` (contraste AA e DA-15 mantidos); (2) seção `#lojas` refeita mantendo as 3 lojas lado a lado no desktop (visual mais moderno, aprovado pelo usuário) **sem** o bug da T088 onde abrir "Ver mapa" em uma loja estica os outros 2 cards criando um vão vazio enorme (ex.: abrir o mapa em modal/dialog sob demanda, ou layout sem esticar vizinhos); CA02–CA04, CA10–CA11, CA13–CA14 mantidos e `npm run verify` verde.
   - CA: CA02, CA03, CA04, CA10, CA11, CA13, CA14
 
+- [ ] **T090 Ajustar colchão 3D no celular, colisão cama×colchão e fundo Lojas × Rodapé (DA-13)**
+  - Dep.: T089
+  - Prints do usuário (2026-12-09): `specs/referencia/prints/2026-12-09-celular-colchao-alto-hero.jpg`, `2026-12-09-celular-colchao-camadas-distante.jpg`, `2026-12-09-cama-passando-dentro-colchao.png`.
+  - Arquivos: `src/scripts/quarto-3d.ts`, `src/scripts/quarto-3d-cena.ts`, `src/components/sections/Lojas.astro`, `src/components/layout/FundoPalco.astro` (+ testes)
+  - Pronto quando: (1) no celular, o colchão 3D na abertura (Hero) e na etapa 01 ("Descanso", camadas explodidas) fica centralizado e equilibrado no espaço livre entre o topo/palavra e os textos inferiores, sem ficar colado no alto nem deslocado para a esquerda com um buraco vazio no meio; (2) na transição da etapa 01 ("Descanso") → etapa 02 ("Estrutura"), a cama não passa por dentro do colchão (colchão sobe antes de a base entrar ou pousa em cima dela sem intersecção/clipping 3D); (3) fundo da seção `#lojas` ajustado após escolha do usuário (ex.: fundo claro `--cm-linho` ou laranja vibrante atrás dos 3 cards escuros) para eliminar o bloco marrom escuro duplo entre `#lojas` e `<footer>`, mantendo os 3 cards modernos com cantos suaves e o mapa em modal aprovados; contraste AA, DA-15 e `npm run verify` verdes.
+  - CA: CA12, CA13, CA14, CA21
+
 - [ ] **T084 Desempenho e celular de verdade**
   - Dep.: T081–T083
   - Pronto quando: Lighthouse mobile ≥ 90 (DA-9) com a cena 3D; testado com emulação de celular fraco e reduced-motion no Playwright; nenhum corte da maquete em 360 px nem em 1440 px.
