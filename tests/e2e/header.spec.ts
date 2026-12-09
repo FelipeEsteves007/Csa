@@ -269,3 +269,263 @@ test.describe('T092 — faixa "Entrega e montagem grátis" (celular)', () => {
     await expect(page).toHaveURL(/#frete$/);
   });
 });
+
+// T093 — Header do celular compacto ao rolar (DA-26). Só abaixo de 900px; desktop não muda.
+// Topo (sem is-glass): header atual (barra + faixa laranja). Rolado (is-glass): a faixa sai (animada, só
+// transform/opacity, <= ~500ms) e a barra vira pílula compacta (símbolo < 44px). O conteúdo não pula.
+const SIMBOLO = '[data-header] .cabecalho__simbolo';
+const BARRA = '[data-header] .cabecalho__barra';
+
+async function irParaScroll(page: Page, y: number): Promise<void> {
+  await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' as ScrollBehavior }), y);
+  await expect.poll(() => page.evaluate(() => Math.round(window.scrollY))).toBeGreaterThanOrEqual(y === 0 ? 0 : y - 1);
+}
+
+async function esperarVidro(page: Page, ligado: boolean): Promise<void> {
+  await expect(page.locator(HEADER)).toHaveClass(ligado ? /is-glass/ : /^(?!.*is-glass)/);
+}
+
+/** Espera o header parar de mexer: mesma caixa da barra e do símbolo por ~10 quadros seguidos. */
+async function esperarEstavel(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        const q = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+        const assinatura = () => {
+          const b = q('[data-header] .cabecalho__barra');
+          const s = q('[data-header] .cabecalho__simbolo');
+          const f = q('[data-header] .cabecalho__faixa');
+          return [b.top, b.height, s.width, f.top, f.height].map((n) => n.toFixed(2)).join('|');
+        };
+        let ultima = assinatura();
+        let iguais = 0;
+        const passo = () => {
+          const atual = assinatura();
+          iguais = atual === ultima ? iguais + 1 : 0;
+          ultima = atual;
+          if (iguais >= 12) resolve();
+          else requestAnimationFrame(passo);
+        };
+        requestAnimationFrame(passo);
+      }),
+  );
+}
+
+/** A faixa está à vista do usuário? (opacidade, visibility, e se sobra abaixo da barra dentro da tela) */
+async function faixaAVista(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const f = document.querySelector('[data-header] .cabecalho__faixa') as HTMLElement;
+    const b = document.querySelector('[data-header] .cabecalho__barra') as HTMLElement;
+    const cs = getComputedStyle(f);
+    const r = f.getBoundingClientRect();
+    const br = b.getBoundingClientRect();
+    let opac = 1;
+    for (let el: HTMLElement | null = f; el; el = el.parentElement) opac *= parseFloat(getComputedStyle(el).opacity);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || opac < 0.05) return false;
+    if (r.height < 4 || r.width < 4) return false;
+    if (r.bottom <= br.bottom + 1 || r.bottom <= 0) return false; // escondida atrás/acima da barra
+    return true;
+  });
+}
+
+/** Parte de baixo do que o usuário vê do header (barra, ou faixa se ela estiver à vista). */
+async function alturaVisivelDoHeader(page: Page): Promise<number> {
+  const barra = (await page.locator(BARRA).boundingBox())!;
+  const base = barra.y + barra.height;
+  if (await faixaAVista(page)) {
+    const f = (await faixa(page).boundingBox())!;
+    return Math.max(base, f.y + f.height);
+  }
+  return base;
+}
+
+test.describe('T093 — header do celular: compacto ao rolar (DA-26)', () => {
+  test.beforeEach(() => {
+    test.skip(!ehCelular(), 'só abaixo de 900px');
+  });
+
+  test('no topo: faixa visível, link para #frete, texto "Entrega e montagem grátis", símbolo 44px', async ({ page }) => {
+    await abrirPagina(page);
+    await esperarVidro(page, false);
+    await expect(faixa(page)).toBeVisible();
+    await expect(faixa(page)).toHaveAttribute('href', '#frete');
+    await expect(faixa(page)).toHaveText('Entrega e montagem grátis');
+    expect(await faixaAVista(page), 'faixa à vista no topo').toBe(true);
+    const s = (await page.locator(SIMBOLO).boundingBox())!;
+    expect(Math.round(s.width), 'símbolo no topo').toBe(44);
+  });
+
+  test('rolado: a faixa sai da vista, não recebe Tab nem clique, e o header encolhe', async ({ page }) => {
+    await abrirPagina(page);
+    await esperarEstavel(page);
+    const simboloTopo = (await page.locator(SIMBOLO).boundingBox())!.width;
+    const alturaTopo = await alturaVisivelDoHeader(page);
+
+    await irParaScroll(page, 1200);
+    await esperarVidro(page, true);
+    await esperarEstavel(page);
+
+    expect(await faixaAVista(page), 'faixa ainda à vista depois de rolar').toBe(false);
+
+    // não alcançável por Tab: do botão, o próximo foco não pode ser a faixa
+    await cta(page).focus();
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('Tab');
+      const naFaixa = await page.evaluate(() => !!document.activeElement?.closest('.cabecalho__faixa'));
+      expect(naFaixa, `Tab nº ${i + 1} caiu na faixa escondida`).toBe(false);
+    }
+
+    // não clicável: nada da faixa é o alvo do toque onde ela estaria
+    const clicavel = await page.evaluate(() => {
+      const f = document.querySelector('[data-header] .cabecalho__faixa') as HTMLElement;
+      const r = f.getBoundingClientRect();
+      const x = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth - 1);
+      const y = r.top + r.height / 2;
+      if (y < 0 || y >= window.innerHeight) return false;
+      const alvo = document.elementFromPoint(x, y);
+      return !!alvo && !!alvo.closest('.cabecalho__faixa');
+    });
+    expect(clicavel, 'faixa escondida ainda recebe clique/toque').toBe(false);
+
+    const simboloRolado = (await page.locator(SIMBOLO).boundingBox())!.width;
+    expect(simboloRolado, `símbolo rolado ${simboloRolado}px (topo ${simboloTopo}px)`).toBeLessThan(44);
+    expect(simboloRolado).toBeLessThan(simboloTopo);
+    const alturaRolado = await alturaVisivelDoHeader(page);
+    expect(alturaRolado, `altura visível rolado ${alturaRolado}px (topo ${alturaTopo}px)`).toBeLessThan(alturaTopo);
+    const barra = (await page.locator(BARRA).boundingBox())!;
+    expect(barra.height, 'barra compacta (~3.5rem = 56px)').toBeLessThanOrEqual(60);
+
+    // o botão e a marca seguem visíveis e tocáveis
+    await expect(cta(page)).toBeVisible();
+    const botao = (await cta(page).boundingBox())!;
+    expect(botao.height, 'alvo de toque do botão compacto').toBeGreaterThanOrEqual(40);
+    await semRolagemHorizontal(page);
+  });
+
+  test('voltando ao topo a faixa reaparece e o símbolo volta a 44px', async ({ page }) => {
+    await abrirPagina(page);
+    await irParaScroll(page, 1200);
+    await esperarVidro(page, true);
+    await esperarEstavel(page);
+    await irParaScroll(page, 0);
+    await esperarVidro(page, false);
+    await esperarEstavel(page);
+    expect(await faixaAVista(page), 'faixa de volta no topo').toBe(true);
+    await expect(faixa(page)).toBeVisible();
+    expect(Math.round((await page.locator(SIMBOLO).boundingBox())!.width)).toBe(44);
+    await faixa(page).click();
+    await expect(page).toHaveURL(/#frete$/);
+  });
+
+  test('sem pulo de conteúdo: a posição do conteúdo na página não muda com a troca', async ({ page }) => {
+    await abrirPagina(page);
+    await esperarEstavel(page);
+    // espera o layout da página assentar (fontes/imagens), para não confundir isso com pulo do header
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const alvo = document.querySelector('#frete')!;
+          const y = () => alvo.getBoundingClientRect().top + window.scrollY;
+          let ultima = y();
+          let iguais = 0;
+          const passo = () => {
+            const atual = y();
+            iguais = Math.abs(atual - ultima) < 0.01 ? iguais + 1 : 0;
+            ultima = atual;
+            if (iguais >= 60) resolve();
+            else requestAnimationFrame(passo);
+          };
+          void document.fonts.ready.then(() => requestAnimationFrame(passo));
+        }),
+    );
+    const pageY = () =>
+      page.evaluate(() => {
+        const el = document.querySelector('#frete')!;
+        return el.getBoundingClientRect().top + window.scrollY;
+      });
+    const antes = await pageY();
+
+    // atravessa o limite do vidro (40px) e amostra a posição do conteúdo a cada quadro durante ~800ms
+    const desvio = await page.evaluate(
+      async (base) => {
+        const alvo = document.querySelector('#frete')!;
+        window.scrollTo({ top: 80, behavior: 'instant' as ScrollBehavior });
+        let maior = 0;
+        const t0 = performance.now();
+        await new Promise<void>((resolve) => {
+          const passo = () => {
+            const y = alvo.getBoundingClientRect().top + window.scrollY;
+            maior = Math.max(maior, Math.abs(y - base));
+            if (performance.now() - t0 > 800) resolve();
+            else requestAnimationFrame(passo);
+          };
+          requestAnimationFrame(passo);
+        });
+        return maior;
+      },
+      antes,
+    );
+    await esperarVidro(page, true);
+    expect(desvio, `conteúdo deslocou ${desvio.toFixed(1)}px durante a troca`).toBeLessThanOrEqual(2);
+    expect(Math.abs((await pageY()) - antes), 'posição final diferente da inicial').toBeLessThanOrEqual(2);
+
+    // e de volta ao topo também não pula
+    await irParaScroll(page, 0);
+    await esperarVidro(page, false);
+    await esperarEstavel(page);
+    expect(Math.abs((await pageY()) - antes), 'posição ao voltar ao topo').toBeLessThanOrEqual(2);
+  });
+
+  test('a troca é animada (transição curta, <= 500ms) quando o movimento é permitido', async ({ page }) => {
+    await abrirPagina(page);
+    const duracoes = await page.evaluate(() => {
+      const seletores = ['[data-header]', '.cabecalho__barra', '.cabecalho__simbolo', '.cabecalho__faixa'];
+      const seg = (v: string) => Math.max(...v.split(',').map((x) => (x.trim().endsWith('ms') ? parseFloat(x) / 1000 : parseFloat(x)) || 0));
+      // medido já no estado rolado, que é onde a animação roda
+      document.querySelector('[data-header]')!.classList.add('is-glass');
+      return seletores.map((s) => seg(getComputedStyle(document.querySelector(s)!).transitionDuration));
+    });
+    const maior = Math.max(...duracoes);
+    expect(maior, 'nenhuma transição no header/faixa/símbolo').toBeGreaterThan(0);
+    for (const d of duracoes) expect(d, `transição de ${d}s passa de 0,5s`).toBeLessThanOrEqual(0.5);
+    // a faixa em particular anima a saída
+    expect(duracoes[3], 'a faixa deve animar a saída').toBeGreaterThan(0);
+  });
+});
+
+test.describe('T093 — header do celular: prefers-reduced-motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('rolado: a troca vale, sem nenhuma transição', async ({ page }) => {
+    test.skip(!ehCelular(), 'só abaixo de 900px');
+    await abrirPagina(page);
+    await irParaScroll(page, 1200);
+    await esperarVidro(page, true);
+    expect(await faixaAVista(page), 'faixa some na hora com movimento reduzido').toBe(false);
+    expect((await page.locator(SIMBOLO).boundingBox())!.width).toBeLessThan(44);
+    const todas = await page.evaluate(() =>
+      ['[data-header]', '.cabecalho__barra', '.cabecalho__marca', '.cabecalho__simbolo', '.cabecalho__nome', '.cabecalho__acao', '.cabecalho__faixa'].map(
+        (s) => getComputedStyle(document.querySelector(s)!).transitionDuration,
+      ),
+    );
+    for (const d of todas) expect(d.split(',').every((x) => parseFloat(x) === 0), `transição "${d}" com movimento reduzido`).toBe(true);
+  });
+});
+
+test.describe('T093 — header no desktop não muda ao rolar', () => {
+  test('faixa continua oculta, nav visível e símbolo 44px, no topo e rolado', async ({ page }) => {
+    test.skip(ehCelular(), 'comportamento do desktop (>= 900px)');
+    await abrirPagina(page);
+    const topo = (await page.locator(SIMBOLO).boundingBox())!;
+    const barraTopo = (await page.locator(BARRA).boundingBox())!;
+    await irParaScroll(page, 1200);
+    await esperarVidro(page, true);
+    await esperarEstavel(page);
+    await expect(faixa(page)).toBeHidden();
+    await expect(nav(page)).toBeVisible();
+    const rolado = (await page.locator(SIMBOLO).boundingBox())!;
+    const barraRolado = (await page.locator(BARRA).boundingBox())!;
+    expect(Math.round(rolado.width)).toBe(Math.round(topo.width));
+    expect(Math.round(barraRolado.height)).toBe(Math.round(barraTopo.height));
+  });
+});

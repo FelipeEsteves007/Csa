@@ -260,11 +260,134 @@ import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
     }
   }
 
+  /* T093 (DA-26) — celular: ao rolar (.is-glass) a faixa sai e a barra vira a pílula compacta.
+     Sem pulo: o header tem altura fixa no fluxo (grade com as duas linhas de --cm-altura-barra e
+     --cm-altura-faixa); só a caixa da barra encolhe dentro dela, e os itens ficam ancorados no topo,
+     então a troca de altura não move nada. O encolhimento visível é só transform/opacity. */
+  @media (max-width: 56.2499rem) {
+    .cabecalho {
+      --cabecalho-sobe: calc((var(--cm-altura-barra-compacta) - var(--cm-altura-barra)) / 2);
+      --cabecalho-nome-escala: 0.94;
+      --cabecalho-movimento: 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+
+      display: grid;
+      grid-template-rows: var(--cm-altura-barra) var(--cm-altura-faixa);
+      height: var(--cm-altura-header);
+    }
+
+    /* Pílula de vidro abraça só a barra compacta (nunca cortada pela faixa). */
+    .cabecalho::after {
+      top: 0.25rem;
+      bottom: auto;
+      height: calc(var(--cm-altura-barra-compacta) - 0.5rem);
+    }
+
+    .cabecalho__barra {
+      position: relative;
+      z-index: 1;
+      align-items: flex-start;
+      align-self: start;
+      width: 100%;
+      height: var(--cm-altura-barra);
+      min-height: 0;
+      padding-top: calc((var(--cm-altura-barra) - 2.75rem) / 2);
+      padding-bottom: 0;
+    }
+
+    .cabecalho__marca,
+    .cabecalho__simbolo,
+    .cabecalho__nome,
+    .cabecalho__acao {
+      transition: transform var(--cabecalho-movimento);
+    }
+
+    .cabecalho__simbolo {
+      transform-origin: left center;
+    }
+
+    .cabecalho__nome {
+      transform-origin: left center;
+    }
+
+    .cabecalho__acao {
+      transform-origin: right center;
+    }
+
+    .cabecalho__faixa {
+      transition:
+        transform var(--cabecalho-movimento),
+        opacity var(--cabecalho-movimento),
+        visibility 0s linear 0s;
+    }
+
+    /* Rolado: o header deixa passar toques fora da pílula (a área da faixa fica livre). */
+    .cabecalho.is-glass {
+      pointer-events: none;
+    }
+
+    .cabecalho.is-glass .cabecalho__barra {
+      height: var(--cm-altura-barra-compacta);
+      pointer-events: auto;
+    }
+
+    .cabecalho.is-glass .cabecalho__marca,
+    .cabecalho.is-glass .cabecalho__acao {
+      transform: translateY(var(--cabecalho-sobe));
+    }
+
+    .cabecalho.is-glass .cabecalho__simbolo {
+      transform: scale(calc(2.25 / 2.75));
+    }
+
+    .cabecalho.is-glass .cabecalho__nome {
+      transform: translateX(-0.5rem) scale(var(--cabecalho-nome-escala));
+    }
+
+    .cabecalho.is-glass .cabecalho__acao {
+      transform: translateY(var(--cabecalho-sobe)) scale(0.92);
+    }
+
+    /* A faixa sobe e esmaece; no fim fica invisível (sem foco nem toque). */
+    .cabecalho.is-glass .cabecalho__faixa {
+      opacity: 0;
+      transform: translateY(-0.75rem);
+      visibility: hidden;
+      transition:
+        transform var(--cabecalho-movimento),
+        opacity var(--cabecalho-movimento),
+        visibility 0s linear 400ms;
+    }
+  }
+
+  @media (min-width: 30rem) and (max-width: 56.2499rem) {
+    .cabecalho {
+      --cabecalho-nome-escala: 0.8;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .cabecalho::before,
     .cabecalho::after,
-    .cabecalho__link::after {
+    .cabecalho__link::after,
+    .cabecalho__marca,
+    .cabecalho__simbolo,
+    .cabecalho__nome,
+    .cabecalho__acao,
+    .cabecalho .cabecalho__faixa,
+    .cabecalho.is-glass .cabecalho__faixa {
       transition: none;
+    }
+
+    /* A regra global (global.css) deixa 0.01ms em tudo; no header a troca é instantânea de fato (T093). */
+    .cabecalho,
+    .cabecalho__barra,
+    .cabecalho__marca,
+    .cabecalho__simbolo,
+    .cabecalho__nome,
+    .cabecalho__acao,
+    .cabecalho__faixa {
+      transition-duration: 0s !important;
+      transition-delay: 0s !important;
     }
   }
 </style>

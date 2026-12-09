@@ -23,6 +23,7 @@
 
 | ID | Tema | Decisão | Data |
 |---|---|---|---|
+| DA-26 | Header no celular ao rolar | Usuário (2026-12-09, comparando mockups): **no topo da página fica o header atual** (barra café + faixa laranja "Entrega e montagem grátis" embaixo); **ao rolar vira a "opção B"**: a faixa some e fica só a pílula de vidro **compacta** (símbolo ~36px, nome ~1rem, botão menor, barra ~3.5rem), sem a pílula ser cortada pela faixa. A troca é **animada** ("faça uma animação"). Desktop (≥ 900px) não muda. Implementação na T093. | 2026-12-09 |
 | DA-3 | Feed do Instagram | **Cancelado** pelo usuário ("cancela ela", 2026-12-09): o site não terá feed do Instagram; ficam só os botões do Instagram de cada loja. T070 e T071 canceladas. | 2026-12-09 |
 | DA-1 | Depoimentos | 6 avaliações reais 5★ do Google publicadas em `src/content/depoimentos/` (primeiro nome, 5 estrelas, efeito 3D no mouse) + links "Ver avaliações no Google" das 3 lojas. *(Opcional: confirmar a loja das avaliações dos prints 1 e 4 para exibir o nome da cidade.)* | 2026-12-08 |
 | DA-11 | Seção "Sobre" | **Seção Sobre removida do site** (pedido do usuário, 2026-12-09) — não há mais texto institucional pendente. Frete e montagem grátis + "sempre tem descontos especiais" seguem na seção Frete; seção Pagamento já tinha saído (2026-12-08). Remoção na T092. | 2026-12-09 |

@@ -263,6 +263,12 @@
   - Pronto quando: seção `#sobre` e seus textos/`PENDENTE` saem da página; menu do header (e rodapé, se usar a mesma lista) tem "Entrega e montagem grátis" levando a `#frete`, cabendo bem no celular; CA01 atualizado; `npm run verify` verde.
   - CA: CA01
 
+- [x] **T093 Header do celular compacto ao rolar (DA-26)**
+  - Dep.: T092
+  - Arquivos: `src/components/layout/Header.astro`, `src/scripts/header-vidro.ts` (se precisar), `src/styles/tokens.css` (alturas), testes de header
+  - Pronto quando: abaixo de 900px, no topo (sem `is-glass`) o header é igual ao atual; com `is-glass` a faixa do frete sai com animação (só `transform`/`opacity`, ≤ ~500ms, respeitando `prefers-reduced-motion`) e a barra encolhe para a pílula compacta; o conteúdo da página **não pula** na troca; a faixa escondida não recebe foco/clique; desktop inalterado; `npm run verify` verde.
+  - CA: CA01 (header), DA-15 (texto marrom sobre laranja)
+
 - [ ] **T084 Desempenho e celular de verdade**
   - Dep.: T081–T083
   - Pronto quando: Lighthouse mobile ≥ 90 (DA-9) com a cena 3D; testado com emulação de celular fraco e reduced-motion no Playwright; nenhum corte da maquete em 360 px nem em 1440 px.

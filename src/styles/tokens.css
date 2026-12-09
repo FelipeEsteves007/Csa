@@ -201,6 +201,9 @@
   /* T092 (DA-25): faixa "Entrega e montagem grátis" sob a barra, só abaixo de 900px (no desktop o item fica no menu). */
   --cm-altura-faixa: 2.25rem;
   --cm-altura-header: calc(var(--cm-altura-barra) + var(--cm-altura-faixa));
+  /* T093 (DA-26): barra compacta do celular ao rolar. Só visual: a altura do header no fluxo continua
+     --cm-altura-header (o conteúdo não pula), por isso não entra nas contas de scroll-padding. */
+  --cm-altura-barra-compacta: 3.5rem;
   --cm-reserva-fab: 6rem;
 }
 
