@@ -108,8 +108,8 @@ function criarLenis(doc: Document): () => void {
   gsap.ticker.lagSmoothing(0);
   lenisAtual = lenis;
 
-  // Se o seletor de loja já estiver aberto quando o Lenis nasce (troca de modo), já começa parado.
-  if (doc.querySelector('dialog#seletor-loja[open]')) lenis.stop();
+  // Se algum modal já estiver aberto quando o Lenis nasce (troca de modo), já começa parado.
+  if (doc.querySelector('dialog#seletor-loja[open], dialog#mapa-loja[open]')) lenis.stop();
 
   return () => {
     gsap.ticker.remove(raf);
@@ -182,18 +182,26 @@ function focarAlvo(alvo: HTMLElement): void {
   alvo.focus({ preventScroll: true });
 }
 
-/** Seletor de loja aberto → Lenis parado; fechado → volta. Sem acoplar store-selector ao Lenis. */
-function ligarSeletor(doc: Document): void {
-  const dialog = doc.getElementById('seletor-loja');
-  if (!(dialog instanceof HTMLDialogElement)) return;
-  // Conteúdo do dialog maior que a tela continua rolando nativamente.
-  dialog.setAttribute('data-lenis-prevent', '');
+const DIALOGS_MODAIS = ['seletor-loja', 'mapa-loja'] as const;
+
+/** Modais abertos (#seletor-loja ou #mapa-loja) → Lenis parado; todos fechados → volta. */
+function ligarModais(doc: Document): void {
+  const dialogs = DIALOGS_MODAIS.map((id) => doc.getElementById(id)).filter(
+    (el): el is HTMLDialogElement => el instanceof HTMLDialogElement,
+  );
+  if (dialogs.length === 0) return;
+
   const sincronizar = (): void => {
     if (!lenisAtual) return;
-    if (dialog.open) lenisAtual.stop();
+    if (dialogs.some((dialog) => dialog.open)) lenisAtual.stop();
     else lenisAtual.start();
   };
-  new MutationObserver(sincronizar).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+
+  for (const dialog of dialogs) {
+    // Conteúdo do dialog maior que a tela continua rolando nativamente.
+    dialog.setAttribute('data-lenis-prevent', '');
+    new MutationObserver(sincronizar).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  }
 }
 
 /** Liga o motion no cliente. Reavalia o modo ao mudar reduced-motion ou cruzar 48rem. */
@@ -216,7 +224,7 @@ function montarMotion(doc: Document): void {
 
   gsap.registerPlugin(ScrollTrigger, SplitText);
   ligarAncoras(doc);
-  ligarSeletor(doc);
+  ligarModais(doc);
 
   const mm = gsap.matchMedia();
   mm.add(

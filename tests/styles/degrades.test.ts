@@ -234,13 +234,12 @@ describe('T044 — degradês aplicados (Hero, fundos, destaques) e presentes no 
   });
 
   // Fundos claros: cada componente usa o token do degradê da sua cor-base.
-  // T081 (DA-22): fundos claros na paleta nova (papel/linho). Destaques passou a cacau sólido
+  // T081 (DA-22) + T089 (DA-13): fundos claros na paleta nova (papel/linho). Destaques e Lojas são cacau sólido
   // (seções escuras, sem degradê — verificado em "estados sem degradê no CSS publicado").
   const FUNDOS: Array<[string, string[], string[]]> = [
     ['Sobre', ['sections', 'Sobre.astro'], ['papel']],
     ['Parceiros', ['sections', 'Parceiros.astro'], ['linho']],
     ['Depoimentos', ['sections', 'Depoimentos.astro'], ['papel']],
-    ['Lojas', ['sections', 'Lojas.astro'], ['linho']],
     ['FundoPalco (camadas linho e papel)', ['layout', 'FundoPalco.astro'], ['linho', 'papel']],
   ];
   it.each(FUNDOS)('fundo claro: %s usa --cm-degrade-<cor-base>', (_nome, caminho, tokens) => {
@@ -303,22 +302,31 @@ describe('T044 / DA-15 — estados sem degradê no CSS publicado', () => {
     expect(r.some((c) => SEM_IMAGEM.test(c))).toBe(true);
   });
 
-  it('botão WhatsApp dentro de .loja (marrom, texto branco) tem background-image: none (DA-15)', () => {
+  // T089 (DA-13, DA-15): nos cards escuros de Lojas (--cm-cafe), o botão WhatsApp usa fundo laranja
+  // (--cm-laranja / --cm-degrade-laranja) com texto escuro (--cm-cafe ou --cm-marrom) — nunca texto claro sobre laranja.
+  it('T089 / DA-15: botão WhatsApp dentro de .loja não usa texto claro sobre laranja (nem o antigo botão marrom)', () => {
     const r = corpos(cssDoBuild(), /\.loja__contatos[^,{]*\.botao-whatsapp(?![\w-]|:)/);
-    expect(r.length, 'regra do botão marrom dentro do card de loja ausente').toBeGreaterThan(0);
-    const marrom = r.filter((c) => /background-color\s*:\s*var\(--cm-marrom\)/.test(c));
-    expect(marrom.length).toBeGreaterThan(0);
-    for (const c of marrom) {
-      expect(c, 'degradê laranja sob texto branco viola DA-15').toMatch(SEM_IMAGEM);
-      expect(c).not.toMatch(TEM_GRADIENTE);
+    for (const c of r) {
+      expect(c, 'T089: botão WhatsApp em card escuro de loja deve ser laranja, não marrom').not.toMatch(
+        /background-color\s*:\s*var\(--cm-marrom\)/,
+      );
+      expect(c, 'DA-15: nunca usar branco/linho/papel como cor de texto do botão WhatsApp laranja').not.toMatch(
+        /(?:^|[;\s])color\s*:\s*var\(--cm-(?:branco|linho|papel)\)/,
+      );
+      if (/(?:^|[;\s])color\s*:/.test(c)) {
+        expect(c, 'DA-15: texto sobre laranja deve ser --cm-cafe ou --cm-marrom').toMatch(
+          /(?:^|[;\s])color\s*:\s*var\(--cm-(?:cafe|marrom)\)/,
+        );
+      }
     }
   });
 
-  // T081 (DA-22): as seções escuras agora é só Destaques (cacau; Pagamento saiu na T086); Lojas passou a linho (clara).
-  it('seção escura (.destaques) é cacau sólido, sem degradê; o palco não tem camada escura', () => {
+  // T081 (DA-22) + T089 (DA-13): as seções escuras são Destaques e Lojas (cacau sólido, sem degradê).
+  it('seções escuras (.destaques e .lojas) são cacau sólido, sem degradê; o palco não tem camada escura', () => {
     const css = cssDoBuild();
     for (const [nome, sel] of [
       ['seção .destaques', /^\s*\.destaques\[[^\]]+\]\s*$/],
+      ['seção .lojas', /^\s*\.lojas\[[^\]]+\]\s*$/],
     ] as const) {
       const r = corpos(css, sel);
       expect(r.length, `regra ${nome} ausente`).toBeGreaterThan(0);

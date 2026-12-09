@@ -236,19 +236,63 @@ describe('T038 — Lojas: nada do Google Maps no HTML inicial (CA10)', () => {
   });
 });
 
-describe('T088 — Lojas: mapa em gaveta fechada por padrão (CA10)', () => {
+describe('T089 — Lojas: fundo cacau e mapa em modal <dialog id="mapa-loja"> (CA09, CA10, DA-13)', () => {
+  it('#lojas tem data-fundo="cacau"', () => {
+    const abertura = secao().match(/^<section\b[^>]*>/i)?.[0] ?? '';
+    expect(abertura).toMatch(/\bdata-fundo="cacau"/i);
+  });
+
+  it('existe exatamente 1 <dialog id="mapa-loja" data-mapa-modal> fechado, sem <form>, sem <iframe> nem URL do Google', () => {
+    const dialogs = [...semScripts.matchAll(/<dialog\b[^>]*\bid="mapa-loja"[^>]*>[\s\S]*?<\/dialog>/gi)];
+    expect(dialogs, '<dialog id="mapa-loja"> ausente ou duplicado no HTML publicado').toHaveLength(1);
+    const modal = dialogs[0][0];
+    const abertura = tags(modal, 'dialog')[0];
+    expect('data-mapa-modal' in abertura, 'dialog#mapa-loja deve ter data-mapa-modal').toBe(true);
+    expect(abertura['aria-labelledby']).toBe('mapa-loja-titulo');
+    expect('open' in abertura, 'dialog#mapa-loja deve nascer fechado (sem atributo open)').toBe(false);
+
+    // CA09 e CA10
+    expect(modal).not.toMatch(/<form\b/i);
+    expect(modal).not.toMatch(/<iframe\b/i);
+    expect(modal).not.toMatch(/google\.com\/maps|output=embed|maps\.googleapis|maps\.gstatic/i);
+
+    // Estrutura interna do modal
+    expect(modal, '[data-mapa-modal-titulo] com id="mapa-loja-titulo" ausente').toMatch(
+      /<[a-z][a-z0-9]*\b(?=[^>]*\bid="mapa-loja-titulo")(?=[^>]*\bdata-mapa-modal-titulo\b)[^>]*>/i,
+    );
+    expect(modal, '[data-mapa-modal-endereco] ausente').toMatch(/\bdata-mapa-modal-endereco\b/i);
+
+    const fechar = tags(modal, 'button').filter((b) => 'data-fecha-mapa' in b);
+    expect(fechar, 'botão [data-fecha-mapa] ausente').toHaveLength(1);
+    expect(fechar[0].type).toBe('button');
+
+    const quadroMatch = modal.match(/<div\b[^>]*\bdata-mapa-quadro\b[^>]*>([\s\S]*?)<\/div>/i);
+    expect(quadroMatch, '[data-mapa-quadro] ausente em dialog#mapa-loja').not.toBeNull();
+    expect(quadroMatch![1].trim(), '[data-mapa-quadro] deve nascer vazio no HTML inicial (CA10)').toBe('');
+
+    const comoChegar = tags(modal, 'a').filter((a) => 'data-mapa-modal-como-chegar' in a);
+    expect(comoChegar, 'link [data-mapa-modal-como-chegar] ausente').toHaveLength(1);
+    expect(comoChegar[0].target).toBe('_blank');
+    expect((comoChegar[0].rel ?? '').split(/\s+/)).toContain('noopener');
+  });
+
   for (const loja of LOJAS.filter((l) => !pendente(l.endereco))) {
-    it(`${loja.cidade}: [data-mapa-quadro] nasce hidden e button[data-ver-mapa] nasce com aria-expanded="false"`, () => {
+    it(`${loja.cidade}: [data-mapa-quadro] NÃO fica no card e button[data-ver-mapa] aponta para #mapa-loja`, () => {
       const c = card(loja.id);
       const quadros = tags(c, 'div').filter((d) => 'data-mapa-quadro' in d);
-      expect(quadros, `[data-mapa-quadro] ausente no card de ${loja.cidade}`).toHaveLength(1);
-      expect('hidden' in quadros[0], `[data-mapa-quadro] de ${loja.cidade} deve nascer hidden`).toBe(true);
+      expect(quadros, `[data-mapa-quadro] não deve existir dentro do card de ${loja.cidade}`).toHaveLength(0);
 
       const botoes = tags(c, 'button').filter((b) => 'data-ver-mapa' in b);
       expect(botoes).toHaveLength(1);
-      expect(botoes[0]['aria-expanded'], `button[data-ver-mapa] de ${loja.cidade} deve ter aria-expanded="false"`).toBe(
-        'false',
-      );
+      expect(botoes[0]['aria-haspopup']).toBe('dialog');
+      expect(botoes[0]['aria-controls']).toBe('mapa-loja');
+      expect(botoes[0]['data-mapa-consulta']).toBe(loja.endereco);
+      expect(botoes[0]['data-mapa-titulo']).toBe(site.rotulos.tituloMapa(loja.cidade));
+      expect(botoes[0]['data-mapa-cidade']).toBe(loja.cidade);
+      expect(botoes[0]['data-mapa-endereco']).toBe(loja.endereco);
+      if (!pendente(loja.mapa.linkComoChegar)) {
+        expect(botoes[0]['data-mapa-como-chegar']).toBe(loja.mapa.linkComoChegar);
+      }
     });
   }
 });

@@ -5,8 +5,8 @@ import { expect, test, type Page } from '@playwright/test';
 //   - com JS e sem reduced-motion: <html data-fundo-ativo>; o palco [data-anim="fundo"] aparece e as seções
 //     claras ficam transparentes; as camadas (linho, papel) mudam SÓ de opacidade pela rolagem;
 //   - o palco só alterna entre fundos CLAROS (linho e papel); não há camada escura;
-//   - seção escura (#destaques; #pagamento saiu na T086) mantém o próprio cacau sólido (mesmo com o palco ativo) e entram
-//     subindo como cortina;
+//   - seções escuras (#destaques e #lojas — T089, DA-13; #pagamento saiu na T086) mantêm o próprio cacau sólido
+//     (mesmo com o palco ativo) e entram subindo como cortina;
 //   - T083: #frete mantém o próprio laranja (fundo próprio, como as escuras);
 //   - reduced-motion e sem JS: sem data-fundo-ativo, palco display none, cada seção com sua cor sólida.
 
@@ -16,7 +16,7 @@ const PAPEL = 'rgb(250, 246, 240)';
 const CACAU = 'rgb(42, 26, 18)';
 const LARANJA = 'rgb(232, 116, 26)';
 const TRANSPARENTE = 'rgba(0, 0, 0, 0)';
-const ESCURAS = ['destaques'];
+const ESCURAS = ['destaques', 'lojas'];
 
 const PALCO = '[data-anim="fundo"]';
 const camada = (cor: string): string => `${PALCO} [data-fundo-camada="${cor}"]`;
@@ -123,7 +123,7 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     expect(falhas, falhas.join(' | ')).toEqual([]);
   });
 
-  test('#destaques tem o cacau sólido do token também com o palco ativo (sem degradê)', async ({ page }) => {
+  test('#destaques e #lojas têm o cacau sólido do token também com o palco ativo (sem degradê)', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     for (const id of ESCURAS) {
       const cor = await page.evaluate((sel) => {
@@ -135,17 +135,19 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     }
   });
 
-  test('seção escura como cortina: ao entrar, o cacau cobre a tela de baixo para cima (topo de #destaques desce até 0)', async ({ page }) => {
+  test('seções escuras como cortina: ao entrar, o cacau cobre a tela de baixo para cima (#destaques e #lojas)', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    await rolarSecaoPara(page, '#destaques', 0.5);
-    const r = await page.evaluate(() => {
-      const l = document.querySelector('#destaques')!.getBoundingClientRect();
-      const x = Math.floor(window.innerWidth / 2);
-      const noMeioBaixo = document.elementsFromPoint(x, Math.floor(window.innerHeight * 0.9)).some((e) => e.closest('#destaques'));
-      return { topo: l.top, vh: window.innerHeight, noMeioBaixo };
-    });
-    expect(r.topo).toBeGreaterThan(0);
-    expect(r.noMeioBaixo, 'abaixo do topo de #destaques deve haver conteúdo da seção cacau').toBe(true);
+    for (const sel of ['#destaques', '#lojas']) {
+      await rolarSecaoPara(page, sel, 0.5);
+      const r = await page.evaluate((s) => {
+        const l = document.querySelector(s)!.getBoundingClientRect();
+        const x = Math.floor(window.innerWidth / 2);
+        const noMeioBaixo = document.elementsFromPoint(x, Math.floor(window.innerHeight * 0.9)).some((e) => e.closest(s));
+        return { topo: l.top, vh: window.innerHeight, noMeioBaixo };
+      }, sel);
+      expect(r.topo, `${sel}: topo deve estar dentro da viewport`).toBeGreaterThan(0);
+      expect(r.noMeioBaixo, `abaixo do topo de ${sel} deve haver conteúdo da seção cacau`).toBe(true);
+    }
   });
 
   test('a troca papel ↔ linho continua: Sobre (papel) leva o papel a 1 e Parceiros (linho) o zera', async ({ page }) => {
@@ -179,7 +181,7 @@ async function verificarFundoEstatico(page: Page): Promise<void> {
   await expect(page.locator('html')).not.toHaveAttribute('data-fundo-ativo', /.*/);
   await expect(page.locator(PALCO)).toHaveCSS('display', 'none');
   const fundos = await fundoDasSecoes(page);
-  expect(fundos.lojas, '#lojas').toBe(LINHO);
+  expect(fundos.lojas, '#lojas').toBe(CACAU);
   expect(fundos.sobre, '#sobre').toBe(PAPEL);
   expect(fundos.inicio, '#inicio').toBe(PESSEGO);
   expect(fundos.destaques, '#destaques').toBe(CACAU);

@@ -44,6 +44,8 @@ export const rotulos = {
   verMapaDe: (cidade: string) => `Ver mapa da loja de ${cidade}`,
   /** Nome acessível do link "Como chegar". */
   comoChegarA: (cidade: string) => `Como chegar à loja de ${cidade}`,
+  /** Rótulo de botões de fechar modal (ex.: mapa da loja). */
+  fechar: 'Fechar',
   /** Nome acessível do <nav> do header (T030). */
   navegacaoPrincipal: 'Principal',
 } as const;

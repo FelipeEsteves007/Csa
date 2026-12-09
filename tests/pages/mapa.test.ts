@@ -37,3 +37,29 @@ describe('CA10 — nenhum Google Maps no HTML inicial', () => {
     expect(html).not.toMatch(/<link\b[^>]*href\s*=\s*["'][^"']*(maps\.google|maps\.gstatic|maps\.googleapis)/i);
   });
 });
+
+describe('T089 — modal único <dialog id="mapa-loja"> vazio no HTML inicial (CA09, CA10)', () => {
+  it('existe exatamente 1 <dialog id="mapa-loja" data-mapa-modal> com [data-mapa-quadro] vazio e sem <form>', () => {
+    const dialogs = [...marcacao.matchAll(/<dialog\b[^>]*\bid="mapa-loja"[^>]*>[\s\S]*?<\/dialog>/gi)];
+    expect(dialogs).toHaveLength(1);
+    const modal = dialogs[0][0];
+    expect(modal).toMatch(/\bdata-mapa-modal\b/i);
+    expect(modal).toMatch(/\baria-labelledby="mapa-loja-titulo"/i);
+    expect(modal).not.toMatch(/^<dialog\b[^>]*\bopen(?:\s|=|>)/i);
+    expect(modal).not.toMatch(/<form\b/i);
+    expect(modal).not.toMatch(/<iframe\b/i);
+    expect(modal).not.toMatch(/google\.com\/maps/i);
+
+    const quadro = modal.match(/<div\b[^>]*\bdata-mapa-quadro\b[^>]*>([\s\S]*?)<\/div>/i);
+    expect(quadro, '[data-mapa-quadro] ausente em dialog#mapa-loja').not.toBeNull();
+    expect(quadro![1].trim()).toBe('');
+  });
+
+  it('nenhum card <article data-loja> contém [data-mapa-quadro]', () => {
+    const cards = [...marcacao.matchAll(/<article\b[^>]*\bdata-loja="[^"]+"[\s\S]*?<\/article>/gi)];
+    expect(cards.length).toBeGreaterThan(0);
+    for (const m of cards) {
+      expect(m[0]).not.toMatch(/\bdata-mapa-quadro\b/i);
+    }
+  });
+});

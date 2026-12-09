@@ -109,13 +109,14 @@ describe('T010 / CA21 / DA-15 — contraste WCAG 2.1 calculado a partir de token
     ['branco sobre marrom (botão secundário, seção de lojas)', 'cm-branco', 'cm-marrom'],
     ['marrom sobre creme', 'cm-marrom', 'cm-creme'],
     ['marrom sobre pêssego (hero)', 'cm-marrom', 'cm-pessego'],
-    // T080 (DA-22): pares novos da referência
-    ['linho sobre café (header, footer, texto geral escuro)', 'cm-linho', 'cm-cafe'],
-    ['linho sobre cacau (seção Destaques)', 'cm-linho', 'cm-cacau'],
+    // T080 (DA-22) + T089 (DA-13): pares da referência e cards escuros de Lojas
+    ['linho sobre café (header, footer, cards de Lojas)', 'cm-linho', 'cm-cafe'],
+    ['linho sobre cacau (seções Destaques e Lojas)', 'cm-linho', 'cm-cacau'],
     ['papel sobre café', 'cm-papel', 'cm-cafe'],
-    ['laranja como TEXTO sobre café (links do footer)', 'cm-laranja', 'cm-cafe'],
+    ['laranja como TEXTO sobre café (links do footer, detalhes dos cards de Lojas)', 'cm-laranja', 'cm-cafe'],
     ['laranja como TEXTO sobre cacau', 'cm-laranja', 'cm-cacau'],
-    ['marrom sobre linho (seção Lojas)', 'cm-marrom', 'cm-linho'],
+    ['café sobre laranja (botão WhatsApp nos cards de Lojas, DA-15)', 'cm-cafe', 'cm-laranja'],
+    ['marrom sobre linho (seção Parceiros)', 'cm-marrom', 'cm-linho'],
     ['marrom sobre papel (cartões)', 'cm-marrom', 'cm-papel'],
   ];
 

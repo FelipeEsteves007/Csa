@@ -1,7 +1,7 @@
 ---
-// T037 + T088 — Mapa sob demanda em gaveta (SPEC F04, CA10, CA11; DA-16; specs/design.md §5.2).
-// Sem nada do Google no HTML: barra limpa com "Ver mapa" + "Como chegar"; a gaveta [data-mapa-quadro]
-// nasce fechada (`hidden`) e o iframe só nasce no 1º clique, criado por src/scripts/lazy-map.ts.
+// T037 + T089 — Barra de ações do mapa sob demanda (SPEC F04, CA10, CA11; DA-16; specs/design.md §5.2).
+// Sem nada do Google no HTML e sem [data-mapa-quadro] no card: o botão "Ver mapa" abre o modal único
+// <dialog id="mapa-loja" data-mapa-modal>, onde o iframe só nasce no clique via src/scripts/lazy-map.ts.
 // "Como chegar" é um link comum (funciona sem JS).
 // Endereço/link PENDENTE: a parte correspondente não aparece; sem nenhum dos dois, não renderiza nada.
 import type { CollectionEntry } from 'astro:content';
@@ -21,7 +21,7 @@ const mostrarComoChegar = temComoChegar(dados);
 
 {
   (mostrarMapa || mostrarComoChegar) && (
-    <div class="mapa" data-mapa data-mapa-loja={dados.id} data-mapa-titulo={rotulos.tituloMapa(dados.cidade)}>
+    <div class="mapa" data-mapa data-mapa-loja={dados.id}>
       <div class="mapa__barra">
         {mostrarMapa && (
           <button
@@ -29,9 +29,14 @@ const mostrarComoChegar = temComoChegar(dados);
             class="mapa__ver"
             data-ver-mapa
             data-mapa-consulta={dados.endereco}
+            data-mapa-titulo={rotulos.tituloMapa(dados.cidade)}
+            data-mapa-cidade={dados.cidade}
+            data-mapa-endereco={dados.endereco}
+            data-mapa-como-chegar={mostrarComoChegar ? dados.mapa.linkComoChegar : undefined}
+            data-mapa-como-chegar-label={mostrarComoChegar ? rotulos.comoChegarA(dados.cidade) : undefined}
+            aria-haspopup="dialog"
+            aria-controls="mapa-loja"
             aria-label={rotulos.verMapaDe(dados.cidade)}
-            aria-expanded="false"
-            aria-controls={`mapa-quadro-${dados.id}`}
           >
             <svg
               class="mapa__icone"
@@ -81,7 +86,6 @@ const mostrarComoChegar = temComoChegar(dados);
           </a>
         )}
       </div>
-      {mostrarMapa && <div class="mapa__quadro" id={`mapa-quadro-${dados.id}`} data-mapa-quadro hidden />}
       <script>
         import { iniciarMapas } from '../../scripts/lazy-map';
 
@@ -93,8 +97,7 @@ const mostrarComoChegar = temComoChegar(dados);
 
 <style>
   .mapa {
-    display: grid;
-    gap: 0.75rem;
+    display: block;
   }
 
   .mapa__barra {
@@ -104,112 +107,93 @@ const mostrarComoChegar = temComoChegar(dados);
     justify-content: space-between;
     gap: 0.5rem 0.75rem;
     padding-top: 0.875rem;
-    border-top: 1px solid color-mix(in srgb, var(--cm-marrom) 10%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--cm-linho) 12%, transparent);
   }
 
-  /* Marrom sobre linho (11,9:1); hover laranja com texto marrom (4,84:1, DA-15); aberto marrom/linho (11,9:1).
-     Sem JS o botão não faria nada: fica escondido até o script marcar. */
+  /* Card escuro (--cm-cafe): pílula cacau com texto linho (13,5:1) e pino laranja;
+     hover laranja com texto café (5,97:1, DA-15). Sem JS o botão fica escondido até o script marcar. */
   .mapa__ver {
     display: inline-flex;
     align-items: center;
     gap: 0.4375rem;
     min-height: 2.75rem;
     padding: 0.5rem 1rem;
-    border: 0;
+    border: 1px solid color-mix(in srgb, var(--cm-linho) 18%, transparent);
     border-radius: var(--cm-raio-pilula);
-    background-color: var(--cm-linho);
-    color: var(--cm-marrom);
+    background-color: var(--cm-cacau);
+    color: var(--cm-linho);
     font: inherit;
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
     transition:
       background-color 220ms ease,
+      border-color 220ms ease,
       color 220ms ease;
   }
 
   .mapa__ver:hover {
+    border-color: var(--cm-laranja);
     background-color: var(--cm-laranja);
-    color: var(--cm-marrom);
+    color: var(--cm-cafe);
   }
 
-  .mapa__ver[aria-expanded='true'] {
-    background-color: var(--cm-marrom);
-    color: var(--cm-linho);
+  .mapa__icone {
+    flex: none;
+    color: var(--cm-laranja);
+    transition: color 220ms ease;
   }
 
-  .mapa__ver[aria-expanded='true']:hover {
-    background-color: var(--cm-laranja);
-    color: var(--cm-marrom);
+  .mapa__ver:hover .mapa__icone {
+    color: var(--cm-cafe);
   }
 
   .mapa:not([data-mapa-pronto]) .mapa__ver {
     display: none;
   }
 
-  .mapa__icone,
   .mapa__seta {
     flex: none;
+    transition: transform 240ms ease;
   }
 
+  /* Laranja sobre café (5,97:1, tokens.test.ts); hover laranja-claro sobre café (8,25:1). */
   .mapa__como-chegar {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
     min-height: 2.75rem;
     padding-inline: 0.25rem;
-    color: var(--cm-marrom);
+    color: var(--cm-laranja);
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--cm-marrom) 35%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--cm-laranja) 45%, transparent);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.3em;
-    transition: text-decoration-color 200ms ease;
+    transition:
+      color 200ms ease,
+      text-decoration-color 200ms ease;
   }
 
   .mapa__como-chegar:hover {
-    text-decoration-color: var(--cm-marrom);
-  }
-
-  .mapa__seta {
-    transition: transform 240ms ease;
+    color: var(--cm-laranja-claro);
+    text-decoration-color: var(--cm-laranja-claro);
   }
 
   .mapa__como-chegar:hover .mapa__seta {
     transform: translate(2px, -2px);
   }
 
-  .mapa__quadro {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    border: 1px solid color-mix(in srgb, var(--cm-marrom) 12%, transparent);
-    border-radius: 1rem;
-    background-color: var(--cm-linho);
-  }
-
-  .mapa__quadro[hidden] {
-    display: none;
-  }
-
-  .mapa__quadro :global(iframe) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-
   .mapa__ver:focus-visible,
-  .mapa__como-chegar:focus-visible,
-  .mapa__quadro :global(iframe:focus-visible) {
-    outline: 3px solid var(--cm-marrom);
+  .mapa__como-chegar:focus-visible {
+    outline: 3px solid var(--cm-laranja);
     outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .mapa__ver,
+    .mapa__icone,
     .mapa__como-chegar,
     .mapa__seta {
       transition: none;

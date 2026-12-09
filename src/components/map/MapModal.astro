@@ -1,0 +1,257 @@
+---
+// T089 — Modal único do mapa sob demanda (SPEC F04, CA09, CA10, CA11, CA22; DA-13, DA-15, DA-16).
+// Nasce fechado e com [data-mapa-quadro] 100% vazio (zero iframe e zero URL do Google no HTML inicial).
+// Sem formulário (CA09). Aberto e preenchido no clique em "Ver mapa" por src/scripts/lazy-map.ts.
+import { rotulos } from '../../data/site';
+---
+
+<dialog id="mapa-loja" class="mapa-modal" data-mapa-modal aria-labelledby="mapa-loja-titulo">
+  <div class="mapa-modal__topo">
+    <div class="mapa-modal__cabecalho">
+      <h2 id="mapa-loja-titulo" class="mapa-modal__titulo" data-mapa-modal-titulo></h2>
+      <p class="mapa-modal__endereco" data-mapa-modal-endereco></p>
+    </div>
+    <button type="button" class="mapa-modal__fechar" data-fecha-mapa aria-label={rotulos.fechar}>
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <div class="mapa-modal__quadro" data-mapa-quadro></div>
+
+  <div class="mapa-modal__rodape">
+    <a class="mapa-modal__como-chegar" data-mapa-modal-como-chegar target="_blank" rel="noopener noreferrer" hidden>
+      <span>{rotulos.comoChegar}</span>
+      <svg
+        class="mapa-modal__seta"
+        viewBox="0 0 24 24"
+        width="15"
+        height="15"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M7 17 17 7" />
+        <path d="M8 7h9v9" />
+      </svg>
+    </a>
+  </div>
+</dialog>
+
+<style>
+  .mapa-modal {
+    margin: auto;
+    width: min(56rem, calc(100% - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--cm-linho) 16%, transparent);
+    border-radius: 1.5rem;
+    background-color: var(--cm-cafe);
+    color: var(--cm-linho);
+    box-shadow: 0 2rem 5rem -1rem color-mix(in srgb, var(--cm-cafe) 90%, transparent);
+  }
+
+  .mapa-modal[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mapa-modal::backdrop {
+    background-color: color-mix(in srgb, var(--cm-cafe) 78%, transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  .mapa-modal__topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--cm-linho) 12%, transparent);
+  }
+
+  .mapa-modal__cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .mapa-modal__titulo {
+    font-family: var(--cm-fonte-titulo);
+    font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.65rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--cm-linho);
+  }
+
+  .mapa-modal__endereco {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    color: color-mix(in srgb, var(--cm-linho) 78%, var(--cm-cafe));
+  }
+
+  .mapa-modal__endereco[hidden] {
+    display: none;
+  }
+
+  /* Fechar: linho sobre cacau (13,5:1); hover laranja com ícone café (5,97:1, DA-15). */
+  .mapa-modal__fechar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid color-mix(in srgb, var(--cm-linho) 18%, transparent);
+    border-radius: var(--cm-raio-pilula);
+    background-color: var(--cm-cacau);
+    color: var(--cm-linho);
+    cursor: pointer;
+    transition:
+      background-color 220ms ease,
+      border-color 220ms ease,
+      color 220ms ease;
+  }
+
+  .mapa-modal__fechar:hover {
+    border-color: var(--cm-laranja);
+    background-color: var(--cm-laranja);
+    color: var(--cm-cafe);
+  }
+
+  .mapa-modal__quadro {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    min-height: 16rem;
+    background-color: var(--cm-cacau);
+  }
+
+  .mapa-modal__quadro :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .mapa-modal__rodape {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--cm-linho) 12%, transparent);
+  }
+
+  /* Laranja com texto café (5,97:1, DA-15); hover laranja-claro com café (8,25:1). */
+  .mapa-modal__como-chegar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: var(--cm-raio-pilula);
+    background-color: var(--cm-laranja);
+    color: var(--cm-cafe);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 220ms ease;
+  }
+
+  .mapa-modal__como-chegar[hidden] {
+    display: none;
+  }
+
+  .mapa-modal__como-chegar:hover {
+    background-color: var(--cm-laranja-claro);
+  }
+
+  .mapa-modal__seta {
+    flex: none;
+    transition: transform 240ms ease;
+  }
+
+  .mapa-modal__como-chegar:hover .mapa-modal__seta {
+    transform: translate(2px, -2px);
+  }
+
+  .mapa-modal__fechar:focus-visible,
+  .mapa-modal__como-chegar:focus-visible,
+  .mapa-modal__quadro :global(iframe:focus-visible) {
+    outline: 3px solid var(--cm-laranja);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 40rem) {
+    .mapa-modal {
+      margin: auto 0 0;
+      width: 100%;
+      max-height: 88dvh;
+      border-right: 0;
+      border-bottom: 0;
+      border-left: 0;
+      border-radius: 1.5rem 1.5rem 0 0;
+    }
+
+    .mapa-modal__topo {
+      padding: 1rem 1.125rem;
+    }
+
+    .mapa-modal__quadro {
+      aspect-ratio: auto;
+      height: min(52dvh, 22rem);
+    }
+
+    .mapa-modal__rodape {
+      padding: 0.875rem 1.125rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mapa-modal[open] {
+      animation: mapa-modal-entrada 200ms ease-out;
+    }
+
+    @keyframes mapa-modal-entrada {
+      from {
+        opacity: 0;
+        transform: translateY(1rem);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mapa-modal__fechar,
+    .mapa-modal__como-chegar,
+    .mapa-modal__seta {
+      transition: none;
+    }
+
+    .mapa-modal__como-chegar:hover .mapa-modal__seta {
+      transform: none;
+    }
+  }
+</style>

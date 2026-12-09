@@ -5,10 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { rotulos } from '../../../src/data/site';
 import { elementos, nomeAcessivel, tokens } from '../contact/helpers';
 
-// T037 — LazyMap.astro (SPEC F04, CA10, CA11; DA-16) com os DADOS REAIS das lojas.
-// Contrato: <div data-mapa data-mapa-loja="<id>"> com
-//   - (se endereço real) <button type="button" data-ver-mapa data-mapa-consulta="<endereco>"> "Ver mapa";
+// T037 + T089 — LazyMap.astro (SPEC F04, CA10, CA11; DA-16) com os DADOS REAIS das lojas.
+// Contrato (T089): <div data-mapa data-mapa-loja="<id>"> com apenas a barra de ações:
+//   - (se endereço real) <button type="button" data-ver-mapa data-mapa-consulta="<endereco>"
+//       data-mapa-titulo="<titulo>" data-mapa-cidade="<cidade>" data-mapa-endereco="<endereco>"
+//       data-mapa-como-chegar="<link>" aria-haspopup="dialog" aria-controls="mapa-loja"> "Ver mapa";
 //   - (se link real) <a data-como-chegar href target=_blank rel="noopener noreferrer"> "Como chegar";
+//   - NÃO renderiza [data-mapa-quadro] dentro do card (o quadro fica no modal único <dialog id="mapa-loja">);
 //   - nenhum dos dois: string vazia.
 // NUNCA há iframe nem URL de embed/Google no HTML: o iframe só nasce no clique.
 // Prop `loja` = entrada da coleção ({ id, data }).
@@ -80,15 +83,22 @@ function comMapa(id: string) {
       expect(html).not.toMatch(/<img\b[^>]*\bsrc="https?:/i);
     });
 
-    it('T088: gaveta [data-mapa-quadro] nasce hidden e botão [data-ver-mapa] tem aria-expanded="false"', async () => {
+    it('T089: botão [data-ver-mapa] aponta para dialog#mapa-loja com metadados da loja e NÃO renderiza [data-mapa-quadro] no card', async () => {
       const html = await renderizar(loja);
-      const quadro = html.match(/<div\b[^>]*\bdata-mapa-quadro\b[^>]*>/i);
-      expect(quadro, '[data-mapa-quadro] ausente em LazyMap.astro').not.toBeNull();
-      expect(quadro![0], '[data-mapa-quadro] deve nascer com atributo hidden').toMatch(/\bhidden(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?(?=[\s>])/i);
+      expect(html, '[data-mapa-quadro] não deve ficar dentro de LazyMap.astro (fica no modal único)').not.toMatch(
+        /\bdata-mapa-quadro\b/i,
+      );
 
       const botoes = elementos(html).filter((e) => 'data-ver-mapa' in e.attrs);
       expect(botoes).toHaveLength(1);
-      expect(botoes[0].attrs['aria-expanded']).toBe('false');
+      const b = botoes[0];
+      expect(b.attrs['aria-haspopup']).toBe('dialog');
+      expect(b.attrs['aria-controls']).toBe('mapa-loja');
+      expect(b.attrs['data-mapa-consulta']).toBe(loja.data.endereco);
+      expect(b.attrs['data-mapa-titulo']).toBe(rotulos.tituloMapa(loja.data.cidade));
+      expect(b.attrs['data-mapa-cidade']).toBe(loja.data.cidade);
+      expect(b.attrs['data-mapa-endereco']).toBe(loja.data.endereco);
+      expect(b.attrs['data-mapa-como-chegar']).toBe(loja.data.mapa.linkComoChegar);
     });
   });
 }

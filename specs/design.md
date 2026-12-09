@@ -26,7 +26,7 @@ Valores aproximados extraídos das imagens do Instagram; ajustar quando chegar o
 | `--cm-marrom` | `#3A2318` | Texto principal, seção de lojas, botões secundários |
 | `--cm-branco` | `#FFFFFF` | Texto sobre laranja/marrom |
 
-> **Substituído pela Fase 8 (DA-22, 2026-12-07):** a aplicação abaixo é a do mockup A2. Hoje vale a página de referência aprovada (`specs/referencia/`): header/footer café, Destaques e Pagamento em cacau com texto linho, Sobre/Depoimentos em papel, Parceiros/Lojas em linho com cards papel; laranja só em pílulas/destaques com texto marrom (DA-15 mantida).
+> **Substituído pela Fase 8 (DA-22, 2026-12-07; atualizado na T089, 2026-12-09):** a aplicação abaixo é a do mockup A2. Hoje vale a página de referência aprovada (`specs/referencia/`) com o ajuste das Lojas (T089): header/footer café, Destaques e Lojas em cacau com texto linho (cards das Lojas em café com detalhes laranja), Sobre/Depoimentos em papel, Parceiros em linho com cards papel; laranja em pílulas/destaques com texto marrom/café (DA-15 mantida).
 
 Aplicação (conforme mockup A2 aprovado — histórico):
 - Menu superior em laranja com **texto marrom** (DA-15).
@@ -75,7 +75,7 @@ Ordem das seções **(proposta — em teste, ver DA-13)**:
 | 04 | **Parceiros** | Logos entram em cascata; ao focar um parceiro, seus produtos aparecem. | R2 |
 | 05 | ~~**Pagamento, entrega e montagem**~~ — **removida (T086, DA-11, 2026-12-08)**: "frete e montagem grátis" + "sempre tem descontos especiais" ficam na seção Frete (T083). | — |
 | 06 | **Depoimentos** | Cards em cascata ou carrossel. **[DA-1]** | R2 |
-| 07 | **Lojas** | Fundo linho (Fase 8); três cards arquitetônicos em arco lado a lado (T088, DA-13: cidade sobre a foto, infos com ícones, alinhamento uniforme e mapa abrindo em gaveta sob demanda ao clicar em "Ver mapa"). | R1, R3 |
+| 07 | **Lojas** | Fundo cacau escuro com detalhes em laranja (T089, DA-13); três cards modernos lado a lado em café com cantos arredondados suaves (sem arco), foto da fachada no topo com cidade sobre véu escuro, infos com ícones, botões alinhados na mesma altura e mapa abrindo em modal (`<dialog>`) sob demanda ao clicar em "Ver mapa" (sem esticar cards vizinhos). | R1, R3 |
 | — | **Rodapé** | Estático. | — |
 
 ### 2.3 Regras de movimento
@@ -116,7 +116,7 @@ Canônica no [CLAUDE.md](../CLAUDE.md#estrutura-de-pastas-canônica) (não dupli
 | M02 Layout & Navegação | `layouts/Base.astro`, `components/layout/*` |
 | M03 Seções | `components/sections/*` |
 | M04 Contato | `components/contact/*`, `scripts/whatsapp.ts` |
-| M05 Mapa | `components/map/LazyMap.astro`, `scripts/lazy-map.ts` |
+| M05 Mapa | `components/map/LazyMap.astro`, `components/map/MapModal.astro`, `scripts/lazy-map.ts` |
 | M06 Motion | `scripts/motion.ts` + atributos `data-anim` nos componentes |
 | M07 Experimento | Encerrado (T052): virou a cena 3D do Hero (`sections/Hero.astro` + `scripts/quarto-3d*.ts`) |
 | M08 Design System | `styles/tokens.css`, `components/ui/*` |
@@ -210,9 +210,10 @@ type Site = {
 - Seletor acessível: foco preso no modal, fecha com Esc e clique fora.
 
 ### 5.2 Mapa sob demanda (F04)
-1. A loja mostra imagem estática/placeholder + botão "Ver mapa" + link "Como chegar".
-2. O iframe do Google Maps só é inserido somente ao clicar em "Ver mapa" (**DA-16**, decidida: nada do Google sem ação do visitante).
-3. Sem JavaScript: o link "Como chegar" continua funcionando.
+1. Cada card de loja mostra botão "Ver mapa" (visível com JS) e link "Como chegar" (funciona sem JS).
+2. O iframe do Google Maps só é inserido dentro do modal (`<dialog id="mapa-loja">`) ao clicar em "Ver mapa" (**DA-16**, decidida: nada do Google sem ação do visitante; sem esticar os cards vizinhos).
+3. Modal acessível: foco vai para o modal, fecha com Esc, botão Fechar ou clique fora, devolve foco ao botão que abriu e pausa o Lenis enquanto aberto.
+4. Sem JavaScript: o link "Como chegar" continua funcionando.
 
 ---
 

@@ -122,7 +122,7 @@ test.describe('T040 — modo com animação: nada termina invisível', () => {
   });
 });
 
-test.describe('T040 — Lenis e o seletor de loja', () => {
+test.describe('T040 + T089 — Lenis e os modais (#seletor-loja e #mapa-loja)', () => {
   test('abrir o seletor para o Lenis (lenis-stopped); fechar com Esc volta', async ({ page }) => {
     test.skip(ehCelular(), 'verificado no desktop');
     await abrirPagina(page);
@@ -136,6 +136,28 @@ test.describe('T040 — Lenis e o seletor de loja', () => {
 
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog#seletor-loja')).not.toHaveAttribute('open', '');
+    await expect(html).not.toHaveClass(/lenis-stopped/);
+    await expect(html).toHaveClass(/(^|\s)lenis(\s|$)/);
+  });
+
+  test('T089: abrir o modal do mapa (#mapa-loja) para o Lenis (lenis-stopped); fechar com Esc volta', async ({ page }) => {
+    test.skip(ehCelular(), 'verificado no desktop');
+    await page.route(/google\.com\/maps|maps\.google|gstatic\.com|googleapis\.com/i, (route) =>
+      route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>mapa</body></html>' }),
+    );
+    await abrirPagina(page);
+    const html = page.locator('html');
+    await expect(html).toHaveClass(/(^|\s)lenis(\s|$)/);
+    await expect(html).not.toHaveClass(/lenis-stopped/);
+
+    const botao = page.locator('#lojas button[data-ver-mapa]').first();
+    await botao.scrollIntoViewIfNeeded();
+    await botao.click();
+    await expect(page.locator('dialog#mapa-loja')).toHaveAttribute('open', '');
+    await expect(html).toHaveClass(/lenis-stopped/);
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog#mapa-loja')).not.toHaveAttribute('open', '');
     await expect(html).not.toHaveClass(/lenis-stopped/);
     await expect(html).toHaveClass(/(^|\s)lenis(\s|$)/);
   });
