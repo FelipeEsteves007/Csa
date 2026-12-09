@@ -212,9 +212,47 @@ describe('T080 — rodapé no HTML publicado', () => {
     expect(f, 'link wa.me/tel: escrito à mão no rodapé').not.toMatch(/wa\.me|api\.whatsapp|href\s*=\s*["']tel:/i);
   });
 
-  it('links do rodapé são âncoras internas ou Instagram (nada de URL externa solta)', () => {
+  it('links do rodapé são âncoras internas, Instagram ou o LinkedIn da assinatura (DA-24) — nada de URL externa solta', () => {
     for (const l of elementos(rodapeHtml()).filter((e) => e.tag === 'a')) {
-      expect(String(l.attrs.href)).toMatch(/^(#[a-z0-9-]+|https:\/\/(www\.)?instagram\.com\/.+)$/);
+      expect(String(l.attrs.href)).toMatch(
+        new RegExp(`^(#[a-z0-9-]+|https://(www\\.)?instagram\\.com/.+|${LINKEDIN.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')})$`),
+      );
     }
+  });
+});
+
+// DA-24 — assinatura discreta "Feito por Felipe Esteves" no rodapé, com link para o LinkedIn em nova aba. Sem e-mail.
+const LINKEDIN = 'https://www.linkedin.com/in/felipe-esteves-c007/';
+
+describe('DA-24 — assinatura do autor no rodapé', () => {
+  const linksLinkedin = () =>
+    elementos(rodapeHtml()).filter((e) => e.tag === 'a' && e.attrs.href === LINKEDIN);
+
+  it('há exatamente um link para o LinkedIn do autor dentro do <footer>', () => {
+    expect(linksLinkedin(), `link ${LINKEDIN} ausente no rodapé`).toHaveLength(1);
+  });
+
+  it('o link do LinkedIn abre em nova aba com rel contendo noopener', () => {
+    const [l] = linksLinkedin();
+    expect(l, 'link do LinkedIn ausente').toBeDefined();
+    expect(l.attrs.target).toBe('_blank');
+    const rel = typeof l.attrs.rel === 'string' ? l.attrs.rel.toLowerCase().split(/\s+/) : [];
+    expect(rel).toContain('noopener');
+  });
+
+  it('o texto do rodapé contém "Feito por" e "Felipe Esteves"', () => {
+    const texto = textoVisivel(rodapeHtml());
+    expect(texto).toContain('Feito por');
+    expect(texto).toContain('Felipe Esteves');
+  });
+
+  it('o nome do autor é o texto do próprio link', () => {
+    const [l] = linksLinkedin();
+    expect(l, 'link do LinkedIn ausente').toBeDefined();
+    expect(l.texto).toContain('Felipe Esteves');
+  });
+
+  it('não há mailto: no rodapé (sem e-mail)', () => {
+    expect(rodapeHtml()).not.toMatch(/mailto:/i);
   });
 });

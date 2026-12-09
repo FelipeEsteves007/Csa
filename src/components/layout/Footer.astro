@@ -86,7 +86,21 @@ const ano = new Date().getFullYear();
       </div>
     </div>
     <div class="rodape__base">
-      <p>{rodape.direitos(ano)}</p>
+      <div class="rodape__legal">
+        <p>{rodape.direitos(ano)}</p>
+        <p class="rodape__assinatura">
+          {rodape.assinatura.prefixo}{' '}
+          <a
+            class="rodape__assinatura-link"
+            href={rodape.assinatura.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={rodape.assinatura.ariaLabel}
+          >
+            {rodape.assinatura.nome}
+          </a>
+        </p>
+      </div>
       <a class="rodape__topo" href="#inicio">
         <span>{rodape.voltarAoTopo}</span>
         <svg
@@ -303,6 +317,37 @@ const ano = new Date().getFullYear();
     border-top: 1px solid color-mix(in srgb, var(--cm-linho) 12%, transparent);
     color: color-mix(in srgb, var(--cm-linho) 72%, transparent);
     font-size: 0.8125rem;
+  }
+
+  .rodape__legal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+  }
+
+  /* Assinatura discreta (DA-24): linho a 72% sobre café, mesmo tom da linha de direitos. */
+  .rodape__assinatura {
+    font-size: 0.75rem;
+  }
+
+  .rodape__assinatura-link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--cm-linho) 40%, transparent);
+    text-underline-offset: 0.2em;
+  }
+
+  .rodape__assinatura-link:hover {
+    color: var(--cm-linho);
+    text-decoration-color: var(--cm-laranja);
+  }
+
+  .rodape__assinatura-link:focus-visible {
+    color: var(--cm-linho);
+    outline: 2px solid var(--cm-laranja);
+    outline-offset: 3px;
+    border-radius: 2px;
   }
 
   /* Pílula contornada em linho sobre café (14,6:1); hover/foco em laranja com texto café (5,97:1, DA-15). */

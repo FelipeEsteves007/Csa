@@ -252,4 +252,11 @@ export const rodape = {
   ariaNavegacao: 'Rodapé',
   voltarAoTopo: 'Voltar ao topo',
   direitos: (ano: number) => `© ${ano} ${seo.nomeSite}`,
+  /** Assinatura do autor (DA-24): "Feito por" + nome com link. Sem e-mail. */
+  assinatura: {
+    prefixo: 'Feito por',
+    nome: 'Felipe Esteves',
+    url: 'https://www.linkedin.com/in/felipe-esteves-c007/',
+    ariaLabel: 'Felipe Esteves no LinkedIn (abre em nova aba)',
+  },
 } as const;
