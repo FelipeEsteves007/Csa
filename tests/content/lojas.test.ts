@@ -193,11 +193,11 @@ describe('T015 · foto da fachada (CA02)', () => {
     expect(basename(p)).toMatch(/^provisorio-/);
   });
 
-  // DA-6: fotos reais do cliente (Avaré, Itaí) em src/assets/fotos/; Cerqueira César ainda provisória.
+  // DA-6: fotos reais do cliente em src/assets/fotos/ (Cerqueira César e Avaré realçadas com IA em T091).
   const FACHADA: Record<Id, string> = {
     avare: '../../assets/fotos/fachada-avare.jpg',
     itai: '../../assets/fotos/fachada-itai.jpg',
-    'cerqueira-cesar': '../../assets/provisorio/provisorio-fachada-cerqueira-cesar.jpg',
+    'cerqueira-cesar': '../../assets/fotos/fachada-cerqueira-cesar.jpg',
   };
 
   it.each(IDS)('%s: fotoFachada é a combinada (DA-6) e o arquivo existe', (id) => {
