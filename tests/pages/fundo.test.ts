@@ -9,7 +9,8 @@ import { describe, expect, it } from 'vitest';
 // T081 (DA-22, paleta nova): camadas do palco linho (base) e papel; seções escuras = cacau (fundo próprio, cortina);
 // o Hero segue pessego até a T082 (fundo próprio, fora da mistura).
 // T083: #frete = laranja (fundo próprio, fora da mistura, como as escuras).
-// T089 (DA-13): #lojas passa a cacau (cortina escura, igual a #destaques).
+// T089 (DA-13): #lojas passou a cacau; T090 (DA-13): #lojas volta a fundo CLARO (linho, pelo palco) para não colar
+// com o footer escuro; só #destaques segue cacau.
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIST_INDEX = join(RAIZ, 'dist', 'index.html');
@@ -27,7 +28,7 @@ const ESPERADO: Record<string, string> = {
   destaques: 'cacau',
   parceiros: 'linho',
   depoimentos: 'papel',
-  lojas: 'cacau',
+  lojas: 'linho',
 };
 const CORES_VALIDAS = ['linho', 'papel', 'cacau', 'pessego', 'laranja'];
 
@@ -110,7 +111,7 @@ describe('T043 — data-fundo nas seções', () => {
     for (const s of sections) expect(CORES_VALIDAS, s).toContain(attr(s, 'data-fundo'));
   });
 
-  it('as cores seguem o mapa: inicio = pessego; sobre, depoimentos = papel; parceiros = linho; destaques, lojas = cacau; frete = laranja', () => {
+  it('as cores seguem o mapa: inicio = pessego; sobre, depoimentos = papel; parceiros, lojas = linho; destaques = cacau; frete = laranja', () => {
     const ids = sections.map((s) => attr(s, 'id'));
     for (const obrigatoria of ['inicio', 'sobre', 'destaques', 'parceiros', 'lojas']) {
       expect(ids, `section#${obrigatoria} ausente`).toContain(obrigatoria);

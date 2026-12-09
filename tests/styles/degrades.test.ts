@@ -234,12 +234,13 @@ describe('T044 — degradês aplicados (Hero, fundos, destaques) e presentes no 
   });
 
   // Fundos claros: cada componente usa o token do degradê da sua cor-base.
-  // T081 (DA-22) + T089 (DA-13): fundos claros na paleta nova (papel/linho). Destaques e Lojas são cacau sólido
-  // (seções escuras, sem degradê — verificado em "estados sem degradê no CSS publicado").
+  // T081 (DA-22) + T090 (DA-13): fundos claros na paleta nova (papel/linho). Só Destaques é cacau sólido
+  // (seção escura, sem degradê — verificado em "estados sem degradê no CSS publicado"); Lojas voltou a linho (T090).
   const FUNDOS: Array<[string, string[], string[]]> = [
     ['Sobre', ['sections', 'Sobre.astro'], ['papel']],
     ['Parceiros', ['sections', 'Parceiros.astro'], ['linho']],
     ['Depoimentos', ['sections', 'Depoimentos.astro'], ['papel']],
+    ['Lojas (T090)', ['sections', 'Lojas.astro'], ['linho']],
     ['FundoPalco (camadas linho e papel)', ['layout', 'FundoPalco.astro'], ['linho', 'papel']],
   ];
   it.each(FUNDOS)('fundo claro: %s usa --cm-degrade-<cor-base>', (_nome, caminho, tokens) => {
@@ -321,13 +322,13 @@ describe('T044 / DA-15 — estados sem degradê no CSS publicado', () => {
     }
   });
 
-  // T081 (DA-22) + T089 (DA-13): as seções escuras são Destaques e Lojas (cacau sólido, sem degradê).
-  it('seções escuras (.destaques e .lojas) são cacau sólido, sem degradê; o palco não tem camada escura', () => {
+  // T081 (DA-22) + T090 (DA-13): a única seção escura é Destaques (cacau sólido, sem degradê); Lojas é clara (linho).
+  it('seção escura (.destaques) é cacau sólido, sem degradê; .lojas NÃO é mais cacau; o palco não tem camada escura', () => {
     const css = cssDoBuild();
-    for (const [nome, sel] of [
-      ['seção .destaques', /^\s*\.destaques\[[^\]]+\]\s*$/],
-      ['seção .lojas', /^\s*\.lojas\[[^\]]+\]\s*$/],
-    ] as const) {
+    for (const r of corpos(css, /^\s*\.lojas\[[^\]]+\]\s*$/)) {
+      expect(r, 'T090: .lojas não pode mais ter fundo cacau/café/marrom').not.toMatch(/background-color\s*:\s*var\(--cm-(?:cacau|cafe|marrom)\)/);
+    }
+    for (const [nome, sel] of [['seção .destaques', /^\s*\.destaques\[[^\]]+\]\s*$/]] as const) {
       const r = corpos(css, sel);
       expect(r.length, `regra ${nome} ausente`).toBeGreaterThan(0);
       expect(r.some((c) => /background-color\s*:\s*var\(--cm-cacau\)/.test(c)), `${nome}: fundo cacau sólido`).toBe(true);

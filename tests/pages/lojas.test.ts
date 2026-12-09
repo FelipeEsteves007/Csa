@@ -236,10 +236,11 @@ describe('T038 — Lojas: nada do Google Maps no HTML inicial (CA10)', () => {
   });
 });
 
-describe('T089 — Lojas: fundo cacau e mapa em modal <dialog id="mapa-loja"> (CA09, CA10, DA-13)', () => {
-  it('#lojas tem data-fundo="cacau"', () => {
+describe('T089/T090 — Lojas: fundo claro (linho) e mapa em modal <dialog id="mapa-loja"> (CA09, CA10, DA-13)', () => {
+  it('#lojas tem data-fundo="linho" (T090: fundo claro; os cards continuam escuros)', () => {
     const abertura = secao().match(/^<section\b[^>]*>/i)?.[0] ?? '';
-    expect(abertura).toMatch(/\bdata-fundo="cacau"/i);
+    expect(abertura).toMatch(/\bdata-fundo="linho"/i);
+    expect(abertura).not.toMatch(/\bdata-fundo="cacau"/i);
   });
 
   it('existe exatamente 1 <dialog id="mapa-loja" data-mapa-modal> fechado, sem <form>, sem <iframe> nem URL do Google', () => {

@@ -17,6 +17,8 @@ export type SinaisCelular = { deviceMemory?: number; hardwareConcurrency?: numbe
  * Área livre para a cena 3D (em px do palco): no computador (>= 768 px) reserva a coluna do texto das etapas
  * à esquerda + folga, para a parede do quarto nunca encostar ou cobrir o texto (T087). No celular usa margens laterais.
  * Quando `topoPalavra` > `topoHeader`, reserva também a faixa da palavra decorativa no topo (T088).
+ * No celular, `textoTopo` (topo do bloco de texto inferior) limita a base da área, para o colchão ficar
+ * centralizado entre a palavra do topo e o texto (T090); o computador ignora o campo.
  */
 export function areaLivreQuarto(entrada: {
   largura: number;
@@ -24,8 +26,9 @@ export function areaLivreQuarto(entrada: {
   textoDireita: number;
   topoHeader: number;
   topoPalavra?: number;
+  textoTopo?: number;
 }): RetanguloQuarto {
-  const { largura, altura, textoDireita, topoHeader, topoPalavra } = entrada;
+  const { largura, altura, textoDireita, topoHeader, topoPalavra, textoTopo } = entrada;
   const topoBase = typeof topoPalavra === 'number' && topoPalavra > topoHeader ? topoPalavra : topoHeader;
   if (largura >= 768) {
     const folga = Math.max(24, largura * 0.025);
@@ -37,11 +40,12 @@ export function areaLivreQuarto(entrada: {
   }
   const folga = Math.max(12, largura * 0.03);
   const y0 = Math.max(folga, topoBase + folga * 0.5);
+  const base = typeof textoTopo === 'number' && textoTopo > 0 ? Math.min(altura, textoTopo) : altura;
   return {
     x0: folga,
     x1: Math.max(folga + 80, largura - folga),
     y0,
-    y1: Math.max(y0 + 120, altura - folga),
+    y1: Math.max(y0 + 80, base - folga),
   };
 }
 
@@ -286,12 +290,19 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
       rPalavra.height > 0
         ? rPalavra.bottom - tela.top
         : topoHeader + (tela.width >= 768 ? Math.min(120, Math.max(64, tela.height * 0.13)) : 56);
+    // T090: topo do texto inferior (celular). Na abertura é o texto do Hero; nas etapas, o bloco das etapas.
+    // Cruza de um para o outro enquanto a abertura sai, para o colchão não dar salto.
+    const topoAbertura = abertura.getBoundingClientRect().top - tela.top;
+    const topoEtapas = texto && texto.height > 0 ? texto.top - tela.top : tela.height;
+    const kTexto = Math.min(1, Math.max(0, (linha.time() - 0.15) / Math.max(0.01, marcos[0] - 0.15)));
+    const textoTopo = topoAbertura + (topoEtapas - topoAbertura) * kTexto;
     return areaLivreQuarto({
       largura: tela.width,
       altura: tela.height,
       textoDireita: texto ? texto.right - tela.left : 0,
       topoHeader,
       topoPalavra: Math.max(topoHeader, topoPalavra),
+      textoTopo,
     });
   };
 

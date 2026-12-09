@@ -120,9 +120,9 @@ test.describe('T038 + T089 — lojas: estrutura, alinhamento, cantos suaves e co
     }
   });
 
-  // T089 (DA-13, DA-15): seção escura em cacau sólido (cortina, igual a Destaques), h2 em linho;
+  // T089/T090 (DA-13, DA-15): seção CLARA (linho pelo palco; T090), h2 escuro (café) para contraste AA;
   // cards escuros em café com texto em linho; botão WhatsApp em laranja com texto escuro (café/marrom).
-  test('T089: seção cacau sólido (inclusive com motion), h2 linho, cards café com texto linho e WhatsApp laranja com texto escuro (DA-15)', async ({ page }) => {
+  test('T090: seção clara (transparente com motion, palco linho), h2 café, cards café com texto linho e WhatsApp laranja com texto escuro (DA-15)', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     await expect(page.locator('html')).toHaveAttribute('data-motion', /completo|movel/);
     const [cacau, cafe, linho, laranja, marrom, branco, papel] = [
@@ -135,8 +135,10 @@ test.describe('T038 + T089 — lojas: estrutura, alinhamento, cantos suaves e co
       await corDoToken(page, '--cm-papel'),
     ];
     await page.locator(SECAO).scrollIntoViewIfNeeded();
-    await expect(page.locator(SECAO)).toHaveCSS('background-color', cacau);
-    await expect(page.locator(`${SECAO} h2`)).toHaveCSS('color', linho);
+    // com motion o fundo vem do palco (seção transparente); o fundo sólido linho é conferido nos testes reduced-motion/sem JS
+    await expect(page.locator(SECAO)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(page.locator(SECAO)).not.toHaveCSS('background-color', cacau);
+    await expect(page.locator(`${SECAO} h2`)).toHaveCSS('color', cafe);
 
     for (const loja of LOJAS) {
       const c = card(page, loja.id);
@@ -158,16 +160,16 @@ test.describe('T038 + T089 — lojas: estrutura, alinhamento, cantos suaves e co
   test.describe('fundo sólido (reduced-motion e sem JS)', () => {
     test.describe('reduced-motion', () => {
       test.use({ reducedMotion: 'reduce' });
-      test('seção em fundo cacau sólido', async ({ page }) => {
+      test('seção em fundo linho sólido (T090)', async ({ page }) => {
         await page.goto('/', { waitUntil: 'load' });
-        await expect(page.locator(SECAO)).toHaveCSS('background-color', await corDoToken(page, '--cm-cacau'));
+        await expect(page.locator(SECAO)).toHaveCSS('background-color', await corDoToken(page, '--cm-linho'));
       });
     });
     test.describe('sem JavaScript', () => {
       test.use({ javaScriptEnabled: false });
-      test('seção em fundo cacau sólido', async ({ page }) => {
+      test('seção em fundo linho sólido (T090)', async ({ page }) => {
         await page.goto('/', { waitUntil: 'load' });
-        await expect(page.locator(SECAO)).toHaveCSS('background-color', 'rgb(42, 26, 18)');
+        await expect(page.locator(SECAO)).toHaveCSS('background-color', 'rgb(239, 230, 218)');
       });
     });
   });

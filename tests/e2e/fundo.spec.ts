@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 //   - com JS e sem reduced-motion: <html data-fundo-ativo>; o palco [data-anim="fundo"] aparece e as seções
 //     claras ficam transparentes; as camadas (linho, papel) mudam SÓ de opacidade pela rolagem;
 //   - o palco só alterna entre fundos CLAROS (linho e papel); não há camada escura;
-//   - seções escuras (#destaques e #lojas — T089, DA-13; #pagamento saiu na T086) mantêm o próprio cacau sólido
+//   - seção escura (só #destaques; T090, DA-13: #lojas voltou a ser clara = linho pelo palco) mantém o próprio cacau sólido
 //     (mesmo com o palco ativo) e entram subindo como cortina;
 //   - T083: #frete mantém o próprio laranja (fundo próprio, como as escuras);
 //   - reduced-motion e sem JS: sem data-fundo-ativo, palco display none, cada seção com sua cor sólida.
@@ -16,7 +16,7 @@ const PAPEL = 'rgb(250, 246, 240)';
 const CACAU = 'rgb(42, 26, 18)';
 const LARANJA = 'rgb(232, 116, 26)';
 const TRANSPARENTE = 'rgba(0, 0, 0, 0)';
-const ESCURAS = ['destaques', 'lojas'];
+const ESCURAS = ['destaques'];
 
 const PALCO = '[data-anim="fundo"]';
 const camada = (cor: string): string => `${PALCO} [data-fundo-camada="${cor}"]`;
@@ -123,7 +123,7 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     expect(falhas, falhas.join(' | ')).toEqual([]);
   });
 
-  test('#destaques e #lojas têm o cacau sólido do token também com o palco ativo (sem degradê)', async ({ page }) => {
+  test('#destaques tem o cacau sólido do token também com o palco ativo (sem degradê)', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     for (const id of ESCURAS) {
       const cor = await page.evaluate((sel) => {
@@ -135,9 +135,9 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     }
   });
 
-  test('seções escuras como cortina: ao entrar, o cacau cobre a tela de baixo para cima (#destaques e #lojas)', async ({ page }) => {
+  test('seção escura como cortina: ao entrar, o cacau cobre a tela de baixo para cima (#destaques)', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    for (const sel of ['#destaques', '#lojas']) {
+    for (const sel of ['#destaques']) {
       await rolarSecaoPara(page, sel, 0.5);
       const r = await page.evaluate((s) => {
         const l = document.querySelector(s)!.getBoundingClientRect();
@@ -157,6 +157,14 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     await rolarSecaoPara(page, '#parceiros', 0.2);
     await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeLessThan(0.01);
     expect(await opacidade(page, 'linho')).toBeGreaterThan(0.99);
+  });
+
+  test('T090: em #lojas o palco mostra linho (camada linho ≈ 1, papel ≈ 0) e a seção é transparente — sem bloco escuro antes do footer', async ({ page }) => {
+    await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
+    await rolarSecaoPara(page, '#lojas', 0.2);
+    await expect.poll(() => opacidade(page, 'linho'), { timeout: 8000, intervals: [100, 200, 400] }).toBeGreaterThan(0.99);
+    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeLessThan(0.01);
+    expect((await fundoDasSecoes(page)).lojas).toBe(TRANSPARENTE);
   });
 
   test('a transição é reversível: ao voltar ao topo, o papel volta a ≈ 1', async ({ page }) => {
@@ -181,7 +189,7 @@ async function verificarFundoEstatico(page: Page): Promise<void> {
   await expect(page.locator('html')).not.toHaveAttribute('data-fundo-ativo', /.*/);
   await expect(page.locator(PALCO)).toHaveCSS('display', 'none');
   const fundos = await fundoDasSecoes(page);
-  expect(fundos.lojas, '#lojas').toBe(CACAU);
+  expect(fundos.lojas, '#lojas (T090: linho, não mais cacau)').toBe(LINHO);
   expect(fundos.sobre, '#sobre').toBe(PAPEL);
   expect(fundos.inicio, '#inicio').toBe(PESSEGO);
   expect(fundos.destaques, '#destaques').toBe(CACAU);

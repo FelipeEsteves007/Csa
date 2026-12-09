@@ -114,6 +114,97 @@ export function enquadrarPontosNaArea(entrada: {
   return { r: rFinal, ox, oy };
 }
 
+/* ------------------------------ Colchão: volume e transição 01 -> 02 (T090) ------------------------------ */
+const COLCHAO_W = 1.58;
+const COLCHAO_L = 1.98;
+const ALTURA_COLCHAO = 0.357;
+/** Vão entre as camadas explodidas (celular e computador). */
+const vaoCamadas = (movel: boolean): number => (movel ? 0.3 : 0.27);
+/** Afastamento (y) da camada `i` do colchão quando explode. */
+const afastamentoCamada = (i: number, explodir: number, movel: boolean): number => explodir * i * vaoCamadas(movel) * (1 + i * 0.08);
+const TOTAL_CAMADAS = 5;
+
+/**
+ * 8 cantos (coordenadas locais do colchão: origem no centro da base, y = 0 no fundo) de uma caixa que contém o
+ * colchão em qualquer giro em Y (meio-lado = raio circunscrito) e as camadas afastadas pela explosão. Usado para
+ * centralizar o colchão na área livre do celular (T090).
+ */
+export function pontosColchao(explodir: number, movel = true): THREE.Vector3[] {
+  const raio = Math.hypot(COLCHAO_W / 2, COLCHAO_L / 2);
+  const topo = ALTURA_COLCHAO + afastamentoCamada(TOTAL_CAMADAS - 1, Math.max(0, explodir), movel);
+  const pts: THREE.Vector3[] = [];
+  for (const x of [-raio, raio]) for (const y of [0, topo]) for (const z of [-raio, raio]) pts.push(new THREE.Vector3(x, y, z));
+  return pts;
+}
+
+type Ponto3 = { x: number; y: number; z: number };
+export type Caixa = { min: Ponto3; max: Ponto3 };
+
+const CAMA_X = -0.4;
+const CAMA_Z = -0.95;
+/** Base (estrutura) da cama: laje 1.66 x 0.30 x 2.04, centro local em y 0.25 (topo em 0.40). */
+const BASE_CAMA = { w: 1.66, h: 0.3, l: 2.04, y: 0.25 };
+/** Onde o colchão pousa: em cima da base da cama. */
+const CASA_COLCHAO = { x: CAMA_X, y: BASE_CAMA.y + BASE_CAMA.h / 2, z: CAMA_Z + 0.01 };
+/** Onde a etapa 01 ("Descanso") deixa o colchão (início da transição). */
+const COLCHAO_ETAPA1 = { x: 0.15, y: 1.05, z: -0.55, ry: 0.75 };
+/** Altura (fundo do colchão) em que ele paira alinhado sobre a cama antes de descer: acima da cabeceira. */
+const COLCHAO_PAIRANDO_Y = 1.55;
+/** Duração (s da linha do tempo) da transição 01 -> 02 a partir de B[1]. */
+const DURACAO_TRANSICAO = 1.35;
+/** Cama e piso sobem juntos (de baixo) neste trecho da transição (s). */
+const CAMA_ATRASO = 0.25;
+const CAMA_DURACAO = 0.55;
+const CAMA_DESVIO = { dy: -1.2, ry: 0.25 };
+/** Fases do colchão (fração da transição): vai até o alto da cama e pousa. */
+const COLCHAO_ALINHA_ATE = 0.5;
+const COLCHAO_DESCE_DE = 0.55;
+
+const limitar01 = (v: number): number => Math.min(1, Math.max(0, v));
+const trecho = (p: number, de: number, ate: number): number => limitar01((p - de) / (ate - de));
+const power2Out = (t: number): number => 1 - (1 - t) ** 2;
+const power3Out = (t: number): number => 1 - (1 - t) ** 3;
+const power2InOut = (t: number): number => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+const power3InOut = (t: number): number => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const mistura = (a: number, b: number, k: number): number => a + (b - a) * k;
+
+/** AABB de uma caixa w x l (planta) girada `ry` em Y, centrada em (cx, cz), de y0 a y1. */
+function caixaGirada(cx: number, cz: number, y0: number, y1: number, w: number, l: number, ry: number): Caixa {
+  const c = Math.abs(Math.cos(ry));
+  const s = Math.abs(Math.sin(ry));
+  const hx = (c * w + s * l) / 2;
+  const hz = (s * w + c * l) / 2;
+  return { min: { x: cx - hx, y: y0, z: cz - hz }, max: { x: cx + hx, y: y1, z: cz + hz } };
+}
+
+/**
+ * Colchão FECHADO durante a transição 01 -> 02 (`p` 0..1 do tempo): primeiro sobe e se alinha acima da cama
+ * (já girado reto), depois desce e pousa na base. Devolve a AABB mundial e o giro `ry` (a timeline usa os dois).
+ */
+export function caixaColchaoNaTransicao(p: number): Caixa & { ry: number } {
+  const a = power2InOut(trecho(p, 0, COLCHAO_ALINHA_ATE));
+  const sobe = power2Out(trecho(p, 0, COLCHAO_ALINHA_ATE));
+  const desce = power3InOut(trecho(p, COLCHAO_DESCE_DE, 1));
+  const x = mistura(COLCHAO_ETAPA1.x, CASA_COLCHAO.x, a);
+  const z = mistura(COLCHAO_ETAPA1.z, CASA_COLCHAO.z, a);
+  const ry = mistura(COLCHAO_ETAPA1.ry, 0, a);
+  const y = mistura(mistura(COLCHAO_ETAPA1.y, COLCHAO_PAIRANDO_Y, sobe), CASA_COLCHAO.y, desce);
+  return { ...caixaGirada(x, z, y, y + ALTURA_COLCHAO, COLCHAO_W, COLCHAO_L, ry), ry };
+}
+
+/**
+ * Base da cama durante a transição 01 -> 02: sobe de baixo junto com o piso (nunca cai através do colchão, que
+ * fica no alto até ela chegar). Devolve a AABB mundial da base, o giro `ry` e se a cama está visível.
+ */
+export function caixaBaseCamaNaTransicao(p: number): Caixa & { ry: number; visivel: boolean } {
+  const e = power3Out(trecho(p, CAMA_ATRASO / DURACAO_TRANSICAO, (CAMA_ATRASO + CAMA_DURACAO) / DURACAO_TRANSICAO));
+  const q = 1 - e;
+  const cy = BASE_CAMA.y + CAMA_DESVIO.dy * q;
+  const ry = CAMA_DESVIO.ry * q;
+  const caixa = caixaGirada(CAMA_X, CAMA_Z, cy - BASE_CAMA.h / 2, cy + BASE_CAMA.h / 2, BASE_CAMA.w, BASE_CAMA.l, ry);
+  return { ...caixa, ry, visivel: e > 0.0005 };
+}
+
 export type Cena = {
   definirTempo(t: number): void;
   ativar(ativa: boolean): void;
@@ -554,8 +645,8 @@ export function montarCena(o: OpcoesCena): Cena {
   }
 
   /* ------------------------------ Colchão em camadas ------------------------------ */
-  const W = 1.58;
-  const L = 1.98;
+  const W = COLCHAO_W;
+  const L = COLCHAO_L;
   const colchao = new THREE.Group();
   scene.add(colchao);
   const camadas: THREE.Group[] = [];
@@ -602,7 +693,6 @@ export function montarCena(o: OpcoesCena): Cena {
   camada(malha(RB(W, 0.04, L, 0.018), mat.conforto), 0.23, 0.04);
   camada(malha(estufar(RB(W, 0.065, L, 0.03, 5), 0.35), mat.pillowTop), 0.27, 0.065);
   camada(malha(estufar(RB(W + 0.006, 0.022, L + 0.006, 0.01, 5), 0.3), mat.tecido), 0.335, 0.022);
-  const ALTURA_COLCHAO = 0.357;
   const faixa = new THREE.Group();
   faixa.add(malha(RB(W + 0.012, 0.272, L + 0.012, 0.03), mat.faixa));
   const vivo1 = malha(RB(W + 0.022, 0.014, L + 0.022, 0.007), mat.vivo);
@@ -621,8 +711,8 @@ export function montarCena(o: OpcoesCena): Cena {
   const FZ = QUARTO_FZ;
   const WH = QUARTO_WH;
   const WT = 0.15;
-  const camaX = -0.4;
-  const camaZ = -0.95;
+  const camaX = CAMA_X;
+  const camaZ = CAMA_Z;
 
   const piso = new THREE.Group();
   quarto.add(piso);
@@ -750,8 +840,8 @@ export function montarCena(o: OpcoesCena): Cena {
   cama.position.set(camaX, 0, camaZ);
   quarto.add(cama);
   {
-    const base = malha(RB(1.66, 0.3, 2.04, 0.035), mat.estofado);
-    base.position.y = 0.25;
+    const base = malha(RB(BASE_CAMA.w, BASE_CAMA.h, BASE_CAMA.l, 0.035), mat.estofado);
+    base.position.y = BASE_CAMA.y;
     cama.add(base);
     const geoPe = new THREE.CylinderGeometry(0.025, 0.018, 0.1, 12);
     for (const [x, z] of [
@@ -782,11 +872,10 @@ export function montarCena(o: OpcoesCena): Cena {
     s.position.z = -0.05;
     cama.add(s);
   }
-  const CASA_COLCHAO = new THREE.Vector3(camaX, 0.4, camaZ + 0.01);
 
   // Roupa de cama.
   const roupa = new THREE.Group();
-  roupa.position.set(camaX, 0.4 + ALTURA_COLCHAO, camaZ);
+  roupa.position.set(camaX, CASA_COLCHAO.y + ALTURA_COLCHAO, camaZ);
   quarto.add(roupa);
   const edredom = new THREE.Group();
   roupa.add(edredom);
@@ -1084,7 +1173,7 @@ export function montarCena(o: OpcoesCena): Cena {
   };
   tapetePx.apply();
 
-  const S = { feixe: 0, mrz: -0.09, recorte: 1, explodir: 0, giro: 1, mx: 0.15, my: 1.2, mz: -0.55, mry: 0.55, mrx: 0, luz: 0 };
+  const S = { feixe: 0, mrz: -0.09, recorte: 1, explodir: 0, giro: 1, mx: COLCHAO_ETAPA1.x, my: 1.2, mz: COLCHAO_ETAPA1.z, mry: 0.55, mrx: 0, luz: 0 };
   const cam = { tx: 0.15, ty: 1.22, tz: -0.55, r: 4.7, th: 0.62, ph: 0.36, shift: 0.15 };
   if (movel) {
     cam.shift = 0;
@@ -1105,16 +1194,34 @@ export function montarCena(o: OpcoesCena): Cena {
   // abertura → 01 (colchão abre em camadas)
   tl.to(S, { giro: 0, duration: 0.6 }, 0.1);
   tl.to(LT, { hemi: 0.3, frente: 0.5, sol: 5.2, duration: 0.6 }, B[0]);
-  tl.to(S, { mry: 0.75, mrx: 0, mrz: 0, my: 1.05, duration: 0.9 }, B[0]);
+  tl.to(S, { mry: COLCHAO_ETAPA1.ry, mrx: 0, mrz: 0, my: COLCHAO_ETAPA1.y, duration: 0.9 }, B[0]);
   tl.to(S, { explodir: 1, duration: 0.9, ease: 'power3.inOut' }, B[0] + 0.05);
-  tl.to(cam, { r: 7.6, th: 0.9, ph: 0.3, ty: 1.45, tx: 0.35, shift: movel ? -0.13 : 0.1, duration: 1.0 }, B[0]);
+  tl.to(cam, { r: 7.6, th: 0.9, ph: 0.3, ty: 1.45, tx: 0.35, shift: movel ? 0 : 0.1, duration: 1.0 }, B[0]);
   // 02 estrutura (cama)
   tl.to(S, { explodir: 0, duration: 0.5, ease: 'power3.inOut' }, B[1]);
   tl.to(S, { recorte: 0, duration: 0.01 }, B[1] + 0.3);
   tl.to(LT, { hemi: 0.5, frente: 1.0, sol: 3.6, contra: 1.6, env: 0.45, exp: 1.0, duration: 0.6 }, B[1] + 0.2);
-  add(chegar(piso, { dy: -1.2, s: 0.82 }), 0.55, 'power3.out', B[1] + 0.25);
-  add(chegar(cama, { dy: 3.4, ry: 0.25 }), 0.6, 'back.out(1.15)', B[1] + 0.45);
-  tl.to(S, { mx: CASA_COLCHAO.x, my: CASA_COLCHAO.y, mz: CASA_COLCHAO.z, mry: 0, mrx: 0, duration: 0.75, ease: 'power3.inOut' }, B[1] + 0.6);
+  // T090: piso e cama sobem juntos (de baixo); o colchão sobe, alinha-se acima da cama e só então pousa nela.
+  // Cama e colchão seguem as funções puras da transição (testadas: a base nunca atravessa o colchão).
+  add(chegar(piso, { dy: CAMA_DESVIO.dy, s: 0.82 }), CAMA_DURACAO, 'power3.out', B[1] + CAMA_ATRASO);
+  const transicao = { p: 0 };
+  const aplicarCama = (): void => {
+    const b = caixaBaseCamaNaTransicao(transicao.p);
+    cama.position.set((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2 - BASE_CAMA.y, (b.min.z + b.max.z) / 2);
+    cama.rotation.y = b.ry;
+    cama.visible = b.visivel;
+  };
+  const aplicarTransicao = (): void => {
+    const c = caixaColchaoNaTransicao(transicao.p);
+    S.mx = (c.min.x + c.max.x) / 2;
+    S.my = c.min.y;
+    S.mz = (c.min.z + c.max.z) / 2;
+    S.mry = c.ry;
+    S.mrx = 0;
+    aplicarCama();
+  };
+  aplicarCama();
+  tl.to(transicao, { p: 1, duration: DURACAO_TRANSICAO, ease: 'none', onUpdate: aplicarTransicao }, B[1]);
   tl.to(cam, { r: 10.2, th: 0.78, ph: 0.4, tx: -0.2, ty: 0.75, tz: -0.75, shift: movel ? 0 : 0.14, duration: 1.1 }, B[1] + 0.15);
   // 03 abrigo (paredes e janela)
   add(crescer(paredeFundo), 0.55, 'power3.out', B[2] + 0.05);
@@ -1176,6 +1283,7 @@ export function montarCena(o: OpcoesCena): Cena {
   const camadasDeCima = [...camadas].reverse();
   const v3 = new THREE.Vector3();
   const alvoCam = new THREE.Vector3();
+  const colchaoBase = new THREE.Vector3();
   const relogio = new THREE.Clock();
   let giro = 0;
   const intro = { y: 0, ry: 0 };
@@ -1197,9 +1305,8 @@ export function montarCena(o: OpcoesCena): Cena {
       S.mrz + Math.sin(t * 0.9) * 0.02 * S.giro,
     );
     const ex = S.explodir;
-    const vao = movel ? 0.3 : 0.27;
     camadas.forEach((l, i) => {
-      l.position.y = (l.userData.base as number) + ex * i * vao * (1 + i * 0.08);
+      l.position.y = (l.userData.base as number) + afastamentoCamada(i, ex, movel);
       l.rotation.y = ex * (i - 2) * 0.035;
     });
     const op = Math.max(0, 1 - ex * 4);
@@ -1275,6 +1382,21 @@ export function montarCena(o: OpcoesCena): Cena {
         camera.lookAt(alvoCam);
         camera.setViewOffset(vw, vh, oxBase, oyBase, vw, vh);
       }
+    } else if (o.area && movel) {
+      // T090: no celular, o colchão (abertura e etapa 01) fica centralizado no espaço livre entre a palavra do
+      // topo e o texto inferior. Depois que o quarto começa a aparecer, volta aos poucos ao enquadramento do
+      // quarto (cena um pouco acima do centro, como na T087).
+      const a = o.area();
+      colchaoBase.set(S.mx, S.my, S.mz);
+      const pontos = pontosColchao(ex, movel).map((p) => p.add(colchaoBase));
+      const enq = enquadrarPontosNaArea({ camera, pontos, alvo: alvoCam, rMin: rBase, th, ph, vw, vh, area: a });
+      const kQuarto = Math.min(1, Math.max(0, (tl.time() - B[1]) / 0.7));
+      const r = enq.r + (rBase - enq.r) * kQuarto;
+      const ox = enq.ox + (-cam.shift * vw - enq.ox) * kQuarto;
+      const oy = enq.oy + (vh * 0.15 - enq.oy) * kQuarto;
+      camera.position.set(cam.tx + r * Math.cos(ph) * Math.sin(th), cam.ty + r * Math.sin(ph), cam.tz + r * Math.cos(ph) * Math.cos(th));
+      camera.lookAt(alvoCam);
+      camera.setViewOffset(vw, vh, ox, oy, vw, vh);
     } else {
       camera.position.set(
         cam.tx + rBase * Math.cos(ph) * Math.sin(th),
@@ -1282,10 +1404,7 @@ export function montarCena(o: OpcoesCena): Cena {
         cam.tz + rBase * Math.cos(ph) * Math.cos(th),
       );
       camera.lookAt(alvoCam);
-      // T087: no celular o texto fica na parte inferior da tela; desloca a cena para cima (oy > 0) para
-      // aproveitar a área livre acima do título na abertura e nas etapas, sem o colchão cobrir o texto.
-      const oyMovel = movel ? vh * (0.24 - 0.09 * Math.min(1, Math.max(0, tl.time() / B[0]))) : 0;
-      if (cam.shift || oyMovel) camera.setViewOffset(vw, vh, -cam.shift * vw, oyMovel, vw, vh);
+      if (cam.shift) camera.setViewOffset(vw, vh, -cam.shift * vw, 0, vw, vh);
       else camera.clearViewOffset();
     }
 

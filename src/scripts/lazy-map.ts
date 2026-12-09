@@ -115,15 +115,17 @@ export function iniciarMapas(root: ParentNode = document): void {
         }
 
         if (elQuadro) {
+          // Outra loja: troca o iframe inteiro (mudar o `src` de um iframe já carregado empilha o mapa
+          // anterior no histórico do navegador, e o "voltar" passaria a navegar dentro do mapa).
           let iframe = elQuadro.querySelector('iframe') as HTMLIFrameElement | null;
-          if (!iframe) {
+          if (!iframe || iframe.src !== embedUrl) {
             iframe = document.createElement('iframe') as HTMLIFrameElement;
             iframe.loading = 'lazy';
             iframe.referrerPolicy = 'no-referrer-when-downgrade';
             iframe.allowFullscreen = true;
+            iframe.src = embedUrl;
             elQuadro.replaceChildren(iframe);
           }
-          if (iframe.src !== embedUrl) iframe.src = embedUrl;
           iframe.title = titulo || cidade;
         }
 

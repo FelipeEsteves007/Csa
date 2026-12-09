@@ -1,6 +1,7 @@
 ---
 // T038 + T081 + T089 — Lojas (specs/design.md §2.2 item 07, §5.1, §5.2; SPEC CA02, CA03, CA04, CA10, CA11;
-// DA-13, DA-15, DA-22). Fundo cacau sólido (cortina escura sobre o palco, texto linho 13,5:1); 3 cards modernos
+// DA-13, DA-15, DA-22). T090: fundo claro linho (pelo palco, como Parceiros; título café) para não colar dois
+// blocos escuros com o rodapé; 3 cards modernos
 // lado a lado no desktop em café com cantos arredondados suaves (sem arco), cidade sobre véu escuro na foto,
 // infos com ícones quentes em laranja, WhatsApp laranja com texto café (5,97:1, DA-15) e mapa abrindo em modal
 // único <dialog id="mapa-loja"> sob demanda sem esticar cards vizinhos.
@@ -30,7 +31,7 @@ const itens = lojas.map((entrada) => {
 });
 ---
 
-<section id="lojas" data-fundo="cacau" class="lojas" aria-labelledby="lojas-titulo">
+<section id="lojas" data-fundo="linho" class="lojas" aria-labelledby="lojas-titulo">
   <div class="lojas__conteudo">
     <div class="lojas__cabecalho">
       <h2 id="lojas-titulo" class="lojas__titulo" data-anim="reveal-lines">
@@ -147,15 +148,14 @@ const itens = lojas.map((entrada) => {
 <MapModal />
 
 <style>
-  /* Fundo cacau sólido (sem degradê, cortina escura igual a Destaques), texto linho (13,5:1). */
+  /* T090: fundo claro linho com o degradê do linho (com o palco ativo vem dele, como Parceiros); texto café. */
   .lojas {
     --lojas-margem: clamp(1rem, 4vw, 3.5rem);
 
     padding: clamp(5rem, 14vh, 10.5rem) var(--lojas-margem) clamp(5rem, 12vh, 9.5rem);
-    border-bottom: 1px solid color-mix(in srgb, var(--cm-laranja) 22%, transparent);
-    background-color: var(--cm-cacau);
-    background-image: none;
-    color: var(--cm-linho);
+    background-color: var(--cm-linho);
+    background-image: var(--cm-degrade-linho);
+    color: var(--cm-cafe);
   }
 
   .lojas__conteudo {
@@ -182,14 +182,14 @@ const itens = lojas.map((entrada) => {
     font-weight: 300;
     line-height: 0.9;
     letter-spacing: -0.045em;
-    color: var(--cm-linho);
+    color: var(--cm-cafe);
   }
 
   .lojas__subtitulo {
     max-width: 46ch;
     font-size: 1.125rem;
     line-height: 1.65;
-    color: color-mix(in srgb, var(--cm-linho) 82%, var(--cm-cacau));
+    color: var(--cm-cafe);
   }
 
   .lojas__grade {

@@ -117,6 +117,9 @@ describe('T010 / CA21 / DA-15 — contraste WCAG 2.1 calculado a partir de token
     ['laranja como TEXTO sobre cacau', 'cm-laranja', 'cm-cacau'],
     ['café sobre laranja (botão WhatsApp nos cards de Lojas, DA-15)', 'cm-cafe', 'cm-laranja'],
     ['marrom sobre linho (seção Parceiros)', 'cm-marrom', 'cm-linho'],
+    // T090 (DA-13): título e subtítulo de Lojas em café sobre o fundo linho
+    ['café sobre linho (título de Lojas)', 'cm-cafe', 'cm-linho'],
+    ['cacau sobre linho', 'cm-cacau', 'cm-linho'],
     ['marrom sobre papel (cartões)', 'cm-marrom', 'cm-papel'],
   ];
 
