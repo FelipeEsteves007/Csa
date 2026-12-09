@@ -243,3 +243,45 @@ describe('T010 — src/styles/global.css depende dos tokens', () => {
     expect(importadoNoGlobal || importadoEmSrc, 'importe tokens.css (em global.css ou no layout)').toBe(true);
   });
 });
+
+// ---------- T088: palavra de fundo do quarto 3D usa transparent ----------
+
+describe('T088 — tokens --cm-quarto-0..5-palavra usam transparent no color-mix', () => {
+  for (let i = 0; i <= 5; i++) {
+    const nome = `cm-quarto-${i}-palavra`;
+    it(`--${nome} mistura com transparent (sem cor sólida de fundo da etapa)`, () => {
+      const css = semComentarios(lerObrigatorio(tokensPath, 'src/styles/tokens.css'));
+      const m = css.match(new RegExp(`--${nome}\\s*:\\s*([^;]+);`));
+      expect(m, `token --${nome} ausente em src/styles/tokens.css`).not.toBeNull();
+      const valor = m![1].trim();
+      expect(valor, `--${nome} deve usar color-mix(..., transparent)`).toMatch(
+        /^color-mix\([^;]*\btransparent\b[^;]*\)$/i,
+      );
+      const refs = valor.match(/var\(\s*--cm-[\w-]+\s*\)/g) ?? [];
+      expect(
+        refs,
+        `--${nome} deve combinar apenas uma cor da paleta com transparent (não duas cores sólidas): ${valor}`,
+      ).toHaveLength(1);
+    });
+  }
+});
+
+// ---------- T088: faixa escura degradê (véu) na base da foto dos cards de Lojas ----------
+
+describe('T088 — token --cm-veu-foto-loja em src/styles/tokens.css', () => {
+  it('declara --cm-veu-foto-loja em :root usando linear-gradient com cor escura da paleta (sem cor literal)', () => {
+    const css = semComentarios(lerObrigatorio(tokensPath, 'src/styles/tokens.css'));
+    const root = css.match(/:root\s*\{([^}]*)\}/);
+    expect(root, 'tokens.css deve ter um bloco :root { ... }').not.toBeNull();
+    const m = root![1].match(/--cm-veu-foto-loja\s*:\s*([^;]+);/);
+    expect(m, 'token --cm-veu-foto-loja ausente em :root de src/styles/tokens.css').not.toBeNull();
+    const valor = m![1].trim();
+    expect(valor).toMatch(/^linear-gradient\(/i);
+    expect(valor, 'deve usar cor escura da paleta (--cm-cafe, --cm-cacau ou --cm-marrom)').toMatch(
+      /var\(\s*--cm-(?:cafe|cacau|marrom)\s*\)/,
+    );
+    expect(valor, 'não pode conter cor literal hex/rgb/hsl').not.toMatch(
+      /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\s*\(/i,
+    );
+  });
+});

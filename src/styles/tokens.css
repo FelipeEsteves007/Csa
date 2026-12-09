@@ -38,6 +38,13 @@
      ponto: 11,9:1 (linho). Seções escuras (cacau) ficam sólidas, sem degradê. */
   --cm-degrade-papel: radial-gradient(ellipse at 100% 100%, var(--cm-linho) 0%, var(--cm-papel) 60%);
   --cm-degrade-linho: radial-gradient(ellipse at 0% 0%, var(--cm-papel) 0%, var(--cm-linho) 60%);
+  /* T088: véu escuro na base da foto da fachada de cada loja (contraste AA garantido para linho e laranja sobre qualquer fachada, inclusive em 2 linhas). */
+  --cm-veu-foto-loja: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--cm-cafe) 94%, transparent) 0%,
+    color-mix(in srgb, var(--cm-cafe) 82%, transparent) 58%,
+    transparent 100%
+  );
 
   /* T082 (DA-22): abertura com o quarto 3D. Paleta por etapa (0 = abertura/colchão … 5 = quarto completo), da
      referência aprovada (specs/referencia/main.js PALETTES). Os fundos trocam só por opacidade de camadas (nunca
@@ -49,27 +56,27 @@
   --cm-quarto-0-fundo: var(--cm-cafe);
   --cm-quarto-0-tinta: var(--cm-linho);
   --cm-quarto-0-suave: color-mix(in srgb, var(--cm-linho) 66%, var(--cm-cafe));
-  --cm-quarto-0-palavra: color-mix(in srgb, var(--cm-linho) 7%, var(--cm-cafe));
+  --cm-quarto-0-palavra: color-mix(in srgb, var(--cm-linho) 12%, transparent);
   --cm-quarto-1-fundo: var(--cm-marrom);
   --cm-quarto-1-tinta: var(--cm-linho);
   --cm-quarto-1-suave: color-mix(in srgb, var(--cm-linho) 70%, var(--cm-marrom));
-  --cm-quarto-1-palavra: color-mix(in srgb, var(--cm-linho) 8%, var(--cm-marrom));
+  --cm-quarto-1-palavra: color-mix(in srgb, var(--cm-linho) 13%, transparent);
   --cm-quarto-2-fundo: var(--cm-linho);
   --cm-quarto-2-tinta: var(--cm-marrom);
   --cm-quarto-2-suave: color-mix(in srgb, var(--cm-marrom) 82%, var(--cm-linho));
-  --cm-quarto-2-palavra: color-mix(in srgb, var(--cm-marrom) 8%, var(--cm-linho));
+  --cm-quarto-2-palavra: color-mix(in srgb, var(--cm-marrom) 12%, transparent);
   --cm-quarto-3-fundo: var(--cm-laranja);
   --cm-quarto-3-tinta: var(--cm-cafe);
   --cm-quarto-3-suave: var(--cm-marrom);
-  --cm-quarto-3-palavra: color-mix(in srgb, var(--cm-cafe) 10%, var(--cm-laranja));
+  --cm-quarto-3-palavra: color-mix(in srgb, var(--cm-cafe) 14%, transparent);
   --cm-quarto-4-fundo: var(--cm-cafe);
   --cm-quarto-4-tinta: var(--cm-linho);
   --cm-quarto-4-suave: color-mix(in srgb, var(--cm-linho) 66%, var(--cm-cafe));
-  --cm-quarto-4-palavra: color-mix(in srgb, var(--cm-linho) 6%, var(--cm-cafe));
+  --cm-quarto-4-palavra: color-mix(in srgb, var(--cm-linho) 12%, transparent);
   --cm-quarto-5-fundo: var(--cm-papel);
   --cm-quarto-5-tinta: var(--cm-marrom);
   --cm-quarto-5-suave: color-mix(in srgb, var(--cm-marrom) 82%, var(--cm-papel));
-  --cm-quarto-5-palavra: color-mix(in srgb, var(--cm-marrom) 6%, var(--cm-papel));
+  --cm-quarto-5-palavra: color-mix(in srgb, var(--cm-marrom) 12%, transparent);
   /* Brilho laranja atrás do colchão na abertura (some na etapa 1). */
   --cm-quarto-brilho: radial-gradient(38% 46% at 66% 50%, color-mix(in srgb, var(--cm-laranja-queimado) 20%, transparent), color-mix(in srgb, var(--cm-laranja-queimado) 5%, transparent) 55%, transparent 75%);
   --cm-quarto-brilho-movel: radial-gradient(60% 34% at 50% 40%, color-mix(in srgb, var(--cm-laranja-queimado) 22%, transparent), transparent 75%);

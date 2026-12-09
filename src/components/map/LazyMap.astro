@@ -1,9 +1,9 @@
 ---
-// T037 — Mapa sob demanda (SPEC F04, CA10, CA11; DA-16; specs/design.md §5.2).
-// Sem nada do Google no HTML: placeholder local + botão "Ver mapa"; o iframe só nasce no clique,
-// criado por src/scripts/lazy-map.ts. "Como chegar" é um link comum (funciona sem JS).
-// Endereço/link PENDENTE: a parte correspondente não aparece; sem nenhum dos dois, não renderiza nada
-// (nem o <script>, que por isso fica dentro do bloco condicional; o Astro o inclui uma vez por página).
+// T037 + T088 — Mapa sob demanda em gaveta (SPEC F04, CA10, CA11; DA-16; specs/design.md §5.2).
+// Sem nada do Google no HTML: barra limpa com "Ver mapa" + "Como chegar"; a gaveta [data-mapa-quadro]
+// nasce fechada (`hidden`) e o iframe só nasce no 1º clique, criado por src/scripts/lazy-map.ts.
+// "Como chegar" é um link comum (funciona sem JS).
+// Endereço/link PENDENTE: a parte correspondente não aparece; sem nenhum dos dois, não renderiza nada.
 import type { CollectionEntry } from 'astro:content';
 import { rotulos } from '../../data/site';
 import { temComoChegar, temMapa } from '../../scripts/lazy-map';
@@ -22,38 +22,66 @@ const mostrarComoChegar = temComoChegar(dados);
 {
   (mostrarMapa || mostrarComoChegar) && (
     <div class="mapa" data-mapa data-mapa-loja={dados.id} data-mapa-titulo={rotulos.tituloMapa(dados.cidade)}>
-      {mostrarMapa && (
-        <div class="mapa__quadro" data-mapa-quadro>
-          <svg class="mapa__placeholder" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-            <rect class="mapa__fundo" width="400" height="300" />
-            <path class="mapa__rua" d="M-10 90 L410 120 M-10 230 L410 200 M120 -10 L150 310 M290 -10 L260 310" />
-            <path class="mapa__rua mapa__rua--fina" d="M-10 160 L410 160 M60 -10 L80 310 M210 -10 L205 310 M350 -10 L330 310" />
-            <path class="mapa__pino" d="M205 95 c-22 0 -38 16 -38 37 c0 28 38 63 38 63 s38 -35 38 -63 c0 -21 -16 -37 -38 -37 z" />
-            <circle class="mapa__pino-centro" cx="205" cy="132" r="13" />
-          </svg>
+      <div class="mapa__barra">
+        {mostrarMapa && (
           <button
             type="button"
             class="mapa__ver"
             data-ver-mapa
             data-mapa-consulta={dados.endereco}
             aria-label={rotulos.verMapaDe(dados.cidade)}
+            aria-expanded="false"
+            aria-controls={`mapa-quadro-${dados.id}`}
           >
-            {rotulos.verMapa}
+            <svg
+              class="mapa__icone"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 1 1 13 0c0 5.4-6.5 11-6.5 11Z" />
+              <circle cx="12" cy="10" r="2.25" />
+            </svg>
+            <span>{rotulos.verMapa}</span>
           </button>
-        </div>
-      )}
-      {mostrarComoChegar && (
-        <a
-          class="mapa__como-chegar"
-          data-como-chegar
-          href={dados.mapa.linkComoChegar}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={rotulos.comoChegarA(dados.cidade)}
-        >
-          {rotulos.comoChegar}
-        </a>
-      )}
+        )}
+        {mostrarComoChegar && (
+          <a
+            class="mapa__como-chegar"
+            data-como-chegar
+            href={dados.mapa.linkComoChegar}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={rotulos.comoChegarA(dados.cidade)}
+          >
+            <span>{rotulos.comoChegar}</span>
+            <svg
+              class="mapa__seta"
+              viewBox="0 0 24 24"
+              width="15"
+              height="15"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M7 17 17 7" />
+              <path d="M8 7h9v9" />
+            </svg>
+          </a>
+        )}
+      </div>
+      {mostrarMapa && <div class="mapa__quadro" id={`mapa-quadro-${dados.id}`} data-mapa-quadro hidden />}
       <script>
         import { iniciarMapas } from '../../scripts/lazy-map';
 
@@ -66,48 +94,103 @@ const mostrarComoChegar = temComoChegar(dados);
 <style>
   .mapa {
     display: grid;
-    gap: var(--cm-espaco-2);
+    gap: 0.75rem;
   }
 
-  /* Mesma proporção do placeholder e do iframe: o clique não muda a altura do card. */
+  .mapa__barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid color-mix(in srgb, var(--cm-marrom) 10%, transparent);
+  }
+
+  /* Marrom sobre linho (11,9:1); hover laranja com texto marrom (4,84:1, DA-15); aberto marrom/linho (11,9:1).
+     Sem JS o botão não faria nada: fica escondido até o script marcar. */
+  .mapa__ver {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: var(--cm-raio-pilula);
+    background-color: var(--cm-linho);
+    color: var(--cm-marrom);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 220ms ease,
+      color 220ms ease;
+  }
+
+  .mapa__ver:hover {
+    background-color: var(--cm-laranja);
+    color: var(--cm-marrom);
+  }
+
+  .mapa__ver[aria-expanded='true'] {
+    background-color: var(--cm-marrom);
+    color: var(--cm-linho);
+  }
+
+  .mapa__ver[aria-expanded='true']:hover {
+    background-color: var(--cm-laranja);
+    color: var(--cm-marrom);
+  }
+
+  .mapa:not([data-mapa-pronto]) .mapa__ver {
+    display: none;
+  }
+
+  .mapa__icone,
+  .mapa__seta {
+    flex: none;
+  }
+
+  .mapa__como-chegar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
+    color: var(--cm-marrom);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--cm-marrom) 35%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .mapa__como-chegar:hover {
+    text-decoration-color: var(--cm-marrom);
+  }
+
+  .mapa__seta {
+    transition: transform 240ms ease;
+  }
+
+  .mapa__como-chegar:hover .mapa__seta {
+    transform: translate(2px, -2px);
+  }
+
   .mapa__quadro {
     position: relative;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 10;
     overflow: hidden;
-    border-radius: var(--cm-raio-card);
-    background-color: var(--cm-creme);
+    border: 1px solid color-mix(in srgb, var(--cm-marrom) 12%, transparent);
+    border-radius: 1rem;
+    background-color: var(--cm-linho);
   }
 
-  .mapa__placeholder {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .mapa__fundo {
-    fill: var(--cm-creme);
-  }
-
-  .mapa__rua {
-    fill: none;
-    stroke: var(--cm-pessego);
-    stroke-width: 14;
-    stroke-linecap: round;
-  }
-
-  .mapa__rua--fina {
-    stroke-width: 6;
-  }
-
-  .mapa__pino {
-    fill: var(--cm-laranja);
-  }
-
-  .mapa__pino-centro {
-    fill: var(--cm-creme);
+  .mapa__quadro[hidden] {
+    display: none;
   }
 
   .mapa__quadro :global(iframe) {
@@ -118,38 +201,22 @@ const mostrarComoChegar = temComoChegar(dados);
     border: 0;
   }
 
-  /* Branco só sobre marrom (DA-15). Sem JS o botão não faria nada: fica escondido até o script marcar. */
-  .mapa__ver {
-    position: relative;
-    align-self: end;
-    margin-bottom: var(--cm-espaco-2);
-    min-height: 2.75rem;
-    padding: var(--cm-espaco-1) var(--cm-espaco-3);
-    border: 0;
-    border-radius: var(--cm-raio-pilula);
-    background-color: var(--cm-marrom);
-    color: var(--cm-branco);
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .mapa:not([data-mapa-pronto]) .mapa__ver {
-    display: none;
-  }
-
-  .mapa__como-chegar {
-    justify-self: start;
-    color: var(--cm-marrom);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
   .mapa__ver:focus-visible,
   .mapa__como-chegar:focus-visible,
   .mapa__quadro :global(iframe:focus-visible) {
-    outline: 3px solid var(--cm-laranja-queimado);
+    outline: 3px solid var(--cm-marrom);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mapa__ver,
+    .mapa__como-chegar,
+    .mapa__seta {
+      transition: none;
+    }
+
+    .mapa__como-chegar:hover .mapa__seta {
+      transform: none;
+    }
   }
 </style>

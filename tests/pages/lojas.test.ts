@@ -235,3 +235,20 @@ describe('T038 — Lojas: nada do Google Maps no HTML inicial (CA10)', () => {
     expect(s).not.toMatch(/google\.com\/maps/i);
   });
 });
+
+describe('T088 — Lojas: mapa em gaveta fechada por padrão (CA10)', () => {
+  for (const loja of LOJAS.filter((l) => !pendente(l.endereco))) {
+    it(`${loja.cidade}: [data-mapa-quadro] nasce hidden e button[data-ver-mapa] nasce com aria-expanded="false"`, () => {
+      const c = card(loja.id);
+      const quadros = tags(c, 'div').filter((d) => 'data-mapa-quadro' in d);
+      expect(quadros, `[data-mapa-quadro] ausente no card de ${loja.cidade}`).toHaveLength(1);
+      expect('hidden' in quadros[0], `[data-mapa-quadro] de ${loja.cidade} deve nascer hidden`).toBe(true);
+
+      const botoes = tags(c, 'button').filter((b) => 'data-ver-mapa' in b);
+      expect(botoes).toHaveLength(1);
+      expect(botoes[0]['aria-expanded'], `button[data-ver-mapa] de ${loja.cidade} deve ter aria-expanded="false"`).toBe(
+        'false',
+      );
+    });
+  }
+});

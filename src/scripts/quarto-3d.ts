@@ -16,29 +16,53 @@ export type SinaisCelular = { deviceMemory?: number; hardwareConcurrency?: numbe
 /**
  * Área livre para a cena 3D (em px do palco): no computador (>= 768 px) reserva a coluna do texto das etapas
  * à esquerda + folga, para a parede do quarto nunca encostar ou cobrir o texto (T087). No celular usa margens laterais.
+ * Quando `topoPalavra` > `topoHeader`, reserva também a faixa da palavra decorativa no topo (T088).
  */
 export function areaLivreQuarto(entrada: {
   largura: number;
   altura: number;
   textoDireita: number;
   topoHeader: number;
+  topoPalavra?: number;
 }): RetanguloQuarto {
-  const { largura, altura, textoDireita, topoHeader } = entrada;
+  const { largura, altura, textoDireita, topoHeader, topoPalavra } = entrada;
+  const topoBase = typeof topoPalavra === 'number' && topoPalavra > topoHeader ? topoPalavra : topoHeader;
   if (largura >= 768) {
     const folga = Math.max(24, largura * 0.025);
     const x0 = Math.min(largura - 120, Math.max(folga, textoDireita + folga));
     const x1 = Math.max(x0 + 80, largura - folga);
-    const y0 = Math.max(folga, topoHeader + folga * 0.5);
+    const y0 = Math.max(folga, topoBase + folga * 0.5);
     const y1 = Math.max(y0 + 120, altura - folga);
     return { x0, x1, y0, y1 };
   }
   const folga = Math.max(12, largura * 0.03);
+  const y0 = Math.max(folga, topoBase + folga * 0.5);
   return {
     x0: folga,
     x1: Math.max(folga + 80, largura - folga),
-    y0: Math.max(folga, topoHeader + folga * 0.5),
-    y1: Math.max(topoHeader + 120, altura - folga),
+    y0,
+    y1: Math.max(y0 + 120, altura - folga),
   };
+}
+
+/**
+ * Limita a posição horizontal (`x`) e a largura máxima (`larguraMaxima`) de um rótulo das camadas do colchão
+ * para evitar corte na borda direita da tela, principalmente no celular (T088).
+ */
+export function limitarRotuloNaTela(entrada: {
+  x: number;
+  larguraTela: number;
+  margemDireita?: number;
+  larguraMinima?: number;
+}): { x: number; larguraMaxima: number } {
+  const MARGEM_ESQ = 8;
+  const margemDir = entrada.margemDireita ?? 12;
+  const larguraMin = entrada.larguraMinima ?? 100;
+  const limiteDir = Math.max(MARGEM_ESQ + 1, entrada.larguraTela - margemDir);
+  const xMax = Math.max(MARGEM_ESQ, limiteDir - larguraMin);
+  const x = Math.min(xMax, Math.max(MARGEM_ESQ, entrada.x));
+  const larguraMaxima = Math.max(1, limiteDir - x);
+  return { x, larguraMaxima };
 }
 
 /** Aparelho fraco: memória <= 2 GB, <= 2 núcleos ou economia de dados. Sinal ausente não conta. */
@@ -256,11 +280,18 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
     const tela = palco.getBoundingClientRect();
     const header = doc.querySelector('[data-header]')?.getBoundingClientRect();
     const texto = listaEtapas?.getBoundingClientRect();
+    const topoHeader = Math.max(0, (header?.bottom ?? 0) - tela.top);
+    const rPalavra = palavraEl.getBoundingClientRect();
+    const topoPalavra =
+      rPalavra.height > 0
+        ? rPalavra.bottom - tela.top
+        : topoHeader + (tela.width >= 768 ? Math.min(120, Math.max(64, tela.height * 0.13)) : 56);
     return areaLivreQuarto({
       largura: tela.width,
       altura: tela.height,
       textoDireita: texto ? texto.right - tela.left : 0,
-      topoHeader: Math.max(0, (header?.bottom ?? 0) - tela.top),
+      topoHeader,
+      topoPalavra: Math.max(topoHeader, topoPalavra),
     });
   };
 

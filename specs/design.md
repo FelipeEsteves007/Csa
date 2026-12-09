@@ -75,7 +75,7 @@ Ordem das seções **(proposta — em teste, ver DA-13)**:
 | 04 | **Parceiros** | Logos entram em cascata; ao focar um parceiro, seus produtos aparecem. | R2 |
 | 05 | ~~**Pagamento, entrega e montagem**~~ — **removida (T086, DA-11, 2026-12-08)**: "frete e montagem grátis" + "sempre tem descontos especiais" ficam na seção Frete (T083). | — |
 | 06 | **Depoimentos** | Cards em cascata ou carrossel. **[DA-1]** | R2 |
-| 07 | **Lojas** | Fundo linho (Fase 8; antes: transição para marrom); três cards de loja entram em sequência; mapa sob demanda. | R1, R3 |
+| 07 | **Lojas** | Fundo linho (Fase 8); três cards arquitetônicos em arco lado a lado (T088, DA-13: cidade sobre a foto, infos com ícones, alinhamento uniforme e mapa abrindo em gaveta sob demanda ao clicar em "Ver mapa"). | R1, R3 |
 | — | **Rodapé** | Estático. | — |
 
 ### 2.3 Regras de movimento

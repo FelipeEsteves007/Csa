@@ -79,6 +79,17 @@ function comMapa(id: string) {
       const html = await renderizar(loja);
       expect(html).not.toMatch(/<img\b[^>]*\bsrc="https?:/i);
     });
+
+    it('T088: gaveta [data-mapa-quadro] nasce hidden e botão [data-ver-mapa] tem aria-expanded="false"', async () => {
+      const html = await renderizar(loja);
+      const quadro = html.match(/<div\b[^>]*\bdata-mapa-quadro\b[^>]*>/i);
+      expect(quadro, '[data-mapa-quadro] ausente em LazyMap.astro').not.toBeNull();
+      expect(quadro![0], '[data-mapa-quadro] deve nascer com atributo hidden').toMatch(/\bhidden(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?(?=[\s>])/i);
+
+      const botoes = elementos(html).filter((e) => 'data-ver-mapa' in e.attrs);
+      expect(botoes).toHaveLength(1);
+      expect(botoes[0].attrs['aria-expanded']).toBe('false');
+    });
   });
 }
 

@@ -33,15 +33,32 @@ type Modulo = {
   celularFraco?: (s: { deviceMemory?: number; hardwareConcurrency?: number; saveData?: boolean }) => boolean;
   decidirModo?: (e: { temWebGL: boolean; reduzMovimento: boolean; celularFraco: boolean }) => '3d' | 'estatico';
   etapaDoProgresso?: (progresso: number, total: number) => number;
-  areaLivreQuarto?: (e: { largura: number; altura: number; textoDireita: number; topoHeader: number }) => {
+  areaLivreQuarto?: (e: {
+    largura: number;
+    altura: number;
+    textoDireita: number;
+    topoHeader: number;
+    topoPalavra?: number;
+  }) => {
     x0: number;
     x1: number;
     y0: number;
     y1: number;
   };
+  limitarRotuloNaTela?: (e: {
+    x: number;
+    larguraTela: number;
+    margemDireita?: number;
+    larguraMinima?: number;
+  }) => {
+    x: number;
+    larguraMaxima: number;
+  };
 };
 
-async function carregar(): Promise<Required<Modulo>> {
+type ModuloBase = Required<Omit<Modulo, 'limitarRotuloNaTela'>> & Pick<Modulo, 'limitarRotuloNaTela'>;
+
+async function carregar(): Promise<ModuloBase> {
   let mod: Modulo;
   try {
     mod = (await import('../../src/scripts/quarto-3d')) as Modulo;
@@ -52,7 +69,7 @@ async function carregar(): Promise<Required<Modulo>> {
   expect(mod.decidirModo, 'export decidirModo ausente').toBeTypeOf('function');
   expect(mod.etapaDoProgresso, 'export etapaDoProgresso ausente').toBeTypeOf('function');
   expect(mod.areaLivreQuarto, 'export areaLivreQuarto ausente').toBeTypeOf('function');
-  return mod as Required<Modulo>;
+  return mod as ModuloBase;
 }
 
 describe('T082 — decidirModo (3D só quando tudo permite)', () => {
@@ -222,6 +239,79 @@ describe('T087 — areaLivreQuarto (reserva a coluna do texto de 1024 a 1920 px)
     expect(a.x0).toBeLessThan(40);
     expect(a.x1).toBeGreaterThan(320);
     expect(a.x1).toBeLessThanOrEqual(360);
+  });
+});
+
+describe('T088 — areaLivreQuarto com topoPalavra (reserva a faixa da palavra no topo)', () => {
+  it('no desktop, quando topoPalavra > topoHeader, y0 reserva a faixa da palavra sem sobreposição', async () => {
+    const { areaLivreQuarto } = await carregar();
+    const sem = areaLivreQuarto({ largura: 1440, altura: 900, textoDireita: 440, topoHeader: 72 });
+    const com = areaLivreQuarto({ largura: 1440, altura: 900, textoDireita: 440, topoHeader: 72, topoPalavra: 220 });
+    expect(com.y0, 'y0 deve começar abaixo da palavra no topo').toBeGreaterThanOrEqual(220);
+    expect(com.y0).toBeGreaterThan(sem.y0);
+    expect(com.y1).toBeLessThan(900);
+    expect(com.y1 - com.y0, 'deve sobrar altura útil para o quarto 3D').toBeGreaterThan(400);
+  });
+
+  it('no celular (< 768 px), quando topoPalavra > topoHeader, y0 também reserva a faixa da palavra', async () => {
+    const { areaLivreQuarto } = await carregar();
+    const com = areaLivreQuarto({ largura: 360, altura: 800, textoDireita: 344, topoHeader: 72, topoPalavra: 170 });
+    expect(com.y0, 'no celular y0 também deve começar abaixo da palavra').toBeGreaterThanOrEqual(170);
+    expect(com.y1).toBeLessThan(800);
+    expect(com.y1 - com.y0).toBeGreaterThan(300);
+  });
+
+  it('quando topoPalavra é menor ou igual a topoHeader, mantém a reserva baseada no topoHeader', async () => {
+    const { areaLivreQuarto } = await carregar();
+    const sem = areaLivreQuarto({ largura: 1280, altura: 800, textoDireita: 435, topoHeader: 72 });
+    const menor = areaLivreQuarto({ largura: 1280, altura: 800, textoDireita: 435, topoHeader: 72, topoPalavra: 50 });
+    expect(menor.y0).toBe(sem.y0);
+  });
+});
+
+describe('T088 — limitarRotuloNaTela (evita corte dos rótulos das camadas na borda direita)', () => {
+  async function carregarLimitar() {
+    const mod = await carregar();
+    expect(mod.limitarRotuloNaTela, 'export limitarRotuloNaTela ausente em src/scripts/quarto-3d.ts').toBeTypeOf('function');
+    return mod.limitarRotuloNaTela!;
+  }
+
+  it('em 360 px com folga suficiente à direita, mantém x e limita larguraMaxima até a margem direita padrão (12 px)', async () => {
+    const limitarRotuloNaTela = await carregarLimitar();
+    const res = limitarRotuloNaTela({ x: 180, larguraTela: 360 });
+    expect(res.x).toBe(180);
+    expect(res.x + res.larguraMaxima).toBeLessThanOrEqual(360 - 12);
+    expect(res.larguraMaxima).toBeGreaterThanOrEqual(100);
+    expect(res.larguraMaxima).toBe(360 - 12 - 180);
+  });
+
+  it('quando x está muito perto da borda direita (ex. x = 310 em 360 px), recua x para garantir larguraMinima (100 px)', async () => {
+    const limitarRotuloNaTela = await carregarLimitar();
+    const res = limitarRotuloNaTela({ x: 310, larguraTela: 360 });
+    expect(res.x).toBeLessThan(310);
+    expect(res.x).toBeGreaterThanOrEqual(8);
+    expect(res.larguraMaxima).toBeGreaterThanOrEqual(100);
+    expect(res.x + res.larguraMaxima).toBeLessThanOrEqual(360 - 12);
+  });
+
+  it('nunca deixa x menor que 8 px mesmo se x de entrada for negativo ou tela muito estreita', async () => {
+    const limitarRotuloNaTela = await carregarLimitar();
+    const neg = limitarRotuloNaTela({ x: -20, larguraTela: 360 });
+    expect(neg.x).toBeGreaterThanOrEqual(8);
+    expect(neg.x + neg.larguraMaxima).toBeLessThanOrEqual(360 - 12);
+
+    const estreita = limitarRotuloNaTela({ x: 90, larguraTela: 110, margemDireita: 12, larguraMinima: 150 });
+    expect(estreita.x).toBeGreaterThanOrEqual(8);
+    expect(estreita.x + estreita.larguraMaxima).toBeLessThanOrEqual(110 - 12);
+    expect(estreita.larguraMaxima).toBeGreaterThan(0);
+  });
+
+  it('respeita margemDireita e larguraMinima customizados', async () => {
+    const limitarRotuloNaTela = await carregarLimitar();
+    const res = limitarRotuloNaTela({ x: 280, larguraTela: 360, margemDireita: 20, larguraMinima: 140 });
+    expect(res.x).toBe(200);
+    expect(res.larguraMaxima).toBe(140);
+    expect(res.x + res.larguraMaxima).toBeLessThanOrEqual(360 - 20);
   });
 });
 

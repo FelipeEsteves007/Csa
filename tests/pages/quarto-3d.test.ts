@@ -264,4 +264,22 @@ describe('T082 — componente: textos em site.ts e cores em tokens.css', () => {
       expect(css, `${p}: white/black por nome`).not.toMatch(/:\s*[^;]*\b(white|black)\b/i);
     }
   });
+
+  it('T088: .hero__palavra-caixa alinha a palavra no topo (align-items: flex-start, não center)', () => {
+    const heroPath = resolve(ROOT, 'src/components/sections/Hero.astro');
+    const fonte = readFileSync(heroPath, 'utf8');
+    const css = [...fonte.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
+      .map((m) => m[1])
+      .join('\n')
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+    const regras = [...css.matchAll(/([^{}]*\.hero__palavra-caixa[^{}]*)\{([^}]*)\}/g)].map((m) => m[2]);
+    expect(regras.length, 'regra CSS de .hero__palavra-caixa ausente em Hero.astro').toBeGreaterThan(0);
+    const todo = regras.join('\n');
+    expect(todo, '.hero__palavra-caixa deve alinhar no topo (align-items: flex-start)').toMatch(
+      /align-items\s*:\s*flex-start\b/i,
+    );
+    expect(todo, '.hero__palavra-caixa não pode alinhar no centro (align-items: center)').not.toMatch(
+      /align-items\s*:\s*center\b/i,
+    );
+  });
 });

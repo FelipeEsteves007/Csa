@@ -1,5 +1,5 @@
-// T037 — Mapa sob demanda (SPEC F04, CA10, CA11; DA-16: nada do Google sem clique do visitante).
-// Parte pura (URL e "tem/não tem") + `iniciarMapas`, que só roda no navegador e cria o iframe no clique.
+// T037 + T088 — Mapa sob demanda em gaveta (SPEC F04, CA10, CA11; DA-16: nada do Google sem clique do visitante).
+// Parte pura (URL e "tem/não tem") + `iniciarMapas`, que só roda no navegador e cria o iframe no 1º clique.
 
 /** true para dado vazio ou `PENDENTE: ...` (Constitution, Art. VI). */
 function pendente(valor: string): boolean {
@@ -26,20 +26,28 @@ export function temComoChegar(loja: { mapa: { linkComoChegar: string } }): boole
 }
 
 /**
- * Liga cada botão `[data-ver-mapa]` dentro de `root`. No clique, o iframe do Google Maps substitui
- * o placeholder e o botão dentro de `[data-mapa-quadro]` e recebe o foco. O título do iframe vem
- * pronto em `data-mapa-titulo` (rotulos.tituloMapa, aplicado no componente). Idempotente: chamar de
- * novo ou clicar duas vezes não cria um segundo iframe.
+ * Liga cada botão `[data-ver-mapa]` dentro de `root`. No 1º clique, cria o iframe do Google Maps
+ * dentro da gaveta `[data-mapa-quadro]`, abre a gaveta (`hidden = false`, `aria-expanded="true"`),
+ * marca `data-mapa-aberto` e move o foco para o iframe. Cliques seguintes apenas alternam a gaveta
+ * sem recriar ou recarregar o iframe. Idempotente: chamar de novo não duplica listeners.
  */
 export function iniciarMapas(root: ParentNode = document): void {
   for (const botao of root.querySelectorAll<HTMLButtonElement>('[data-ver-mapa]')) {
     const mapa = botao.closest<HTMLElement>('[data-mapa]');
-    const quadro = botao.closest<HTMLElement>('[data-mapa-quadro]');
+    const quadro = mapa?.querySelector<HTMLElement>('[data-mapa-quadro]');
     if (!mapa || !quadro || botao.hasAttribute('data-mapa-ligado')) continue;
     botao.setAttribute('data-mapa-ligado', '');
 
     botao.addEventListener('click', () => {
-      if (quadro.querySelector('iframe')) return;
+      if (quadro.querySelector('iframe')) {
+        const abrir = quadro.hidden;
+        quadro.hidden = !abrir;
+        botao.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        if (abrir) mapa.setAttribute('data-mapa-aberto', '');
+        else mapa.removeAttribute('data-mapa-aberto');
+        return;
+      }
+
       const consulta = botao.getAttribute('data-mapa-consulta') ?? '';
       const titulo = mapa.getAttribute('data-mapa-titulo') ?? '';
 
@@ -51,6 +59,9 @@ export function iniciarMapas(root: ParentNode = document): void {
       iframe.allowFullscreen = true;
 
       quadro.replaceChildren(iframe);
+      quadro.hidden = false;
+      botao.setAttribute('aria-expanded', 'true');
+      mapa.setAttribute('data-mapa-aberto', '');
       iframe.focus();
     });
   }

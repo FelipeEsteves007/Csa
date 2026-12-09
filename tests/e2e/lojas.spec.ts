@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import * as site from '../../src/data/site';
 
-// T038 — Lojas (SPEC CA02, CA03, CA04, CA10, CA11, CA14; specs/design.md §1.2, §5.1, §5.2). Desktop e Pixel 7, sobre o build.
-// Contrato do HTML: tests/pages/lojas.test.ts. Nenhuma requisição real ao Google: tudo que for do Google é
-// interceptado (aborta ou responde com página vazia), então o teste não depende de rede.
+// T038 + T081 + T088 — Lojas (SPEC CA02, CA03, CA04, CA10, CA11, CA14; DA-13, DA-15, DA-16, DA-22).
+// Desktop e Pixel 7, sobre o build. Contrato do HTML: tests/pages/lojas.test.ts.
+// Nenhuma requisição real ao Google: tudo que for do Google é interceptado (responde página vazia).
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 type LojaJson = {
@@ -52,8 +52,8 @@ async function corDoToken(page: Page, token: string): Promise<string> {
   }, token);
 }
 
-test.describe('T038 — lojas: estrutura e cores', () => {
-  test('três cards visíveis, com h3 da cidade, na ordem do JSON', async ({ page }) => {
+test.describe('T038 + T088 — lojas: estrutura, alinhamento e cores', () => {
+  test('três cards visíveis simultaneamente com h3 da cidade na ordem do JSON (lado a lado e mesma altura no desktop)', async ({ page }) => {
     expect(titulo, 'export `lojasSecao` ausente em site.ts').not.toBe('');
     await page.goto('/', { waitUntil: 'load' });
     const secao = page.locator(SECAO);
@@ -61,11 +61,30 @@ test.describe('T038 — lojas: estrutura e cores', () => {
     await expect(secao.getByRole('heading', { level: 2, name: titulo })).toBeVisible();
     const cards = secao.locator('article[data-loja]');
     await expect(cards).toHaveCount(LOJAS.length);
+
+    const caixas: Array<{ id: string; x: number; y: number; width: number; height: number }> = [];
     for (const [i, loja] of LOJAS.entries()) {
       await expect(cards.nth(i)).toHaveAttribute('data-loja', loja.id);
       await expect(cards.nth(i).getByRole('heading', { level: 3 })).toContainText(loja.cidade);
       await cards.nth(i).scrollIntoViewIfNeeded();
       await expect(cards.nth(i)).toBeVisible();
+      const box = await cards.nth(i).boundingBox();
+      expect(box, `card ${loja.id} sem boundingBox`).not.toBeNull();
+      caixas.push({ id: loja.id, ...box! });
+    }
+
+    // No desktop (>= 1024 px): 3 cards lado a lado na mesma linha e com a mesma altura.
+    const largura = page.viewportSize()?.width ?? 0;
+    if (largura >= 1024) {
+      const tops = caixas.map((c) => c.y);
+      const alturas = caixas.map((c) => c.height);
+      expect(Math.max(...tops) - Math.min(...tops), 'cards desalinhados verticalmente no desktop').toBeLessThanOrEqual(2);
+      expect(Math.max(...alturas) - Math.min(...alturas), 'cards com alturas diferentes no desktop').toBeLessThanOrEqual(2);
+      for (let i = 1; i < caixas.length; i++) {
+        expect(caixas[i].x, `card ${caixas[i].id} não está à direita do anterior`).toBeGreaterThanOrEqual(
+          caixas[i - 1].x + caixas[i - 1].width - 1,
+        );
+      }
     }
   });
 
@@ -82,17 +101,21 @@ test.describe('T038 — lojas: estrutura e cores', () => {
     }
   });
 
-  // T081 (DA-22, referência aprovada): seção linho com título marrom; cards papel com texto marrom
-  // (antes: seção marrom, título branco, cards laranja). Regra mantida: texto marrom sobre fundo claro, AA medido.
-  test('T081: título marrom; cards papel com texto marrom', async ({ page }) => {
+  // T081 + T088 (DA-22): seção linho com h2 marrom; cards papel com texto marrom (address/ul);
+  // h3 da cidade sobre a faixa escura degradê na base da foto em linho (AA sobre café).
+  test('T088: título marrom; cards papel com texto marrom e h3 em linho sobre a faixa escura da foto', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
-    const [marrom, papel] = [await corDoToken(page, '--cm-marrom'), await corDoToken(page, '--cm-papel')];
+    const [marrom, papel, linho] = [
+      await corDoToken(page, '--cm-marrom'),
+      await corDoToken(page, '--cm-papel'),
+      await corDoToken(page, '--cm-linho'),
+    ];
     await page.locator(SECAO).scrollIntoViewIfNeeded();
     await expect(page.locator(`${SECAO} h2`)).toHaveCSS('color', marrom);
     for (const loja of LOJAS) {
       await expect(card(page, loja.id)).toHaveCSS('background-color', papel);
       await expect(card(page, loja.id)).toHaveCSS('color', marrom);
-      await expect(card(page, loja.id).getByRole('heading', { level: 3 })).toHaveCSS('color', marrom);
+      await expect(card(page, loja.id).getByRole('heading', { level: 3 })).toHaveCSS('color', linho);
       await expect(card(page, loja.id).locator('address, ul').first()).toHaveCSS('color', marrom);
     }
   });
@@ -124,14 +147,17 @@ test.describe('T038 — lojas: estrutura e cores', () => {
       test.use({ reducedMotion: 'reduce' });
       test('seção em fundo linho sólido', async ({ page }) => {
         await page.goto('/', { waitUntil: 'load' });
-        await expect(page.locator(SECAO)).toHaveCSS('background-color', await page.evaluate(() => {
-          const el = document.createElement('span');
-          el.style.backgroundColor = 'var(--cm-linho)';
-          document.body.append(el);
-          const cor = getComputedStyle(el).backgroundColor;
-          el.remove();
-          return cor;
-        }));
+        await expect(page.locator(SECAO)).toHaveCSS(
+          'background-color',
+          await page.evaluate(() => {
+            const el = document.createElement('span');
+            el.style.backgroundColor = 'var(--cm-linho)';
+            document.body.append(el);
+            const cor = getComputedStyle(el).backgroundColor;
+            el.remove();
+            return cor;
+          }),
+        );
       });
     });
     test.describe('sem JavaScript', () => {
@@ -226,23 +252,31 @@ test.describe('T038 — lojas: contato (CA03, CA04)', () => {
   });
 });
 
-test.describe('T038 — lojas: mapa sob demanda (CA10, CA11, DA-16)', () => {
-  test('nenhuma requisição ao Google ao abrir a página nem ao rolar até as lojas', async ({ page }) => {
+test.describe('T038 + T088 — lojas: mapa em gaveta sob demanda (CA10, CA11, DA-16)', () => {
+  test('antes do clique: gaveta [data-mapa-quadro] oculta, zero iframes e zero requisições ao Google', async ({ page }) => {
     const vistas = await vigiarGoogle(page);
     await page.goto('/', { waitUntil: 'load' });
     await page.locator(SECAO).scrollIntoViewIfNeeded();
     await page.waitForTimeout(800);
     expect(vistas, `requisições ao Google antes do clique: ${vistas.join(', ')}`).toEqual([]);
     await expect(page.locator(`${SECAO} iframe`)).toHaveCount(0);
+    for (const loja of COM_MAPA) {
+      const c = card(page, loja.id);
+      await expect(c.locator('[data-mapa-quadro]')).toBeHidden();
+      await expect(c.locator('button[data-ver-mapa]')).toHaveAttribute('aria-expanded', 'false');
+    }
   });
 
-  test('com JS, lojas com endereço mostram "Ver mapa" e "Como chegar" (quando há link)', async ({ page }) => {
+  test('com JS, lojas com endereço mostram "Ver mapa" (aria-expanded="false") e "Como chegar"', async ({ page }) => {
     test.skip(COM_MAPA.length === 0, 'nenhuma loja com endereço real');
     await page.goto('/', { waitUntil: 'load' });
     for (const loja of COM_MAPA) {
       const c = card(page, loja.id);
       await c.scrollIntoViewIfNeeded();
-      await expect(c.getByRole('button', { name: /Ver mapa/ })).toBeVisible();
+      const botao = c.getByRole('button', { name: /Ver mapa/ });
+      await expect(botao).toBeVisible();
+      await expect(botao).toHaveAttribute('aria-expanded', 'false');
+      await expect(c.locator('[data-mapa-quadro]')).toBeHidden();
       await expect(c.locator('a[data-como-chegar]')).toBeVisible();
     }
     for (const loja of LOJAS.filter((l) => pendente(l.endereco))) {
@@ -250,19 +284,24 @@ test.describe('T038 — lojas: mapa sob demanda (CA10, CA11, DA-16)', () => {
     }
   });
 
-  test('clicar em "Ver mapa" cria um único iframe, só naquela loja, com foco; clicar de novo não duplica', async ({ page }) => {
+  test('clicar em "Ver mapa" abre a gaveta, cria um único iframe com foco (aria-expanded="true"); clicar de novo não duplica', async ({ page }) => {
     test.skip(COM_MAPA.length === 0, 'nenhuma loja com endereço real');
     const vistas = await vigiarGoogle(page);
     await page.goto('/', { waitUntil: 'load' });
     const alvo = COM_MAPA[0];
     const c = card(page, alvo.id);
     await c.scrollIntoViewIfNeeded();
-    const botao = c.getByRole('button', { name: /Ver mapa/ });
+    const botao = c.locator('button[data-ver-mapa]');
+    const quadro = c.locator('[data-mapa-quadro]');
     await expect(botao).toBeVisible();
+    await expect(botao).toHaveAttribute('aria-expanded', 'false');
+    await expect(quadro).toBeHidden();
     expect(vistas).toEqual([]);
 
     await botao.click();
 
+    await expect(quadro).toBeVisible();
+    await expect(botao).toHaveAttribute('aria-expanded', 'true');
     await expect(c.locator('iframe')).toHaveCount(1);
     await expect(page.locator(`${SECAO} iframe`)).toHaveCount(1);
     const src = (await c.locator('iframe').getAttribute('src')) ?? '';
@@ -275,14 +314,24 @@ test.describe('T038 — lojas: mapa sob demanda (CA10, CA11, DA-16)', () => {
       .poll(() => c.locator('iframe').evaluate((el) => el === document.activeElement))
       .toBe(true);
 
-    // Clique repetido (se ainda houver botão) não duplica.
-    await c.locator('[data-ver-mapa]').evaluateAll((els) => els.forEach((e) => (e as HTMLElement).click()));
-    await page.waitForTimeout(300);
+    // 2º clique recolhe a gaveta sem destruir nem duplicar o iframe; 3º clique reabre sem recarregar.
+    const requisicoesAntes = vistas.length;
+    await botao.click();
+    await expect(botao).toHaveAttribute('aria-expanded', 'false');
+    await expect(quadro).toBeHidden();
     await expect(page.locator(`${SECAO} iframe`)).toHaveCount(1);
+    expect(vistas.length, 'novo clique não deve disparar nova requisição ao Google').toBe(requisicoesAntes);
 
-    // Outras lojas continuam sem mapa carregado.
+    await botao.click();
+    await expect(botao).toHaveAttribute('aria-expanded', 'true');
+    await expect(quadro).toBeVisible();
+    await expect(page.locator(`${SECAO} iframe`)).toHaveCount(1);
+    expect(vistas.length, 'reabrir a gaveta não deve recarregar o iframe').toBe(requisicoesAntes);
+
+    // Outras lojas continuam sem mapa carregado e com gaveta fechada.
     for (const outra of LOJAS.filter((l) => l.id !== alvo.id)) {
       await expect(card(page, outra.id).locator('iframe')).toHaveCount(0);
+      await expect(card(page, outra.id).locator('[data-mapa-quadro]')).toBeHidden();
     }
   });
 
@@ -294,7 +343,8 @@ test.describe('T038 — lojas: mapa sob demanda (CA10, CA11, DA-16)', () => {
     for (const loja of COM_MAPA) {
       const c = card(page, loja.id);
       await c.scrollIntoViewIfNeeded();
-      await c.getByRole('button', { name: /Ver mapa/ }).click();
+      await c.locator('button[data-ver-mapa]').click();
+      await expect(c.locator('[data-mapa-quadro]')).toBeVisible();
       await expect(c.locator('iframe')).toHaveCount(1);
       consultas.push((await c.locator('iframe').getAttribute('src')) ?? '');
     }
@@ -303,10 +353,10 @@ test.describe('T038 — lojas: mapa sob demanda (CA10, CA11, DA-16)', () => {
   });
 });
 
-test.describe('T038 — lojas: sem JavaScript', () => {
+test.describe('T038 + T088 — lojas: sem JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
-  test('cards, endereço, horário e "Como chegar" continuam visíveis', async ({ page }) => {
+  test('todos os 3 cards, endereço, horário e "Como chegar" continuam visíveis (gaveta do mapa oculta)', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     for (const loja of LOJAS) {
       const c = card(page, loja.id);
@@ -314,7 +364,10 @@ test.describe('T038 — lojas: sem JavaScript', () => {
       await expect(c.getByRole('heading', { level: 3 })).toContainText(loja.cidade);
     }
     for (const loja of COM_MAPA) {
-      await expect(card(page, loja.id).locator('address')).toBeVisible();
+      const c = card(page, loja.id);
+      await expect(c.locator('address')).toBeVisible();
+      await expect(c.locator('a[data-como-chegar]')).toBeVisible();
+      await expect(c.locator('[data-mapa-quadro]')).toBeHidden();
     }
   });
 });

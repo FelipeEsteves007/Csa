@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { Gsap } from './motion';
+import { limitarRotuloNaTela } from './quarto-3d';
 
 export type RetanguloQuarto = { x0: number; x1: number; y0: number; y1: number };
 
@@ -1243,8 +1244,9 @@ export function montarCena(o: OpcoesCena): Cena {
       // (com folga extra à direita durante a explosão, para os rótulos das camadas caberem na tela).
       const folgaRotulos = ex > 0.02 ? Math.min(190, vw * 0.14) : 0;
       const centroLivreX = (a.x0 + Math.max(a.x0 + 160, a.x1 - folgaRotulos)) / 2;
+      const centroLivreY = (a.y0 + a.y1) / 2;
       const oxBase = -(centroLivreX - vw / 2);
-      const oyBase = 0;
+      const oyBase = -(centroLivreY - vh / 2);
 
       if (kQuarto > 0) {
         const enq = enquadrarPontosNaArea({
@@ -1298,9 +1300,17 @@ export function montarCena(o: OpcoesCena): Cena {
         const el = o.rotulos[i];
         if (!el) return;
         v3.set(W / 2 + 0.02, 0, L / 2).applyMatrix4(l.matrixWorld).project(camera);
-        const x = (v3.x * 0.5 + 0.5) * vw;
+        const xProj = (v3.x * 0.5 + 0.5) * vw + 8;
         const y = (-v3.y * 0.5 + 0.5) * vh;
-        el.style.transform = `translate(${x + 8}px, ${y - 8}px)`;
+        const { x, larguraMaxima } = limitarRotuloNaTela({
+          x: xProj,
+          larguraTela: vw,
+          margemDireita: movel ? 12 : 24,
+          larguraMinima: movel ? 100 : 180,
+        });
+        el.style.transform = `translate(${x}px, ${y - 8}px)`;
+        const maxW = `${Math.floor(larguraMaxima)}px`;
+        if (el.style.maxWidth !== maxW) el.style.maxWidth = maxW;
         el.style.opacity = String(Math.min(1, Math.max(0, (ex - 0.55 - i * 0.05) * 3)));
       });
     } else caixa.style.visibility = 'hidden';
@@ -1341,6 +1351,7 @@ export function montarCena(o: OpcoesCena): Cena {
       for (const el of o.rotulos) {
         el.style.transform = '';
         el.style.opacity = '';
+        el.style.maxWidth = '';
       }
     },
   };
