@@ -197,6 +197,15 @@
 
   /* Layout fixo: altura do header sticky (T030; T080: barra escura com símbolo de 44px) e reserva no fim da página para o FAB (T023:
      56px de botão + 16px de margem + folga) */
-  --cm-altura-header: 4.5rem;
+  --cm-altura-barra: 4.5rem;
+  /* T092 (DA-25): faixa "Entrega e montagem grátis" sob a barra, só abaixo de 900px (no desktop o item fica no menu). */
+  --cm-altura-faixa: 2.25rem;
+  --cm-altura-header: calc(var(--cm-altura-barra) + var(--cm-altura-faixa));
   --cm-reserva-fab: 6rem;
+}
+
+@media (min-width: 56.25rem) {
+  :root {
+    --cm-altura-faixa: 0rem;
+  }
 }

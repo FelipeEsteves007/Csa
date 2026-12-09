@@ -10,7 +10,7 @@ import * as site from '../../src/data/site';
 // Contrato (src/components/layout/Footer.astro, em src/pages/index.astro DEPOIS do </main>):
 //   - exatamente um <footer data-footer>, fora do <main>;
 //   - marca: <a href="#inicio"> com símbolo PEQUENO (<img> com width <= 64) + nome da empresa; SEM slogan;
-//   - <nav aria-label="..."> próprio (não "Principal") com SÓ Destaques (#destaques) e Lojas (#lojas);
+//   - <nav aria-label="..."> próprio (não "Principal") com SÓ Entrega e montagem grátis (#frete), Destaques e Lojas;
 //   - uma coluna por loja, `[data-footer-loja]`, na ordem de `ordem` (src/content/lojas): título (h3/h4) com a
 //     cidade; endereço só se existir de verdade (nunca PENDENTE, nunca texto inventado como "Inauguração em breve");
 //   - linha de base: "© <ano> Casa Móveis e Colchões" e link "Voltar ao topo" (#inicio);
@@ -134,10 +134,10 @@ describe('T080 — rodapé no HTML publicado', () => {
     expect(rodapeHtml(), 'sem citação/slogan em destaque').not.toMatch(/<blockquote\b/i);
   });
 
-  it('nav próprio (aria-label diferente de "Principal") com SÓ Destaques e Lojas, na ordem', () => {
+  it('nav próprio (aria-label diferente de "Principal") com SÓ Entrega e montagem grátis, Destaques e Lojas, na ordem (T092)', () => {
     const links = elementos(navDoRodape()).filter((e) => e.tag === 'a');
-    expect(links.map((l) => l.attrs.href)).toEqual(['#destaques', '#lojas']);
-    expect(links.map((l) => l.texto)).toEqual(['Destaques', 'Lojas']);
+    expect(links.map((l) => l.attrs.href)).toEqual(['#frete', '#destaques', '#lojas']);
+    expect(links.map((l) => l.texto)).toEqual(['Entrega e montagem grátis', 'Destaques', 'Lojas']);
   });
 
   it('uma coluna [data-footer-loja] por loja, na ordem da coleção, com a cidade como título', () => {

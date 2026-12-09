@@ -85,12 +85,11 @@ function coletarStrings(valor: unknown, saida: string[] = []): string[] {
   return saida;
 }
 
-describe('src/data/site.ts — sobre (T014, DA-11)', () => {
-  it('exporta `sobre` como texto não vazio (PENDENTE permitido)', async () => {
-    const { sobre } = await carregarSite();
-    expect(sobre, 'export `sobre` ausente').toBeDefined();
-    expect(typeof sobre).toBe('string');
-    expect((sobre as string).trim()).not.toBe('');
+describe('src/data/site.ts — sem textos da seção Sobre (T092, DA-11)', () => {
+  it('não exporta mais `sobre` nem `sobreSecao`', async () => {
+    const site = await carregarSite();
+    expect(site).not.toHaveProperty('sobre');
+    expect(site).not.toHaveProperty('sobreSecao');
   });
 });
 
@@ -164,11 +163,12 @@ describe('src/data/site.ts — nenhum preço no módulo (Constitution / CA06)', 
   });
 });
 
-// T030/T080 — navegação do header e do rodapé (DA-22: só Destaques e Lojas).
+// T030/T080/T092 — navegação do header e do rodapé (DA-22, DA-25).
 // Contrato: `navegacao` é uma lista readonly de { rotulo, ancora }, nesta ordem.
 
-// T080 (DA-22): o menu ficou só com Destaques e Lojas (referência aprovada).
+// T092 (DA-25): Entrega e montagem grátis, Destaques e Lojas — na ordem da página.
 const NAVEGACAO_ESPERADA = [
+  { rotulo: 'Entrega e montagem grátis', ancora: '#frete' },
   { rotulo: 'Destaques', ancora: '#destaques' },
   { rotulo: 'Lojas', ancora: '#lojas' },
 ];
@@ -178,7 +178,7 @@ describe('src/data/site.ts — navegacao (T030)', () => {
     return ((await import('../../src/data/site.ts')) as { navegacao?: unknown }).navegacao;
   }
 
-  it('exporta `navegacao` com os itens e a ordem (T080: só Destaques e Lojas)', async () => {
+  it('exporta `navegacao` com os itens e a ordem (T092: frete, Destaques e Lojas)', async () => {
     const navegacao = await carregarNavegacao();
     expect(navegacao, 'export `navegacao` ausente').toBeDefined();
     expect(Array.isArray(navegacao), '`navegacao` deve ser um array').toBe(true);

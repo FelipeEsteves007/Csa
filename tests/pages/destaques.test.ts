@@ -92,12 +92,13 @@ describe('T033 — destaques: estrutura (CA01)', () => {
     expect(main![1]).toMatch(/<section\b[^>]*\bid\s*=\s*["']destaques["']/i);
   });
 
-  // T083: a seção "Frete e montagem grátis" (#frete) entra entre Sobre e Destaques.
-  it('vem depois de #sobre, só com #frete entre elas', () => {
+  // T083 + T092: Hero → Frete → Destaques (a Sobre saiu — DA-11).
+  it('vem logo depois de #frete, que vem logo depois do Hero (#inicio)', () => {
     const ids = [...semScripts.matchAll(/<section\b([^>]*)>/gi)].map((m) => lerAtributos(m[1]).id);
-    const i = ids.indexOf('sobre');
-    expect(i, '#sobre ausente').toBeGreaterThanOrEqual(0);
-    expect(ids.slice(i + 1, i + 3), 'depois de Sobre: #frete e então #destaques').toEqual(['frete', 'destaques']);
+    const i = ids.indexOf('inicio');
+    expect(i, '#inicio ausente').toBeGreaterThanOrEqual(0);
+    expect(ids.slice(i + 1, i + 3), 'depois do Hero: #frete e então #destaques').toEqual(['frete', 'destaques']);
+    expect(ids, 'a seção Sobre saiu (T092)').not.toContain('sobre');
   });
 
   it('rotulada: aria-labelledby="destaques-titulo" e um único <h2 id="destaques-titulo"> com o título de site.ts', () => {

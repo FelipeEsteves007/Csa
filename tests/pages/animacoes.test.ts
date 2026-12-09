@@ -27,9 +27,11 @@ describe('T041 — data-anim em dist/index.html', () => {
     }
   });
 
-  it('todos os tipos (incluindo horizontal, T042) estão em uso', () => {
+  // T092: parallax só existia na foto da Sobre (removida); o motion continua aceitando o tipo.
+  const EM_USO = CONHECIDOS.filter((t) => t !== 'parallax');
+  it('os tipos em uso (incluindo horizontal, T042) aparecem na página', () => {
     const usados = new Set(tags.map((t) => t.match(/\sdata-anim\s*=\s*"([^"]*)"/i)?.[1]));
-    for (const tipo of CONHECIDOS) expect(usados.has(tipo), tipo).toBe(true);
+    for (const tipo of EM_USO) expect(usados.has(tipo), tipo).toBe(true);
   });
 
   it('nenhum [data-anim] com opacity:0, visibility:hidden ou hidden inline', () => {

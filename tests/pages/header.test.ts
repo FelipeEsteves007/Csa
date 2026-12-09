@@ -10,7 +10,9 @@ import { elementos } from '../components/contact/helpers';
 //   - um único <header data-header>;
 //   - marca: <a href="#inicio"> com o símbolo (<img>) e o nome em duas linhas "Casa Móveis" / "e Colchões";
 //     nome acessível contém "Casa Móveis e Colchões";
-//   - <nav aria-label="Principal"> com SÓ dois links, nesta ordem: Destaques (#destaques) e Lojas (#lojas);
+//   - <nav aria-label="Principal"> com SÓ três links, nesta ordem: Entrega e montagem grátis (#frete), Destaques
+//     (#destaques) e Lojas (#lojas) (T092, DA-25);
+//   - faixa <a class="cabecalho__faixa" href="#frete"> "Entrega e montagem grátis" fora do nav (só aparece < 900px);
 //   - botão "Fale com a loja": <a href="#lojas"> (pílula laranja, texto marrom) FORA do <nav>, funciona sem JS;
 //   - SEM menu compacto: nenhum <button data-menu-toggle>, nenhum "Menu" (abaixo de 900px o nav some e ficam
 //     logo + botão — comportamento em tests/e2e/header.spec.ts).
@@ -19,8 +21,9 @@ import { elementos } from '../components/contact/helpers';
 const html = readFileSync(fileURLToPath(new URL('../../dist/index.html', import.meta.url)), 'utf8');
 const semScripts = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
 
-/** T080: o menu tem só estes dois links (referência aprovada, DA-22). */
+/** T092 (DA-25): o menu tem só estes três links. */
 const NAVEGACAO = [
+  { rotulo: 'Entrega e montagem grátis', ancora: '#frete' },
   { rotulo: 'Destaques', ancora: '#destaques' },
   { rotulo: 'Lojas', ancora: '#lojas' },
 ];
@@ -82,10 +85,18 @@ describe('T080 — header no HTML publicado', () => {
     expect(header(), 'o <main> não pode estar dentro do header').not.toMatch(/<main\b/i);
   });
 
-  it('o nav "Principal" tem SÓ Destaques e Lojas, nesta ordem (DA-22)', () => {
+  it('o nav "Principal" tem SÓ Entrega e montagem grátis, Destaques e Lojas, nesta ordem (DA-25)', () => {
     const links = elementos(nav()).filter((e) => e.tag === 'a');
     expect(links.map((l) => l.attrs.href)).toEqual(NAVEGACAO.map((i) => i.ancora));
     expect(links.map((l) => l.texto)).toEqual(NAVEGACAO.map((i) => i.rotulo));
+  });
+
+  it('a faixa do celular "Entrega e montagem grátis" leva a #frete e fica fora do nav (T092)', () => {
+    const faixa = elementos(header()).filter((e) => e.tag === 'a' && /\bcabecalho__faixa\b/.test(String(e.attrs.class ?? '')));
+    expect(faixa, 'faixa ausente').toHaveLength(1);
+    expect(faixa[0].attrs.href).toBe('#frete');
+    expect(faixa[0].texto).toBe('Entrega e montagem grátis');
+    expect(nav(), 'a faixa não pode estar dentro do nav').not.toMatch(/cabecalho__faixa/);
   });
 
   it('o header não aponta para as seções que saíram do menu (#sobre, #parceiros, #depoimentos; #pagamento não existe mais)', () => {

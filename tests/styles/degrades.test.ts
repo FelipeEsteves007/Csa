@@ -237,7 +237,6 @@ describe('T044 — degradês aplicados (Hero, fundos, destaques) e presentes no 
   // T081 (DA-22) + T090 (DA-13): fundos claros na paleta nova (papel/linho). Só Destaques é cacau sólido
   // (seção escura, sem degradê — verificado em "estados sem degradê no CSS publicado"); Lojas voltou a linho (T090).
   const FUNDOS: Array<[string, string[], string[]]> = [
-    ['Sobre', ['sections', 'Sobre.astro'], ['papel']],
     ['Parceiros', ['sections', 'Parceiros.astro'], ['linho']],
     ['Depoimentos', ['sections', 'Depoimentos.astro'], ['papel']],
     ['Lojas (T090)', ['sections', 'Lojas.astro'], ['linho']],

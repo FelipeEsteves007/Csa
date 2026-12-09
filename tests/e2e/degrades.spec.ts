@@ -51,10 +51,10 @@ test.describe('T044 — Hero mantém o degradê com o motion ativo', () => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     const r = await page.evaluate(() => {
       const imagem = (sel: string) => getComputedStyle(document.querySelector(sel)!).backgroundImage;
-      return { hero: imagem('.hero'), sobre: imagem('#sobre'), destaques: imagem('#destaques'), lojas: imagem('#lojas') };
+      return { hero: imagem('.hero'), destaques: imagem('#destaques'), lojas: imagem('#lojas') };
     });
     expect(r.hero, 'o Hero perdeu o degradê com o palco ativo').toContain('radial-gradient');
-    for (const id of ['sobre', 'destaques', 'lojas'] as const) {
+    for (const id of ['destaques', 'lojas'] as const) {
       expect(r[id], `#${id} deve ficar sem background-image (o palco desenha o fundo)`).toBe('none');
     }
   });

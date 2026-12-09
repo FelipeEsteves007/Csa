@@ -1,10 +1,11 @@
 ---
 // T030 + T080 — Header (DA-15, DA-22; alvo visual specs/referencia/ `.hdr`).
 // Barra escura (café, texto linho), colada no topo (sticky: não cobre o Hero nem desloca o layout).
-// Ao rolar vira "vidro" (src/scripts/header-vidro.ts); sem JS fica sólida. Menu só com Destaques e
-// Lojas, visível a partir de 900px; abaixo disso ficam só a marca e o botão "Fale com a loja".
+// Ao rolar vira "vidro" (src/scripts/header-vidro.ts); sem JS fica sólida. Menu (Entrega e montagem grátis,
+// Destaques, Lojas) visível a partir de 900px; abaixo disso ficam a marca, o botão "Fale com a loja" e,
+// logo embaixo, uma faixa laranja "Entrega e montagem grátis" que leva a #frete (T092, DA-25).
 import { Image } from 'astro:assets';
-import { cabecalho, navegacao, rotulos, seo } from '../../data/site';
+import { cabecalho, itemFrete, navegacao, rotulos, seo } from '../../data/site';
 import BotaoPilula from '../ui/BotaoPilula.astro';
 import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
 ---
@@ -35,6 +36,26 @@ import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
       <BotaoPilula href="#lojas" rotulo={cabecalho.botao} magnetico />
     </div>
   </div>
+  <a class="cabecalho__faixa" href={itemFrete.ancora}>
+    <svg
+      class="cabecalho__faixa-icone"
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M2 6h11v10H2zM13 9h4.5L21 12.5V16h-8z" />
+      <circle cx="6" cy="17.5" r="1.8" />
+      <circle cx="17" cy="17.5" r="1.8" />
+    </svg>
+    <span>{itemFrete.rotulo}</span>
+  </a>
 </header>
 
 <script>
@@ -99,7 +120,7 @@ import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
     justify-content: space-between;
     gap: var(--cm-espaco-2);
     max-width: 90rem;
-    min-height: var(--cm-altura-header);
+    min-height: var(--cm-altura-barra);
     margin-inline: auto;
     padding: var(--cm-espaco-1) var(--cabecalho-margem);
   }
@@ -189,6 +210,31 @@ import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
     flex-shrink: 0;
   }
 
+  /* Faixa do frete (só celular/tablet). Sobre laranja o texto é marrom (DA-15), como no botão. */
+  .cabecalho__faixa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--cm-altura-faixa);
+    padding-inline: var(--cabecalho-margem);
+    background-color: var(--cm-laranja);
+    color: var(--cm-marrom);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+  }
+
+  .cabecalho__faixa-icone {
+    flex-shrink: 0;
+  }
+
+  .cabecalho__faixa:focus-visible {
+    outline: 2px solid var(--cm-marrom);
+    outline-offset: -4px;
+  }
+
   @media (min-width: 30rem) {
     .cabecalho__nome {
       font-size: 1.25rem;
@@ -203,6 +249,10 @@ import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
 
     .cabecalho__nav {
       display: block;
+    }
+
+    .cabecalho__faixa {
+      display: none;
     }
 
     .cabecalho__acao {

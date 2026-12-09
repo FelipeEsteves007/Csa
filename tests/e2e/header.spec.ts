@@ -6,7 +6,8 @@ import { expect, test, type Page } from '@playwright/test';
 // Contrato (ver tests/pages/header.test.ts):
 //   - <header data-header>, fixo no topo ao rolar (position fixed ou sticky), texto linho (--cm-linho) sobre fundo escuro;
 //   - marca (link #inicio) com o símbolo e o nome em duas linhas;
-//   - <nav aria-label="Principal"> com só Destaques e Lojas; visível a partir de 900px, oculto abaixo (só logo + botão);
+//   - <nav aria-label="Principal"> com Entrega e montagem grátis, Destaques e Lojas; visível a partir de 900px;
+//     abaixo disso: logo + botão e, embaixo, a faixa laranja "Entrega e montagem grátis" (#frete, texto marrom — DA-15, T092);
 //   - botão "Fale com a loja": pílula laranja (--cm-laranja) com texto marrom (--cm-marrom, DA-15), leva a #lojas,
 //     alvo de toque >= 44px, sempre visível (inclusive sem JS e no celular);
 //   - NÃO há menu compacto (<button data-menu-toggle> saiu);
@@ -14,7 +15,12 @@ import { expect, test, type Page } from '@playwright/test';
 
 const HEADER = '[data-header]';
 const CTA = 'Fale com a loja';
+const FAIXA = '[data-header] .cabecalho__faixa';
 const LARGURA_NAV = 900; // abaixo disso o nav some (referência: @media (max-width: 900px))
+
+function faixa(page: Page) {
+  return page.locator(FAIXA);
+}
 
 async function abrirPagina(page: Page): Promise<void> {
   await page.goto('/', { waitUntil: 'load' });
@@ -174,19 +180,21 @@ test.describe('T080 — header: desktop (nav com Destaques e Lojas)', () => {
     test.skip(ehCelular(), 'comportamento do desktop (>= 900px)');
   });
 
-  test('nav com só dois links visíveis, na ordem, mais o botão', async ({ page }) => {
+  test('nav com só três links visíveis, na ordem, mais o botão', async ({ page }) => {
     await abrirPagina(page);
     await expect(nav(page)).toBeVisible();
-    await expect(nav(page).getByRole('link')).toHaveText(['Destaques', 'Lojas']);
+    await expect(nav(page).getByRole('link')).toHaveText(['Entrega e montagem grátis', 'Destaques', 'Lojas']);
     await expect(nav(page).getByRole('link', { name: 'Destaques', exact: true })).toHaveAttribute('href', '#destaques');
     await expect(nav(page).getByRole('link', { name: 'Lojas', exact: true })).toHaveAttribute('href', '#lojas');
+    await expect(nav(page).getByRole('link', { name: 'Entrega e montagem grátis', exact: true })).toHaveAttribute('href', '#frete');
     await expect(cta(page)).toBeVisible();
+    await expect(faixa(page), 'no desktop a faixa do frete some (o item está no menu)').toBeHidden();
   });
 
   test('links do nav em linho (nunca marrom/escuro sobre o fundo escuro)', async ({ page }) => {
     await abrirPagina(page);
     const linho = await corDoToken(page, '--cm-linho');
-    for (const rotulo of ['Destaques', 'Lojas']) {
+    for (const rotulo of ['Entrega e montagem grátis', 'Destaques', 'Lojas']) {
       await expect(nav(page).getByRole('link', { name: rotulo, exact: true })).toHaveCSS('color', linho);
     }
   });
@@ -200,8 +208,20 @@ test.describe('T080 — header: larguras de 360 a 1920 px', () => {
       await page.setViewportSize({ width: largura, height: 800 });
       await abrirPagina(page);
       await semRolagemHorizontal(page);
-      if (largura < LARGURA_NAV) await expect(nav(page)).toBeHidden();
-      else await expect(nav(page)).toBeVisible();
+      if (largura < LARGURA_NAV) {
+        await expect(nav(page)).toBeHidden();
+        await expect(faixa(page)).toBeVisible();
+        const f = (await faixa(page).boundingBox())!;
+        expect(f.x + f.width, 'faixa cortada à direita').toBeLessThanOrEqual(largura + 0.5);
+        const linha = await faixa(page).evaluate((el) => {
+          const r = el.querySelector('span')!.getClientRects();
+          return r.length;
+        });
+        expect(linha, 'o texto da faixa cabe numa linha').toBe(1);
+      } else {
+        await expect(nav(page)).toBeVisible();
+        await expect(faixa(page)).toBeHidden();
+      }
       await expect(cta(page)).toBeVisible();
       const caixa = await page.locator(HEADER).boundingBox();
       expect(caixa, 'header sem caixa').not.toBeNull();
@@ -221,14 +241,31 @@ test.describe('T080 — header: sem JavaScript', () => {
     await abrirPagina(page);
     await expect(cta(page)).toBeVisible();
     await expect(cta(page)).toHaveAttribute('href', '#lojas');
-    await expect(nav(page).getByRole('link')).toHaveText(['Destaques', 'Lojas']);
+    await expect(nav(page).getByRole('link')).toHaveText(['Entrega e montagem grátis', 'Destaques', 'Lojas']);
     await semRolagemHorizontal(page);
   });
 
-  test('no celular sem JS o botão continua visível', async ({ page }) => {
+  test('no celular sem JS o botão e a faixa do frete continuam visíveis', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await abrirPagina(page);
     await expect(cta(page)).toBeVisible();
+    await expect(faixa(page)).toBeVisible();
+    await expect(faixa(page)).toHaveAttribute('href', '#frete');
     await semRolagemHorizontal(page);
+  });
+});
+
+test.describe('T092 — faixa "Entrega e montagem grátis" (celular)', () => {
+  test('laranja com texto marrom (DA-15) e leva à seção Frete', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await abrirPagina(page);
+    const laranja = await corDoToken(page, '--cm-laranja');
+    const marrom = await corDoToken(page, '--cm-marrom');
+    await expect(faixa(page)).toHaveCSS('background-color', laranja);
+    await expect(faixa(page)).toHaveCSS('color', marrom);
+    const alt = (await faixa(page).boundingBox())!.height;
+    expect(alt, 'alvo de toque').toBeGreaterThanOrEqual(32);
+    await faixa(page).click();
+    await expect(page).toHaveURL(/#frete$/);
   });
 });

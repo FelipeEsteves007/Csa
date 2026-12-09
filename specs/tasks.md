@@ -257,7 +257,7 @@
   - Pronto quando: fotos novas enviadas pelo usuário (produtos/ambientes/fachadas) substituem as provisórias em alta qualidade, via `<Image>`/`<Picture>` do Astro (nítidas em tela retina, sem pesar: AVIF/WebP + `srcset`); marcas parceiras reais (nome + logo) no lugar dos exemplos `PENDENTE:`; destaques confirmados; usuário vê e aprova; `npm run verify` verde.
   - CA: CA17
 
-- [ ] **T092 Remover seção Sobre e pôr "Entrega e montagem grátis" no header (DA-11, DA-25)**
+- [x] **T092 Remover seção Sobre e pôr "Entrega e montagem grátis" no header (DA-11, DA-25)**
   - Dep.: T090
   - Arquivos: `src/components/sections/Sobre.astro`, `src/pages/index.astro`, `src/data/site.ts` (`navegacao`, textos de Sobre), `src/components/layout/Header.astro` (+ testes que citam `#sobre`/CA01)
   - Pronto quando: seção `#sobre` e seus textos/`PENDENTE` saem da página; menu do header (e rodapé, se usar a mesma lista) tem "Entrega e montagem grátis" levando a `#frete`, cabendo bem no celular; CA01 atualizado; `npm run verify` verde.

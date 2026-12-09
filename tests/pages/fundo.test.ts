@@ -23,7 +23,6 @@ const main = abreMain >= 0 && fechaMain > abreMain ? limpo.slice(abreMain, fecha
 
 const ESPERADO: Record<string, string> = {
   inicio: 'pessego',
-  sobre: 'papel',
   frete: 'laranja',
   destaques: 'cacau',
   parceiros: 'linho',
@@ -111,9 +110,9 @@ describe('T043 — data-fundo nas seções', () => {
     for (const s of sections) expect(CORES_VALIDAS, s).toContain(attr(s, 'data-fundo'));
   });
 
-  it('as cores seguem o mapa: inicio = pessego; sobre, depoimentos = papel; parceiros, lojas = linho; destaques = cacau; frete = laranja', () => {
+  it('as cores seguem o mapa: inicio = pessego; depoimentos = papel (Sobre saiu — T092); parceiros, lojas = linho; destaques = cacau; frete = laranja', () => {
     const ids = sections.map((s) => attr(s, 'id'));
-    for (const obrigatoria of ['inicio', 'sobre', 'destaques', 'parceiros', 'lojas']) {
+    for (const obrigatoria of ['inicio', 'frete', 'destaques', 'parceiros', 'lojas']) {
       expect(ids, `section#${obrigatoria} ausente`).toContain(obrigatoria);
     }
     for (const s of sections) {

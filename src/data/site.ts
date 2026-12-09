@@ -1,5 +1,5 @@
 // Conteúdo institucional da Casa Móveis e Colchões (CLAUDE.md: conteúdo da empresa só aqui ou em src/content/**).
-// T012: textos de SEO. T014: sobre, serviços, mensagem do WhatsApp, linktree e flags (specs/design.md §4.5).
+// T012: textos de SEO. T014: serviços, mensagem do WhatsApp, linktree e flags (specs/design.md §4.5).
 // Valores desconhecidos ficam como `PENDENTE: ...` (DA-11).
 
 export const seo = {
@@ -14,9 +14,6 @@ export const carregador = {
   boasVindas: 'Bem-vindo ao site da',
   marca: seo.nomeSite,
 } as const;
-
-/** Texto "Sobre a empresa" — aguardando história/texto do usuário (DA-11). */
-export const sobre: string = 'PENDENTE: texto sobre a empresa e sua história (DA-11)';
 
 /** Serviços oferecidos (SPEC F08/CA08). Área de entrega e custos: DA-11. */
 export const servicos: readonly string[] = ['Entrega', 'Montagem'];
@@ -61,11 +58,15 @@ export const flags = {
 /** Item do menu principal (T030): rótulo visível e âncora da seção. */
 export type ItemNavegacao = { rotulo: string; ancora: string };
 
+/** Item do menu que leva à seção Frete (DA-25). No celular aparece numa faixa logo abaixo do header. */
+export const itemFrete: ItemNavegacao = { rotulo: 'Entrega e montagem grátis', ancora: '#frete' };
+
 /**
- * Menu do header e do rodapé (T080, DA-22: referência aprovada — só Destaques e Lojas).
+ * Menu do header e do rodapé (T080, DA-22; T092, DA-25: + "Entrega e montagem grátis"), na ordem da página.
  * O logo leva a `#inicio` (Hero). As outras seções continuam na página, só saíram do menu.
  */
 export const navegacao: readonly ItemNavegacao[] = [
+  itemFrete,
   { rotulo: 'Destaques', ancora: '#destaques' },
   { rotulo: 'Lojas', ancora: '#lojas' },
 ];
@@ -154,15 +155,6 @@ export const quartoCena: { imagemAlt: string; camadas: CamadaQuarto[]; etapas: E
     },
   ],
 };
-
-/**
- * Textos da seção Sobre (T032; specs/design.md §2.2 item 02). O texto institucional é `sobre` (DA-11).
- * provisório — validar com o usuário (DA-13)
- */
-export const sobreSecao = {
-  titulo: 'Sobre a Casa',
-  fotoAlt: 'Salão da loja com sofás expostos',
-} as const;
 
 /**
  * Textos da seção "Frete e montagem grátis" (T083; textos da referência aprovada, specs/referencia/ `.frete` — DA-22).

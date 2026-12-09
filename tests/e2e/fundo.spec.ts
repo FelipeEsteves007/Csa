@@ -80,18 +80,18 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     await expect(page.locator(camada('papel'))).toHaveCSS('background-color', PAPEL);
   });
 
-  test('no topo: linho (base) = 1 e papel ≈ 1 (a primeira seção clara, Sobre, é papel)', async ({ page }) => {
+  test('no topo: linho (base) = 1 e papel ≈ 0 (T092: a Sobre, que era papel, saiu; depois do Hero vem o Frete)', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     await irAoTopo(page);
     await expect.poll(() => opacidade(page, 'linho')).toBeGreaterThan(0.99);
-    await expect.poll(() => opacidade(page, 'papel')).toBeGreaterThan(0.99);
+    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000 }).toBeLessThan(0.01);
   });
 
-  test('com a Sobre ocupando o meio da tela, a camada papel fica em ≈ 1', async ({ page }) => {
+  test('com Depoimentos (papel) ocupando o meio da tela, a camada papel fica em ≈ 1', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    await rolarSecaoPara(page, '#sobre', 0.2);
+    await rolarSecaoPara(page, '#depoimentos', 0.2);
     const r = await page.evaluate(() => {
-      const b = document.querySelector('#sobre')!.getBoundingClientRect();
+      const b = document.querySelector('#depoimentos')!.getBoundingClientRect();
       return { topo: b.top, base: b.bottom, altura: window.innerHeight };
     });
     expect(r.topo).toBeLessThanOrEqual(r.altura * 0.3);
@@ -150,13 +150,13 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     }
   });
 
-  test('a troca papel ↔ linho continua: Sobre (papel) leva o papel a 1 e Parceiros (linho) o zera', async ({ page }) => {
+  test('a troca papel ↔ linho continua: Parceiros (linho) zera o papel e Depoimentos (papel) o leva a 1', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    await rolarSecaoPara(page, '#sobre', 0.2);
-    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeGreaterThan(0.99);
     await rolarSecaoPara(page, '#parceiros', 0.2);
     await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeLessThan(0.01);
     expect(await opacidade(page, 'linho')).toBeGreaterThan(0.99);
+    await rolarSecaoPara(page, '#depoimentos', 0.2);
+    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeGreaterThan(0.99);
   });
 
   test('T090: em #lojas o palco mostra linho (camada linho ≈ 1, papel ≈ 0) e a seção é transparente — sem bloco escuro antes do footer', async ({ page }) => {
@@ -167,12 +167,12 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     expect((await fundoDasSecoes(page)).lojas).toBe(TRANSPARENTE);
   });
 
-  test('a transição é reversível: ao voltar ao topo, o papel volta a ≈ 1', async ({ page }) => {
+  test('a transição é reversível: de Depoimentos (papel ≈ 1) ao topo, o papel volta a ≈ 0', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    await rolarSecaoPara(page, '#parceiros', 0.2);
-    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000 }).toBeLessThan(0.01);
-    await irAoTopo(page);
+    await rolarSecaoPara(page, '#depoimentos', 0.2);
     await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeGreaterThan(0.99);
+    await irAoTopo(page);
+    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeLessThan(0.01);
     await expect.poll(() => opacidade(page, 'linho')).toBeGreaterThan(0.99);
   });
 
@@ -190,7 +190,7 @@ async function verificarFundoEstatico(page: Page): Promise<void> {
   await expect(page.locator(PALCO)).toHaveCSS('display', 'none');
   const fundos = await fundoDasSecoes(page);
   expect(fundos.lojas, '#lojas (T090: linho, não mais cacau)').toBe(LINHO);
-  expect(fundos.sobre, '#sobre').toBe(PAPEL);
+  expect(fundos.depoimentos, '#depoimentos').toBe(PAPEL);
   expect(fundos.inicio, '#inicio').toBe(PESSEGO);
   expect(fundos.destaques, '#destaques').toBe(CACAU);
   expect(fundos.parceiros, '#parceiros').toBe(LINHO);
