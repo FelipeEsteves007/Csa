@@ -10,7 +10,6 @@
 
 | ID | Tema | O que ainda falta | Provisório hoje no site | Bloqueia | Já resolvido | Data |
 |---|---|---|---|---|---|---|
-| **DA-5** | Dados das lojas | **Horário de funcionamento** de **Itaí** e de **Avaré**. | Aparece "Informação em breve" no card dessas duas lojas (`PENDENTE:` nos JSONs). | **Publicar em produção** | Cerqueira César completa; Itaí e Avaré já têm endereço, WhatsApp, Instagram e Google Maps. | |
 | **DA-11** | Texto "Sobre" | Texto institucional da seção **Sobre a empresa** (história/apresentação). | `PENDENTE:` em `src/data/site.ts`. | T063 / produção | Frete e montagem grátis + "sempre tem descontos especiais" já no ar; seção Pagamento removida (2026-12-08). | |
 | **DA-19** | Smartphones | Confirmar se **Cerqueira César e Itaí** também vendem smartphones (Avaré confirmado pelo letreiro) e encaixar no texto final. | Ainda não citado nos textos (entra junto com DA-11). | Textos finais | Decidido que o site **vai mencionar** smartphones (2026-12-04). | |
 | **DA-10** | Parceiros e destaques | Lista real das **marcas parceiras** (nome + logo) e confirmação dos **produtos em destaque** (confirmar se "Cama com enxoval" fica). | 2 marcas de exemplo (`PENDENTE:`) e 4 produtos (3 fotos reais + 1 do Instagram). | T063 / produção | — | |
@@ -29,6 +28,7 @@
 | DA-1 | Depoimentos | 6 avaliações reais 5★ do Google publicadas em `src/content/depoimentos/` (primeiro nome, 5 estrelas, efeito 3D no mouse) + links "Ver avaliações no Google" das 3 lojas. *(Opcional: confirmar a loja das avaliações dos prints 1 e 4 para exibir o nome da cidade.)* | 2026-12-08 |
 | DA-2 | Instagram de Itaí | `@casamoveisecolchoes.itai`. | 2026-12-04 |
 | DA-4 | Montagem em camadas (X01) | Quarto como **cena 3D de abertura** (colchão em camadas incluso); protótipos T050/T053 removidos na T052. | 2026-12-07 |
+| DA-5 | Dados das lojas | **Todas as 3 lojas completas** (zero `PENDENTE:` em `src/content/lojas/`): Cerqueira César (`551437141610`, R. Juvenal Coimbra 145), Itaí (`5514998782028`, R. XV de Novembro 964) e Avaré (`5514998912650`, R. Maranhão 1578), todas com Instagram, Google Maps e o mesmo horário (**Segunda a sexta: 9h às 18h · Sábado: 9h às 17h · Domingo: fechado** — confirmado pelo usuário em 2026-12-09). | 2026-12-09 |
 | DA-7 | Mensagem do WhatsApp | Mensagem fixa **"Olá! Vim pelo site."** para todas as lojas; produtos são só para ver (sem botão de WhatsApp nos cards). | 2026-12-04 |
 | DA-9 | Meta de desempenho | **Lighthouse mobile ≥ 90** aprovado. | 2026-12-03 |
 | DA-12 | Instagram principal | `@casamoveisecolchoes` é o perfil da loja de **Cerqueira César**. | 2026-12-04 |
