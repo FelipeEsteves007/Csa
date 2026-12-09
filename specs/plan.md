@@ -70,7 +70,7 @@ Construir todas as seções **sem animação**: Header, Hero, Sobre, Destaques, 
 **Saída:** site publicado; relatório de aceitação.
 
 ### Fase 7 — Nice-to-have (condicional)
-- X02 — Feed do Instagram: investigar viabilidade gratuita (**DA-3**). Só implementar se respeitar os Artigos I e II.
+- X02 — Feed do Instagram: **cancelado** pelo usuário em 2026-12-09 (**DA-3**).
 
 ## 3. Dependências externas (bloqueios de conteúdo)
 

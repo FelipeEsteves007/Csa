@@ -15,7 +15,6 @@
 | **DA-6** | Fotos e logo oficiais | **Logo e símbolo originais** (SVG/alta resolução), foto própria da fachada de **Cerqueira César** e foto maior da fachada de **Itaí** (hoje 447 px). | Redesenho vetorial fiel ao logo enviado + fotos provisórias (`src/assets/provisorio/`). | T091 | Fotos reais de Avaré, showroom e 3 produtos já estão no site (2026-12-04). Usuário vai enviar fotos melhores para deixar o site em HD na próxima sessão (2026-12-09, T091). | |
 | **DA-13** | Revisão visual e textos | **Na T085:** textos provisórios (Hero, "Experimente antes de levar", frase de descontos), WhatsApp no rodapé, peso da fonte dos títulos e fundo do modo simples. | Textos e visual atuais (T089). | T085 | Ordem das seções aprovada (DA-23); quarto no fim de tarde aprovado (2026-12-08); palavra do quarto 3D no topo e rótulos no celular aprovados (2026-12-09, T088); cards modernos de Lojas com cantos suaves e mapa em modal aprovados (2026-12-09, T089: "de resto está top"); T090 aprovada pelo usuário ("boa", 2026-12-09): colchão centralizado no celular, cama subindo sem atravessar o colchão e **Lojas em fundo claro linho** com cards escuros. | |
 | **DA-8** | Domínio próprio *(opcional)* | Decidir se a empresa vai comprar domínio próprio ou usar o link gratuito da Vercel. | Subdomínio gratuito da Vercel. | T065 (só guia) | — | |
-| **DA-3** | Feed do Instagram *(opcional)* | Avaliar após o lançamento se vale integrar feed automático sem custo e sem pesar. | Fora da página; investigar na T070. | T070–T071 | — | |
 | **DA-14** | Cobertura de testes *(técnico)* | Definir se quer meta numérica de cobertura. | Todo critério testável tem teste; sem meta numérica. | — | — | |
 
 ---
@@ -24,6 +23,7 @@
 
 | ID | Tema | Decisão | Data |
 |---|---|---|---|
+| DA-3 | Feed do Instagram | **Cancelado** pelo usuário ("cancela ela", 2026-12-09): o site não terá feed do Instagram; ficam só os botões do Instagram de cada loja. T070 e T071 canceladas. | 2026-12-09 |
 | DA-1 | Depoimentos | 6 avaliações reais 5★ do Google publicadas em `src/content/depoimentos/` (primeiro nome, 5 estrelas, efeito 3D no mouse) + links "Ver avaliações no Google" das 3 lojas. *(Opcional: confirmar a loja das avaliações dos prints 1 e 4 para exibir o nome da cidade.)* | 2026-12-08 |
 | DA-11 | Seção "Sobre" | **Seção Sobre removida do site** (pedido do usuário, 2026-12-09) — não há mais texto institucional pendente. Frete e montagem grátis + "sempre tem descontos especiais" seguem na seção Frete; seção Pagamento já tinha saído (2026-12-08). Remoção na T092. | 2026-12-09 |
 | DA-25 | Menu do header | Header ganha o item **"Entrega e montagem grátis"** que leva à seção Frete (`#frete`), além de Destaques e Lojas. Implementação na T092. | 2026-12-09 |

@@ -302,11 +302,11 @@
 
 ## Fase 7 — Nice-to-have (condicional)
 
-- [ ] **T070 Investigar feed do Instagram (DA-3)**
+- [~] ~~**T070 Investigar feed do Instagram (DA-3)**~~ — **cancelada** (DA-3, 2026-12-09)
   - Dep.: T065
   - Pronto quando: relatório curto: viável sem custo? exige token/conta comercial? impacto em desempenho? Decisão registrada.
 
-- [ ] **T071 Implementar feed (somente se T070 aprovar)**
+- [~] ~~**T071 Implementar feed (somente se T070 aprovar)**~~ — **cancelada** (DA-3, 2026-12-09)
   - Dep.: T070
   - Pronto quando: isolado atrás de `site.flags.feedInstagram`; não carrega nada na abertura da página.
 

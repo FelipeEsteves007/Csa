@@ -48,7 +48,7 @@ O objetivo é criar uma **landing page bonita, moderna e interativa** (animaçõ
 | ID | Item | Situação |
 |---|---|---|
 | X01 | **Montagem em camadas** — um colchão (ou um quarto) que se monta camada por camada conforme a rolagem, inspirado no vídeo de referência 3. | Aprovado **para teste**. Entra no site só se o protótipo for aprovado **[DA-4]**. |
-| X02 | **Integração automática com o feed do Instagram.** | "Podemos ver" — depende de viabilidade técnica e de custo zero **[DA-3]**. |
+| X02 | **Integração automática com o feed do Instagram.** | **Cancelado** pelo usuário em 2026-12-09 **[DA-3]** — ficam só os botões do Instagram das lojas. |
 
 ### Fora do escopo
 
