@@ -32,7 +32,7 @@ const { titulo, subtitulo, dica } = destaquesSecao;
             produtos.map(({ id, data }, indice) => (
               <li class:list={['destaques__card', { 'destaques__card--alto': indice % 2 === 1 }]} data-produto-id={id} data-tilt>
                 <div class="destaques__midia">
-                  <Image class="destaques__imagem" src={data.imagem} alt={data.nome} width={640} loading="lazy" />
+                  <Image class="destaques__imagem" src={data.imagem} alt={data.nome} width={Math.min(data.imagem.width, 1280)} quality={90} loading="lazy" />
                 </div>
                 <div class="destaques__corpo">
                   <h3 class="destaques__nome">{data.nome}</h3>
