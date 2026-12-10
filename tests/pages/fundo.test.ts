@@ -103,7 +103,7 @@ describe('T043 — palco de fundo', () => {
 
 describe('T043 — data-fundo nas seções', () => {
   it('<main> tem seções', () => {
-    expect(sections.length).toBeGreaterThanOrEqual(6);
+    expect(sections.length).toBeGreaterThanOrEqual(5);
   });
 
   it('toda <section> de <main> tem data-fundo com cor válida', () => {
@@ -112,7 +112,7 @@ describe('T043 — data-fundo nas seções', () => {
 
   it('as cores seguem o mapa: inicio = pessego; depoimentos = papel (Sobre saiu — T092); parceiros, lojas = linho; destaques = cacau; frete = laranja', () => {
     const ids = sections.map((s) => attr(s, 'id'));
-    for (const obrigatoria of ['inicio', 'frete', 'destaques', 'parceiros', 'lojas']) {
+    for (const obrigatoria of ['inicio', 'frete', 'destaques', 'lojas']) {
       expect(ids, `section#${obrigatoria} ausente`).toContain(obrigatoria);
     }
     for (const s of sections) {

@@ -69,7 +69,7 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     await expect(page.locator(PALCO)).toHaveCSS('display', /^(?!none$).+/);
     const fundos = await fundoDasSecoes(page);
-    expect(Object.keys(fundos).length).toBeGreaterThanOrEqual(6);
+    expect(Object.keys(fundos).length).toBeGreaterThanOrEqual(5);
     for (const [id, cor] of Object.entries(fundos)) expect(cor, `#${id}`).toBe(ESCURAS.includes(id) ? CACAU : id === 'frete' ? LARANJA : TRANSPARENTE);
   });
 
@@ -99,14 +99,14 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeGreaterThan(0.99);
   });
 
-  test('CONTRASTE: de #destaques até #parceiros, #destaques segue cacau sólido e #parceiros (clara) fica sobre o palco claro', async ({ page }) => {
+  test('CONTRASTE: de #destaques até #depoimentos, #destaques segue cacau sólido e #depoimentos (clara) fica sobre o palco claro', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
     const falhas: string[] = [];
-    // topo de #parceiros de 110% a -10% da tela, em passos de 5%
+    // topo de #depoimentos de 110% a -10% da tela, em passos de 5%
     for (let f = 1.1; f >= -0.1; f -= 0.05) {
-      await rolarSecaoPara(page, '#parceiros', f);
+      await rolarSecaoPara(page, '#depoimentos', f);
       const e = await page.evaluate(() => {
-        const lojas = document.querySelector('#parceiros')!;
+        const lojas = document.querySelector('#depoimentos')!;
         return {
           topoLojas: lojas.getBoundingClientRect().top,
           vh: window.innerHeight,
@@ -114,9 +114,9 @@ test.describe('T043 — com animação (desktop e celular)', () => {
           bgPagamento: getComputedStyle(document.querySelector('#destaques')!).backgroundColor,
         };
       });
-      const rotulo = `topo#parceiros=${Math.round(e.topoLojas)}/${e.vh}`;
+      const rotulo = `topo#depoimentos=${Math.round(e.topoLojas)}/${e.vh}`;
       if (e.bgPagamento !== CACAU) falhas.push(`${rotulo}: #destaques com fundo ${e.bgPagamento}, esperado o cacau sólido`);
-      if (e.bgLojas !== TRANSPARENTE) falhas.push(`${rotulo}: #parceiros com fundo ${e.bgLojas}, esperado transparente (palco claro)`);
+      if (e.bgLojas !== TRANSPARENTE) falhas.push(`${rotulo}: #depoimentos com fundo ${e.bgLojas}, esperado transparente (palco claro)`);
       const visivel = (await opacidade(page, 'linho')) + (await opacidade(page, 'papel'));
       if (visivel < 0.99) falhas.push(`${rotulo}: palco sem camada clara visível (${visivel})`);
     }
@@ -150,13 +150,13 @@ test.describe('T043 — com animação (desktop e celular)', () => {
     }
   });
 
-  test('a troca papel ↔ linho continua: Parceiros (linho) zera o papel e Depoimentos (papel) o leva a 1', async ({ page }) => {
+  test('a troca papel ↔ linho continua: Depoimentos (papel) leva o papel a 1 e Lojas (linho) o zera', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-fundo-ativo', /.*/);
-    await rolarSecaoPara(page, '#parceiros', 0.2);
-    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeLessThan(0.01);
-    expect(await opacidade(page, 'linho')).toBeGreaterThan(0.99);
     await rolarSecaoPara(page, '#depoimentos', 0.2);
     await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeGreaterThan(0.99);
+    await rolarSecaoPara(page, '#lojas', 0.2);
+    await expect.poll(() => opacidade(page, 'papel'), { timeout: 8000, intervals: [100, 200, 400] }).toBeLessThan(0.01);
+    expect(await opacidade(page, 'linho')).toBeGreaterThan(0.99);
   });
 
   test('T090: em #lojas o palco mostra linho (camada linho ≈ 1, papel ≈ 0) e a seção é transparente — sem bloco escuro antes do footer', async ({ page }) => {
@@ -193,7 +193,6 @@ async function verificarFundoEstatico(page: Page): Promise<void> {
   expect(fundos.depoimentos, '#depoimentos').toBe(PAPEL);
   expect(fundos.inicio, '#inicio').toBe(PESSEGO);
   expect(fundos.destaques, '#destaques').toBe(CACAU);
-  expect(fundos.parceiros, '#parceiros').toBe(LINHO);
   expect(fundos.frete, '#frete').toBe(LARANJA);
 }
 

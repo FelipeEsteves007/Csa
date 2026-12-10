@@ -4,9 +4,10 @@ import Header from '../components/layout/Header.astro';
 import Hero from '../components/sections/Hero.astro';
 import Frete from '../components/sections/Frete.astro';
 import Destaques from '../components/sections/Destaques.astro';
-import Parceiros from '../components/sections/Parceiros.astro';
 import Depoimentos from '../components/sections/Depoimentos.astro';
 import Lojas from '../components/sections/Lojas.astro';
+// Parceiros (T034) fora da página por enquanto, a pedido do usuário (2026-12-10). Componente e dados continuam no
+// projeto; para voltar, importe Parceiros e coloque <Parceiros /> entre <Destaques /> e <Depoimentos />.
 import FundoPalco from '../components/layout/FundoPalco.astro';
 import Footer from '../components/layout/Footer.astro';
 import StoreSelector from '../components/contact/StoreSelector.astro';
@@ -20,7 +21,6 @@ import WhatsAppFab from '../components/layout/WhatsAppFab.astro';
     <Hero />
     <Frete />
     <Destaques />
-    <Parceiros />
     <Depoimentos />
     <Lojas />
   </main>

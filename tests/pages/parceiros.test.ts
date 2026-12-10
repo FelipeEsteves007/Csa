@@ -93,7 +93,8 @@ function itens(): { id: string; interno: string }[] {
   });
 }
 
-describe('T034 — parceiros: estrutura', () => {
+// Seção Parceiros fora da página por enquanto (pedido do usuário, 2026-12-10): estes testes voltam com ela.
+describe.skip('T034 — parceiros: estrutura', () => {
   it('há ao menos um parceiro nos dados (dado do teste)', () => {
     expect(parceiros.length).toBeGreaterThan(0);
   });
@@ -127,7 +128,7 @@ describe('T034 — parceiros: estrutura', () => {
   });
 });
 
-describe('T034 — parceiros: um item por parceiro, com logo e produtos (CA07)', () => {
+describe.skip('T034 — parceiros: um item por parceiro, com logo e produtos (CA07)', () => {
   it('um [data-parceiro] por parceiro, na ordem de `ordem`, nenhum a mais', () => {
     expect(itens().map((i) => i.id)).toEqual(parceiros.map((p) => p.id));
   });
@@ -161,7 +162,7 @@ describe('T034 — parceiros: um item por parceiro, com logo e produtos (CA07)',
   });
 });
 
-describe('T034 — parceiros: sem PENDENTE, sem preço, visível sem JS', () => {
+describe.skip('T034 — parceiros: sem PENDENTE, sem preço, visível sem JS', () => {
   it('nenhum "PENDENTE" no HTML da seção', () => {
     expect(secao()).not.toMatch(/PENDENTE/i);
   });

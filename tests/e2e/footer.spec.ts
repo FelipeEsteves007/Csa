@@ -197,11 +197,11 @@ test.describe('T039 — página: todas as seções presentes e sem formulário (
     const ordem = await page.evaluate(() =>
       [...document.querySelectorAll('main > section[id], main > .pin-spacer > section[id]')].map((s) => s.id),
     );
-    const esperado = ['inicio', 'frete', 'destaques', 'parceiros', 'depoimentos', 'lojas'];
+    const esperado = ['inicio', 'frete', 'destaques', 'depoimentos', 'lojas'];
     expect(ordem.filter((id) => esperado.includes(id))).toEqual(
       esperado.filter((id) => id !== 'depoimentos' || ordem.includes('depoimentos')),
     );
-    for (const id of ['inicio', 'frete', 'destaques', 'parceiros', 'lojas']) expect(ordem).toContain(id);
+    for (const id of ['inicio', 'frete', 'destaques', 'lojas']) expect(ordem).toContain(id);
   });
 
   test('cada link do menu principal leva a uma seção existente', async ({ page }) => {

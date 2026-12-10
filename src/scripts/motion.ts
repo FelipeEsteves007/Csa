@@ -138,6 +138,9 @@ function ligarAncoras(doc: Document): void {
     if (!alvo) return;
     evento.preventDefault();
     if (doc.location.hash !== hash) history.pushState(null, '', hash);
+    // O Lenis guarda a altura da página; o pin dos Destaques a aumenta depois. Sem medir de novo, o salto
+    // para no limite antigo, antes de seções mais abaixo (#lojas).
+    lenis.resize();
     // Salta direto para a seção (evita atravessar todo o trajeto de cenas 3D/pins no clique do menu).
     lenis.scrollTo(destinoAncora(alvo), { immediate: true });
     ScrollTrigger.update();
@@ -433,8 +436,10 @@ function animarFundo({ modo, doc }: ContextoMotion): void | (() => void) {
 
   const aplicar = (): void => {
     const altura = janela.innerHeight;
-    const atual = opacidadesFundo(secoes[0].cor);
-    for (const { secao, cor } of secoes.slice(1)) {
+    // Parte do linho (base do palco), não da cor da primeira seção clara: sem Parceiros (linho) a primeira
+    // clara é Depoimentos (papel), e o topo da página não pode já começar em papel.
+    const atual = opacidadesFundo('linho');
+    for (const { secao, cor } of secoes) {
       const p = progressoFundo(secao.getBoundingClientRect().top, altura);
       if (p <= 0) break; // as seções seguintes estão ainda mais abaixo
       const alvo = opacidadesFundo(cor);

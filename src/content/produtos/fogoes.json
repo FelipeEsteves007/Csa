@@ -1,0 +1,7 @@
+{
+  "id": "fogoes",
+  "nome": "Fogões",
+  "categoria": "Eletrodomésticos",
+  "imagem": "../../assets/fotos/produto-fogoes.jpg",
+  "ordem": 5
+}

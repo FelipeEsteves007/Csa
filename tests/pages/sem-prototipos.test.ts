@@ -32,9 +32,9 @@ describe('T052 — sem protótipos X01 em dist/index.html', () => {
     }
   });
 
-  it('depois de #destaques vem #parceiros (nada entre eles)', () => {
+  it('depois de #destaques vem #depoimentos (nada entre eles; Parceiros saiu por enquanto)', () => {
     const d = html.indexOf('id="destaques"');
-    const p = html.indexOf('id="parceiros"');
+    const p = html.indexOf('id="depoimentos"');
     expect(d).toBeGreaterThan(-1);
     expect(p).toBeGreaterThan(d);
     expect(html.slice(d, p)).not.toMatch(/<section\b[^>]*id="(?!destaques)/);

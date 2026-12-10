@@ -37,10 +37,9 @@ test.describe('DA-1 — Depoimentos do Google na página', () => {
       await expect(a).toHaveAttribute('href', /^https:\/\/maps\.app\.goo\.gl\//);
     }
 
-    // Cabeçalhos de Depoimentos e Parceiros centralizados, sem subtítulo sobreposto ou jogado pro lado.
+    // Cabeçalho de Depoimentos centralizado (Parceiros saiu por enquanto), sem subtítulo sobreposto ou jogado pro lado.
     for (const [sec, tit, sub] of [
       ['#depoimentos', '.depoimentos__titulo', '.depoimentos__subtitulo'],
-      ['#parceiros', '.parceiros__titulo', '.parceiros__subtitulo'],
     ] as const) {
       const med = await page.evaluate(
         ({ sec, tit, sub }) => {

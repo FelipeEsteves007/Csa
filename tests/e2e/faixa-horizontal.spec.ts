@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 // Contrato:
 //   - desktop (completo): #destaques declara data-anim="horizontal"; ao rolar, a seção fica presa (pin) e a faixa
 //     [data-destaques-faixa] se desloca para a esquerda; no fim o último card está inteiro na viewport;
-//     depois a página segue para #parceiros. Nunca há rolagem horizontal da página.
+//     depois a página segue para #depoimentos (Parceiros saiu por enquanto). Nunca há rolagem horizontal da página.
 //   - celular, reduced-motion e sem JS: sem pin, sem deslocamento horizontal, cards todos visíveis.
 // O deslocamento é medido pela posição real (getBoundingClientRect) do 1º/último card, não por quem recebe o transform.
 
@@ -138,10 +138,10 @@ test.describe('T042 — desktop com animação completa: faixa presa e deslocada
     expect(deslocou).toBe(true);
   });
 
-  test('no fim da rolagem da seção o último card está inteiro na viewport; depois segue para #parceiros', async ({ page }) => {
+  test('no fim da rolagem da seção o último card está inteiro na viewport; depois segue para #depoimentos', async ({ page }) => {
     const inicio = await irAoTopoDaSecao(page);
     await expect.poll(() => temPinSpacerEmVoltaDeDestaques(page), { timeout: 5000, message: 'pin ausente' }).toBe(true);
-    // Rola em passos até a seção soltar (topo da seção passar a ficar acima da viewport) ou #parceiros aparecer.
+    // Rola em passos até a seção soltar (topo da seção passar a ficar acima da viewport) ou #depoimentos aparecer.
     let alcancouFim = false;
     let ultimoInteiro = false;
     for (let i = 1; i <= 40 && !alcancouFim; i++) {
@@ -149,11 +149,11 @@ test.describe('T042 — desktop com animação completa: faixa presa e deslocada
       await page.waitForTimeout(50);
       const m = await medidas(page);
       if (m.direitaUltimo <= m.largura + 1 && m.esquerdaUltimo >= -1) ultimoInteiro = true;
-      const parceiros = await page.evaluate(() => document.querySelector('#parceiros')?.getBoundingClientRect().top ?? 1e9);
+      const parceiros = await page.evaluate(() => document.querySelector('#depoimentos')?.getBoundingClientRect().top ?? 1e9);
       if (parceiros < 400) alcancouFim = true;
     }
     expect(ultimoInteiro, 'o último card deveria ficar inteiro dentro da viewport durante o pin').toBe(true);
-    expect(alcancouFim, 'a página deveria seguir para #parceiros depois do pin').toBe(true);
+    expect(alcancouFim, 'a página deveria seguir para #depoimentos depois do pin').toBe(true);
   });
 
   test('todos os cards ficam visíveis (inteiros na viewport) em algum ponto do trajeto', async ({ page }) => {
@@ -188,7 +188,7 @@ test.describe('T042 — desktop com animação completa: faixa presa e deslocada
     expect(await page.evaluate(() => window.scrollX)).toBe(0);
   });
 
-  for (const origem of ['#lojas', '#parceiros'] as const) {
+  for (const origem of ['#lojas', '#depoimentos'] as const) {
     test(`âncora "Destaques" vinda de baixo (${origem}) leva ao início da seção, com a faixa no começo`, async ({ page }) => {
       if (origem === '#lojas') {
         await page.evaluate(() => {
@@ -196,9 +196,9 @@ test.describe('T042 — desktop com animação completa: faixa presa e deslocada
           window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
         });
       } else {
-        // logo após a trava: #parceiros no topo da viewport
+        // logo após a trava: #depoimentos no topo da viewport
         await page.evaluate(() => {
-          const y = document.querySelector('#parceiros')!.getBoundingClientRect().top + window.scrollY;
+          const y = document.querySelector('#depoimentos')!.getBoundingClientRect().top + window.scrollY;
           window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
         });
       }

@@ -2,6 +2,6 @@
   "id": "marca-exemplo-1",
   "nome": "PENDENTE: marca parceira real 1 (DA-10)",
   "logo": "../../assets/provisorio/provisorio-logo-parceiro.svg",
-  "produtos": ["sofa-claro", "sofa-retratil"],
+  "produtos": ["sofas-e-racks", "paineis-e-poltronas"],
   "ordem": 1
 }
