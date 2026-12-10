@@ -123,18 +123,19 @@ const { titulo, subtitulo, dica } = destaquesSecao;
     min-width: 0;
   }
 
-  /* Canto inferior direito bem arredondado; no card alto, arco no topo (referência). */
+  /* Cards deitados (16:9, pedido do usuário 2026-12-10: as fotos da loja são deitadas e pequenas; em pé o corte as
+     esticava). Canto inferior direito bem arredondado; no card alternado, o canto superior esquerdo. */
   .destaques__midia {
     overflow: hidden;
-    aspect-ratio: 4 / 5;
-    border-radius: 0.375rem 0.375rem 8rem 0.375rem;
+    aspect-ratio: 16 / 9;
+    border-radius: 0.375rem 0.375rem 5rem 0.375rem;
     background-color: var(--cm-cafe);
     box-shadow: 0 2.5rem 5rem -1.875rem color-mix(in srgb, var(--cm-cafe) 85%, transparent);
     transform: translateZ(0);
   }
 
   .destaques__card--alto .destaques__midia {
-    border-radius: 999px 999px 0.375rem 0.375rem;
+    border-radius: 5rem 0.375rem 0.375rem 0.375rem;
   }
 
   .destaques__imagem {
@@ -210,10 +211,10 @@ const { titulo, subtitulo, dica } = destaquesSecao;
   /* T042 — faixa horizontal (só no modo completo, ver motion.ts). A seção (presa) ocupa a tela e corta o que
      passa dela (CA14: sem rolagem horizontal da página); apresentação + cards formam uma linha com a largura do
      conteúdo, e o JS a desloca até o último card encostar na margem direita. A largura do card também respeita a
-     altura da tela, para a seção presa caber inteira abaixo do header: imagem 4:5 (altura 1,25 × largura) + texto
+     altura da tela, para a seção presa caber inteira abaixo do header: imagem 16:9 (altura 0,5625 × largura) + texto
      (~6rem) + desnível entre cards (8vh) + header e barra (~8,5rem). */
   :global(html[data-motion='completo']) .destaques {
-    --destaques-card: clamp(13rem, min(28vw, calc((92vh - 14.5rem) / 1.25)), 26rem);
+    --destaques-card: clamp(18rem, min(40vw, calc((92vh - 14.5rem) / 0.5625)), 34rem);
 
     display: flex;
     flex-direction: column;
@@ -258,15 +259,11 @@ const { titulo, subtitulo, dica } = destaquesSecao;
     margin-top: 8vh;
   }
 
-  /* Alto: mais estreito e com arco (3 : 4,4), mesma altura de imagem; sobe em vez de descer. */
+  /* Alternado: um pouco menor, mesmo formato 16:9; sobe em vez de descer. */
   :global(html[data-motion='completo']) .destaques__card--alto {
     width: calc(var(--destaques-card) * 0.85);
     margin-top: 0;
     margin-bottom: 8vh;
-  }
-
-  :global(html[data-motion='completo']) .destaques__card--alto .destaques__midia {
-    aspect-ratio: 3 / 4.4;
   }
 
   :global(html[data-motion='completo']) .destaques__progresso {
