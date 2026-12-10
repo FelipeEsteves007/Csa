@@ -270,7 +270,7 @@
   - Pronto quando: abaixo de 900px, no topo (sem `is-glass`) o header é igual ao atual; com `is-glass` a faixa do frete sai com animação (só `transform`/`opacity`, ≤ ~500ms, respeitando `prefers-reduced-motion`) e a barra encolhe para a pílula compacta; o conteúdo da página **não pula** na troca; a faixa escondida não recebe foco/clique; desktop inalterado; `npm run verify` verde.
   - CA: CA01 (header), DA-15 (texto marrom sobre laranja)
 
-- [ ] **T094 Bugs visuais nas cenas 3D do desktop (Frete e Quarto) — achados pelo usuário em 2026-12-10**
+- [x] **T094 Bugs visuais nas cenas 3D do desktop (Frete e Quarto) — achados pelo usuário em 2026-12-10**
   - Dep.: T093 · prints do usuário (Chrome, desktop ~1885 px de largura, modo 3D com GPU real)
   - Arquivos: `src/components/sections/Frete.astro`, `src/scripts/frete-3d*.ts`, `src/components/sections/Hero.astro`, `src/scripts/quarto-3d*.ts` (+ testes)
   - Bugs: (1) **Frete:** o tabuleiro escuro da maquete 3D fica por cima/atrás do texto da esquerda — título "Frete e montagem grátis" escuro sobre o tabuleiro escuro, subtítulo e itens 01 Entrega / 02 Montagem quase invisíveis (texto escuro sobre preto); (2) **Quarto (abertura):** texto da etapa colado/cortado na borda esquerda da tela ("O fim do dia tem outra cor." e o parágrafo perdem as primeiras letras) e a palavra grande da etapa ("Luz") flutua sobre a cena, apagada, no topo.
