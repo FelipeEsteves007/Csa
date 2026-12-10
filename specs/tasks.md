@@ -254,6 +254,7 @@
 - [ ] **T091 Fotos em HD e marcas parceiras reais (DA-6, DA-10)**
   - Dep.: T090 · **depende de material do usuário** (ele vai enviar na próxima sessão, 2026-12-09)
   - Arquivos: `src/assets/**`, `src/content/produtos/`, `src/content/parceiros/`, `src/content/lojas/` (+ testes)
+  - **Feito em 2026-12-10 (branch `feat/fotos-produtos-sem-parceiros`):** 6 fotos da loja nos destaques em cards deitados 16:9; seção Parceiros fora da página por enquanto. Falta: fotos maiores/verticais se o usuário conseguir, fachadas, marcas (quando Parceiros voltar).
   - Pronto quando: fotos novas enviadas pelo usuário (produtos/ambientes/fachadas) substituem as provisórias em alta qualidade, via `<Image>`/`<Picture>` do Astro (nítidas em tela retina, sem pesar: AVIF/WebP + `srcset`); marcas parceiras reais (nome + logo) no lugar dos exemplos `PENDENTE:`; destaques confirmados; usuário vê e aprova; `npm run verify` verde.
   - CA: CA17
 
@@ -268,6 +269,13 @@
   - Arquivos: `src/components/layout/Header.astro`, `src/scripts/header-vidro.ts` (se precisar), `src/styles/tokens.css` (alturas), testes de header
   - Pronto quando: abaixo de 900px, no topo (sem `is-glass`) o header é igual ao atual; com `is-glass` a faixa do frete sai com animação (só `transform`/`opacity`, ≤ ~500ms, respeitando `prefers-reduced-motion`) e a barra encolhe para a pílula compacta; o conteúdo da página **não pula** na troca; a faixa escondida não recebe foco/clique; desktop inalterado; `npm run verify` verde.
   - CA: CA01 (header), DA-15 (texto marrom sobre laranja)
+
+- [ ] **T094 Bugs visuais nas cenas 3D do desktop (Frete e Quarto) — achados pelo usuário em 2026-12-10**
+  - Dep.: T093 · prints do usuário (Chrome, desktop ~1885 px de largura, modo 3D com GPU real)
+  - Arquivos: `src/components/sections/Frete.astro`, `src/scripts/frete-3d*.ts`, `src/components/sections/Hero.astro`, `src/scripts/quarto-3d*.ts` (+ testes)
+  - Bugs: (1) **Frete:** o tabuleiro escuro da maquete 3D fica por cima/atrás do texto da esquerda — título "Frete e montagem grátis" escuro sobre o tabuleiro escuro, subtítulo e itens 01 Entrega / 02 Montagem quase invisíveis (texto escuro sobre preto); (2) **Quarto (abertura):** texto da etapa colado/cortado na borda esquerda da tela ("O fim do dia tem outra cor." e o parágrafo perdem as primeiras letras) e a palavra grande da etapa ("Luz") flutua sobre a cena, apagada, no topo.
+  - Pronto quando: em desktop com GPU real (1366–1920 px), em todas as etapas das duas cenas, o texto fica inteiro dentro da tela, com margem, e legível (contraste AA; sobre laranja texto marrom — DA-15); a cena 3D não passa por cima do texto; usuário vê e aprova; `npm run verify` verde.
+  - CA: CA14, DA-15
 
 - [ ] **T084 Desempenho e celular de verdade**
   - Dep.: T081–T083
