@@ -109,29 +109,190 @@ export function sinaisDoNavegador(nav: Navigator): SinaisCelular {
   return { deviceMemory: n.deviceMemory, hardwareConcurrency: n.hardwareConcurrency, saveData: n.connection?.saveData };
 }
 
+/** Nome de renderizador por software (SwiftShader, llvmpipe...): conta como sem WebGL. */
+export const PADRAO_GL_SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
+/** Atributos do contexto WebGL 2 da abertura (criado por `prepararContextoGl` e entregue ao THREE.WebGLRenderer). */
+export const ATRIBUTOS_GL = {
+  alpha: true,
+  antialias: true,
+  depth: true,
+  stencil: false,
+  premultipliedAlpha: true,
+  preserveDrawingBuffer: false,
+  powerPreference: 'high-performance',
+} as const;
+
+const nada = (): void => {};
+
+/** Sinal barato de WebGL 2 no navegador (o three exige WebGL 2), sem criar contexto. */
+export function temWebGL2(janela: Window): boolean {
+  return typeof (janela as unknown as { WebGL2RenderingContext?: unknown }).WebGL2RenderingContext !== 'undefined';
+}
+
 /**
- * WebGL de verdade (com placa de vídeo). Renderizador por software (SwiftShader, llvmpipe) conta como sem WebGL:
- * nele a cena fica lenta, e a imagem estática é a experiência melhor.
+ * T084 — espera a GPU ter folga: `seguidos` quadros em ritmo normal (intervalo <= 40 ms), no máximo `limite` ms.
+ * Criar um contexto WebGL é uma chamada síncrona ao processo da GPU: com ela ocupada (as primeiras pinturas da
+ * página), o main thread fica parado esperando (0,1 a 0,7 s medidos). Sem quadros (aba oculta), segue no limite.
  */
-export function temWebGLAcelerado(doc: Document): boolean {
+export function esperarGpuComFolga(janela: Window, seguidos = 4, limite = 2500): Promise<void> {
+  return new Promise((pronto) => {
+    let anterior = -1;
+    let bons = 0;
+    let fim = false;
+    const terminar = (): void => {
+      if (fim) return;
+      fim = true;
+      janela.clearTimeout(espera);
+      pronto();
+    };
+    const espera = janela.setTimeout(terminar, limite);
+    const quadro = (t: number): void => {
+      if (fim) return;
+      bons = anterior >= 0 && t - anterior <= 40 ? bons + 1 : 0;
+      anterior = t;
+      if (bons >= seguidos) terminar();
+      else janela.requestAnimationFrame(quadro);
+    };
+    janela.requestAnimationFrame(quadro);
+  });
+}
+
+type JanelaComSonda = Window & { __cmSondaGl?: Promise<string | null> };
+
+/**
+ * Resposta do Worker do <head> (Base.astro, T084), que pergunta o nome do renderizador fora do main thread: `true`
+ * placa de vídeo, `false` renderizador por software, `undefined` inconclusivo (Worker sem contexto WebGL 2 — Safari 16
+ * só tem OffscreenCanvas 2D em Worker —, erro ou sem sonda). Só um nome de renderizador decide; no inconclusivo quem
+ * decide é `prepararContextoGl`, no main thread. Chega cedo: sem placa de vídeo, a página volta ao estático logo.
+ */
+export function respostaDaSondaGl(janela: Window): Promise<boolean | undefined> {
+  const sonda = (janela as JanelaComSonda).__cmSondaGl;
+  if (!sonda) return Promise.resolve(undefined);
+  return sonda.then(
+    (nome) => (typeof nome !== 'string' || nome === '' ? undefined : !PADRAO_GL_SOFTWARE.test(nome)),
+    () => undefined,
+  );
+}
+
+type Sondagem = { pronta: Promise<boolean>; resolver: (acelerado: boolean) => void; feita: boolean };
+const sondagens = new WeakMap<Window, Sondagem>();
+
+function sondagemDa(janela: Window): Sondagem {
+  let s = sondagens.get(janela);
+  if (!s) {
+    let resolver: (acelerado: boolean) => void = () => {};
+    const pronta = new Promise<boolean>((r) => (resolver = r));
+    const nova: Sondagem = { pronta, resolver, feita: false };
+    // Um "não" do Worker já vale como resposta (o "sim" espera o contexto de verdade).
+    void respostaDaSondaGl(janela).then((acelerado) => {
+      if (acelerado !== false || nova.feita) return;
+      nova.feita = true;
+      nova.resolver(false);
+    });
+    s = nova;
+    sondagens.set(janela, s);
+  }
+  return s;
+}
+
+/**
+ * Resultado do primeiro contexto WebGL preparado na página (a abertura prepara o dela cedo; a maquete do frete usa a
+ * resposta para cair no estático sem criar outro contexto). `undefined`: ninguém preparou um contexto em `limite` ms.
+ */
+export function aguardarSondagemGl(janela: Window, limite: number): Promise<boolean | undefined> {
+  return Promise.race([sondagemDa(janela).pronta, new Promise<undefined>((r) => janela.setTimeout(() => r(undefined), limite))]);
+}
+
+/** Tempo máximo da montagem da cena (T084): depois disso, fica o estático. */
+const LIMITE_MONTAGEM_MS = 30000;
+
+/** Libera na hora a GPU de um contexto que não vai ser usado (carga cancelada, montagem falhou). */
+export function liberarContextoGl(gl: WebGL2RenderingContext | null): void {
   try {
-    const canvas = doc.createElement('canvas');
-    const gl = (canvas.getContext('webgl2') ?? canvas.getContext('webgl')) as WebGLRenderingContext | null;
-    if (!gl) return false;
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const nome = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(nome);
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
-    return false;
+    // contexto já perdido
   }
 }
 
-const nada = (): void => {};
+/**
+ * T084 — contexto WebGL 2 da cena criado sem travar a página. A primeira pergunta à GPU (nome, limites, extensões)
+ * ficaria parada no main thread até ela terminar de iniciar o contexto; aqui um fence é consultado sem bloquear até a
+ * GPU responder, e só então o nome do renderizador é lido. `null`: sem WebGL 2, contexto perdido ou renderizador por
+ * software (nele a cena fica lenta, e a imagem estática é a experiência melhor).
+ */
+export async function prepararContextoGl(canvas: HTMLCanvasElement, janela: Window): Promise<WebGL2RenderingContext | null> {
+  const gl = await criarContextoGl(canvas, janela);
+  const sondagem = sondagemDa(janela);
+  if (!sondagem.feita) {
+    sondagem.feita = true;
+    sondagem.resolver(gl !== null);
+  }
+  return gl;
+}
+
+async function criarContextoGl(canvas: HTMLCanvasElement, janela: Window): Promise<WebGL2RenderingContext | null> {
+  let gl: WebGL2RenderingContext | null;
+  try {
+    gl = canvas.getContext('webgl2', ATRIBUTOS_GL) as WebGL2RenderingContext | null;
+  } catch {
+    return null;
+  }
+  if (!gl) return null;
+  const cerca = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (cerca) {
+    gl.flush();
+    // Até ~6 s; depois segue (no pior caso, a primeira pergunta espera a GPU, como sem o fence).
+    for (let i = 0; i < 400 && gl.clientWaitSync(cerca, 0, 0) === gl.TIMEOUT_EXPIRED; i++) {
+      await new Promise((pronto) => janela.setTimeout(pronto, 16));
+    }
+    gl.deleteSync(cerca);
+  }
+  if (gl.isContextLost()) return null;
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const nome = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
+  if (PADRAO_GL_SOFTWARE.test(nome)) {
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return null;
+  }
+  return gl;
+}
+
+/** Valor de `elementtiming` do título da abertura (Hero.astro). */
+export const TITULO_ELEMENT_TIMING = 'abertura-titulo';
+
+/**
+ * Espera o título da abertura ser mostrado na tela (Element Timing: `elementtiming` no <h1>), no máximo 1,5 s.
+ * Sem suporte à API, segue depois de dois quadros.
+ */
+function esperarTituloNaTela(janela: Window): Promise<void> {
+  return new Promise((pronto) => {
+    const Observador = (janela as unknown as typeof globalThis).PerformanceObserver;
+    if (!Observador?.supportedEntryTypes?.includes('element')) {
+      janela.requestAnimationFrame(() => janela.requestAnimationFrame(() => pronto()));
+      return;
+    }
+    let limite = 0;
+    const observador = new Observador((lista) => {
+      const entradas = lista.getEntries() as Array<PerformanceEntry & { identifier?: string }>;
+      if (entradas.some((e) => e.identifier === TITULO_ELEMENT_TIMING)) fim();
+    });
+    function fim(): void {
+      observador.disconnect();
+      janela.clearTimeout(limite);
+      pronto();
+    }
+    observador.observe({ type: 'element', buffered: true });
+    limite = janela.setTimeout(fim, 1500);
+  });
+}
 
 /**
  * Decide o modo, grava `data-quarto-modo` na seção e, no 3D, monta a abertura. Devolve a limpeza (troca de modo
  * do motion): desfaz tudo o que criou, inclusive a cena 3D.
+ * T084: quando os sinais baratos permitem 3D, a seção fica `data-quarto-previsto` (layout do 3D) e o modo só é
+ * gravado depois do teste do WebGL de verdade (contexto criado sem travar, depois do título na tela).
  */
 export function iniciarQuarto3d(secao: HTMLElement, modoMotion: ModoMotion, gsap: Gsap, ScrollTrigger: ScrollTriggerTipo): () => void {
   const doc = secao.ownerDocument;
@@ -139,13 +300,15 @@ export function iniciarQuarto3d(secao: HTMLElement, modoMotion: ModoMotion, gsap
   if (!janela) return nada;
   const reduz = modoMotion === 'reduzido';
   const fraco = celularFraco(sinaisDoNavegador(janela.navigator));
-  // A sonda de WebGL só roda quando ainda pode dar 3D (ela cria um contexto).
-  const modo = decidirModo({ temWebGL: !reduz && !fraco && temWebGLAcelerado(doc), reduzMovimento: reduz, celularFraco: fraco });
-  secao.dataset.quartoModo = modo;
+  const modo = decidirModo({ temWebGL: !reduz && !fraco && temWebGL2(janela), reduzMovimento: reduz, celularFraco: fraco });
   if (modo === 'estatico') {
+    secao.removeAttribute('data-quarto-previsto');
+    secao.dataset.quartoModo = modo;
     doc.documentElement.removeAttribute('data-carregando');
     return nada;
   }
+  secao.setAttribute('data-quarto-previsto', '');
+  delete secao.dataset.quartoModo;
   return montar3d(secao, janela, modoMotion === 'movel', gsap, ScrollTrigger);
 }
 
@@ -160,7 +323,9 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
   const palavraEl = sel('[data-quarto-palavra]');
   const etapas = todos('[data-quarto-etapa]');
   if (!palco || !abertura || !palavraCaixa || !palavraEl || etapas.length === 0) {
+    secao.removeAttribute('data-quarto-previsto');
     secao.dataset.quartoModo = 'estatico';
+    doc.documentElement.removeAttribute('data-carregando');
     return nada;
   }
   const fundos = todos('[data-quarto-camada]');
@@ -273,10 +438,27 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
   };
 
   const voltarEstatico = (): void => {
-    limpar();
-    secao.dataset.quartoModo = 'estatico';
-    liberarCarregador();
-    ScrollTrigger.refresh();
+    // T084: com a tela de carregamento por cima (o normal: o teste do WebGL vem logo depois do título na tela), a
+    // abertura troca de layout escondida e só reaparece no quadro seguinte, já no lugar; ninguém vê a troca.
+    const coberta = doc.documentElement.hasAttribute('data-carregando');
+    if (coberta) secao.style.visibility = 'hidden';
+    try {
+      limpar();
+      secao.removeAttribute('data-quarto-previsto');
+      secao.dataset.quartoModo = 'estatico';
+      ScrollTrigger.refresh();
+    } finally {
+      // Aconteça o que for na troca, a seção nunca fica escondida.
+      if (coberta) {
+        doc.documentElement.setAttribute('data-carregando', '');
+        janela.requestAnimationFrame(() =>
+          janela.requestAnimationFrame(() => {
+            secao.style.removeProperty('visibility');
+            liberarCarregador();
+          }),
+        );
+      }
+    }
   };
 
   const listaEtapas = sel('[data-quarto-etapas]');
@@ -307,13 +489,46 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
   };
 
   const carregar = async (): Promise<void> => {
-    // O Three e a cena vêm em paralelo, em chunks próprios (nunca no JS inicial).
-    const [, modulo] = await Promise.all([import('three'), import('./quarto-3d-cena')]);
+    // T084: antes do 3D, as fontes, o título da abertura já na tela e um momento ocioso do navegador: o trabalho
+    // pesado da cena não atrasa a primeira tela.
+    await doc.fonts?.ready;
+    await esperarTituloNaTela(janela);
+    await new Promise<void>((pronto) => {
+      if (typeof janela.requestIdleCallback === 'function') janela.requestIdleCallback(() => pronto(), { timeout: 500 });
+      else janela.setTimeout(pronto, 50);
+    });
     if (cancelado) return;
+    await esperarGpuComFolga(janela);
+    if (cancelado) return;
+    // Contexto WebGL primeiro: sem WebGL de verdade, o Three nem é baixado (e o catch abaixo volta ao estático).
+    const contexto = prepararContextoGl(canvas, janela);
+    const [gl, modulos] = await Promise.all([
+      contexto,
+      contexto.then((g) => (g ? Promise.all([import('three'), import('./quarto-3d-cena')]) : null)),
+    ]);
+    if (cancelado) {
+      liberarContextoGl(gl);
+      return;
+    }
+    if (!gl || !modulos) throw new Error('sem WebGL acelerado');
+    // WebGL de verdade: o modo previsto vira o modo (mesmo layout, nada se mexe).
+    secao.dataset.quartoModo = '3d';
+    secao.removeAttribute('data-quarto-previsto');
+    const [, modulo] = modulos;
     gsap.set(canvas, { autoAlpha: 0 });
     palco.insertBefore(canvas, palco.firstChild);
-    cena = modulo.montarCena({
+    // A montagem é assíncrona (em fatias, T084); se a abertura for desfeita no meio, a cena pronta é descartada.
+    // Contexto perdido no meio (a compilação dos shaders nunca terminaria) ou montagem travada: estático.
+    let limiteMontagem = 0;
+    let aoPerder = (): void => {};
+    const interrompida = new Promise<never>((_, rejeitar) => {
+      aoPerder = () => rejeitar(new Error('contexto WebGL perdido'));
+      canvas.addEventListener('webglcontextlost', aoPerder, { once: true });
+      limiteMontagem = janela.setTimeout(() => rejeitar(new Error('montagem da cena sem resposta')), LIMITE_MONTAGEM_MS);
+    });
+    const montagem = modulo.montarCena({
       canvas,
+      contexto: gl,
       gsap,
       movel,
       cor: lerCor,
@@ -323,12 +538,38 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
       entrada: janela.scrollY < 5,
       area,
     });
+    let nova: Awaited<typeof montagem>;
+    try {
+      nova = await Promise.race([montagem, interrompida]);
+    } catch (erro) {
+      // Se a montagem ainda terminar, descarta; o contexto é liberado de qualquer jeito.
+      void montagem.then(
+        (c) => c.destruir(),
+        () => {},
+      );
+      liberarContextoGl(gl);
+      throw erro;
+    } finally {
+      janela.clearTimeout(limiteMontagem);
+      canvas.removeEventListener('webglcontextlost', aoPerder);
+    }
+    if (cancelado) {
+      nova.destruir();
+      liberarContextoGl(gl);
+      return;
+    }
+    cena = nova;
     cena.definirTempo(linha.time());
     cena.ativar(visivel);
     gsap.to(canvas, { autoAlpha: 1, duration: 0.5, ease: 'power2.out' });
     // Espera 1 quadro pintado pela GPU antes de revelar a tela (evita piscada na entrada).
     janela.requestAnimationFrame(() => liberarCarregador());
   };
+
+  // T084: sem placa de vídeo (resposta do Worker do <head>), volta ao estático já, sem esperar o load.
+  void respostaDaSondaGl(janela).then((acelerado) => {
+    if (acelerado === false && !cancelado) voltarEstatico();
+  });
 
   const agendar = (): void => {
     carregar().catch(() => {

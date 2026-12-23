@@ -22,7 +22,12 @@ const urlCanonica = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : 
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {/* T041 + tela de loading: antes da primeira pintura, marca carregamento só com JS, sem reduced-motion
         e fora de aparelho fraco (mesmo critério de quarto-3d.ts). Sem JS nada aparece bloqueando.
-        Rede de segurança: libera tudo em 3s caso algum script/rede falhe. */}
+        Rede de segurança: libera tudo em 3s caso algum script/rede falhe.
+        T084: no mesmo caso, com WebGL 2 no navegador, marca data-quarto-3d: a abertura já nasce no layout do 3D
+        (Hero.astro). Nada de contexto WebGL no main thread aqui (custa de 0,2 a 0,5 s parado esperando a GPU): um
+        Worker pergunta o nome do renderizador (OffscreenCanvas) em paralelo, e a resposta fica em window.__cmSondaGl:
+        o nome, ou null quando o Worker não consegue contexto (ex.: Safari 16 só tem OffscreenCanvas 2D em Worker) ou
+        falha. Só um nome decide (software: estático já); null é inconclusivo e quem decide é o main thread (quarto-3d.ts). */}
     <script is:inline>
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         var raiz = document.documentElement;
@@ -32,7 +37,45 @@ const urlCanonica = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : 
           (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 2) ||
           Boolean(nav.connection && nav.connection.saveData);
         raiz.setAttribute('data-motion-carregando', '');
-        if (!fraco) raiz.setAttribute('data-carregando', '');
+        if (!fraco) {
+          raiz.setAttribute('data-carregando', '');
+          if (typeof WebGL2RenderingContext !== 'undefined') {
+            raiz.setAttribute('data-quarto-3d', '');
+            try {
+              var url = URL.createObjectURL(
+                new Blob(
+                  [
+                    'var g=new OffscreenCanvas(1,1).getContext("webgl2"),i=g&&g.getExtension("WEBGL_debug_renderer_info");' +
+                      'postMessage(g?String(g.getParameter(i?i.UNMASKED_RENDERER_WEBGL:g.RENDERER)||"")||null:null)',
+                  ],
+                  { type: 'text/javascript' },
+                ),
+              );
+              var sonda = new Worker(url);
+              window.__cmSondaGl = new Promise(function (responder) {
+                function fim(nome) {
+                  responder(nome);
+                  sonda.terminate();
+                  URL.revokeObjectURL(url);
+                }
+                sonda.onmessage = function (e) {
+                  fim(typeof e.data === 'string' ? e.data : null);
+                };
+                sonda.onerror = function () {
+                  fim(null);
+                };
+              });
+            } catch (e) {}
+          }
+        }
+        // No load os módulos já rodaram: sem o motion (data-motion), o JS falhou e a abertura prevista fica estática.
+        window.addEventListener('load', function () {
+          var previsto = document.querySelector('[data-quarto-previsto]');
+          if (previsto && !raiz.hasAttribute('data-motion')) {
+            previsto.removeAttribute('data-quarto-previsto');
+            previsto.setAttribute('data-quarto-modo', 'estatico');
+          }
+        });
         setTimeout(function () {
           raiz.removeAttribute('data-motion-carregando');
           raiz.removeAttribute('data-carregando');
@@ -40,7 +83,7 @@ const urlCanonica = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : 
       }
     </script>
     <Font cssVariable="--font-inter" preload={[{ weight: 400, style: 'normal' }]} />
-    <Font cssVariable="--font-fraunces" preload={[{ weight: 600, style: 'normal' }]} />
+    <Font cssVariable="--font-fraunces" preload={[{ weight: 600, style: 'normal' }, { weight: 600, style: 'italic' }]} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

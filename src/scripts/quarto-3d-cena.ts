@@ -8,12 +8,14 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { Gsap } from './motion';
-import { limitarRotuloNaTela } from './quarto-3d';
+import { ATRIBUTOS_GL, limitarRotuloNaTela } from './quarto-3d';
 
 export type RetanguloQuarto = { x0: number; x1: number; y0: number; y1: number };
 
 export type OpcoesCena = {
   canvas: HTMLCanvasElement;
+  /** Contexto WebGL 2 do canvas já iniciado pela GPU (quarto-3d.ts `prepararContextoGl`, T084). Sem ele, o three cria. */
+  contexto?: WebGL2RenderingContext;
   gsap: Gsap;
   /** Layout de celular (abaixo de 48rem): menos geometria, sombra menor, câmera própria. */
   movel: boolean;
@@ -214,12 +216,142 @@ export type Cena = {
 type Desenho = (g: CanvasRenderingContext2D, w: number, h: number) => void;
 type Progresso = { p: number; apply: () => void };
 
-export function montarCena(o: OpcoesCena): Cena {
+/** T084: tempo máximo (ms) de trabalho seguido na montagem antes de devolver a vez ao navegador. */
+const FATIA_MS = 6;
+
+/** Devolve a vez ao navegador (próxima tarefa): `scheduler.yield` onde existe, senão `setTimeout`. */
+function ceder(): Promise<void> {
+  const s = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  return typeof s?.yield === 'function' ? s.yield() : new Promise((r) => setTimeout(r, 0));
+}
+
+/**
+ * Compila os shaders de todos os materiais da cena (inclusive de objetos ainda escondidos) sem travar a página:
+ * `compileAsync` usa KHR_parallel_shader_compile e só resolve quando os programas estão prontos. Sem isso o
+ * primeiro `render` espera a compilação parado no main thread. Vale para o estado de luzes atual da cena.
+ */
+async function compilarSemTravar(
+  renderer: THREE.WebGLRenderer,
+  cena: THREE.Scene,
+  camera: THREE.Camera,
+  pausa: () => Promise<void>,
+): Promise<THREE.Material[]> {
+  // Por partes (com as luzes da cena inteira), cada parte numa tarefa; a GPU compila todas em paralelo.
+  const partes = cena.children.flatMap((c) => (c.children.length > 0 ? c.children : [c]));
+  const prontos: Promise<unknown>[] = [];
+  for (const parte of partes) {
+    prontos.push(renderer.compileAsync(parte, camera, cena));
+    await pausa();
+  }
+  // Sombras: o mapa de sombra desenha com um material de profundidade interno (comum e instanciado), compilado só
+  // no primeiro quadro. Um equivalente (mesmos parâmetros) compilado antes deixa o programa pronto no cache; o material
+  // é devolvido para ser liberado só com a cena (liberar o material apagaria o programa do cache).
+  // A sombra desenha com o lado invertido (BackSide) os materiais de um lado só e com DoubleSide os de dois lados.
+  const profundidade = [THREE.BackSide, THREE.DoubleSide].map((side) => new THREE.MeshDepthMaterial({ side }));
+  const caixa = new THREE.BoxGeometry();
+  const amostras = new THREE.Group();
+  for (const m of profundidade) amostras.add(new THREE.Mesh(caixa, m), new THREE.InstancedMesh(caixa, m, 1));
+  await compilarComAlvo(renderer, amostras, camera, cena);
+  caixa.dispose();
+  // Ler uniforms de um programa ainda compilando espera a compilação parado (0,06 a 0,13 s medidos): antes, todos prontos.
+  await Promise.all(prontos);
+  // O primeiro uso de cada programa ainda consulta a GPU (uniforms e atributos, uma ida e volta cada): feito aqui,
+  // um programa por vez, em vez de todos juntos no primeiro quadro (e só com a GPU livre, para não esperar a fila dela).
+  await esperarGpu(renderer);
+  for (const programa of renderer.info.programs ?? []) {
+    programa.getUniforms();
+    programa.getAttributes();
+    await pausa();
+  }
+  return profundidade;
+}
+
+/**
+ * Espera (sem travar) a GPU terminar o que já foi pedido, com um fence do WebGL 2 consultado a cada 10 ms. Qualquer
+ * chamada que precise de resposta da GPU (ex.: ler uniforms de um programa) faria o main thread esperar parado por
+ * todo o trabalho pendente (como a filtragem do PMREM ou o envio de texturas grandes).
+ */
+async function esperarGpu(renderer: THREE.WebGLRenderer): Promise<void> {
+  const gl = renderer.getContext();
+  if (!('fenceSync' in gl)) return;
+  const cerca = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!cerca) return;
+  gl.flush();
+  try {
+    for (let i = 0; i < 300; i++) {
+      const estado = gl.clientWaitSync(cerca, 0, 0);
+      if (estado !== gl.TIMEOUT_EXPIRED) return;
+      await new Promise((r) => setTimeout(r, 10));
+    }
+  } finally {
+    gl.deleteSync(cerca);
+  }
+}
+
+/** `compileAsync` como se desenhasse num render target (sem tone mapping, saída linear), como o PMREM e as sombras. */
+async function compilarComAlvo(renderer: THREE.WebGLRenderer, obj: THREE.Object3D, camera: THREE.Camera, cena?: THREE.Scene): Promise<void> {
+  const alvo = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
+  const anterior = renderer.getRenderTarget();
+  renderer.setRenderTarget(alvo);
+  let pronto: Promise<unknown>;
+  try {
+    pronto = renderer.compileAsync(obj, camera, cena);
+  } finally {
+    renderer.setRenderTarget(anterior);
+  }
+  await pronto;
+  alvo.dispose();
+}
+
+type PmremInterno = {
+  _setSize?: (tamanho: number) => void;
+  _getSourceTarget?: (comProfundidade?: boolean) => unknown;
+  _applyPMREM?: (alvo: { texture: { mipmaps: unknown[] } }) => void;
+  _ggxMaterial?: THREE.Material | null;
+  _integrationMaterial?: THREE.Material | null;
+};
+
+/**
+ * three 0.187: o PMREMGenerator só cria os materiais de filtro (GGX e integração) dentro do `fromScene`, que desenha
+ * na hora e fica esperando a compilação deles parado no main thread (~0,25 s num PC; mais no celular). Aqui eles são
+ * criados antes sem desenhar (alvo sem níveis: o laço de filtragem não roda) e compilados em paralelo; o `fromScene`
+ * depois só desenha. Usa campos internos do three (versão fixa no package.json): se não existirem, não faz nada e o
+ * `fromScene` segue o caminho normal (mesma imagem, só mais lento).
+ */
+async function preaquecerPmrem(renderer: THREE.WebGLRenderer, pmrem: THREE.PMREMGenerator, camera: THREE.Camera): Promise<void> {
+  const p = pmrem as unknown as PmremInterno;
+  if (typeof p._setSize !== 'function' || typeof p._getSourceTarget !== 'function' || typeof p._applyPMREM !== 'function') return;
+  try {
+    p._setSize(256); // tamanho padrão do fromScene: o alvo de origem criado aqui é reaproveitado por ele
+    p._getSourceTarget(true);
+    p._applyPMREM({ texture: { mipmaps: [] } });
+  } catch {
+    return;
+  }
+  const materiais = [p._ggxMaterial, p._integrationMaterial].filter((m): m is THREE.Material => m instanceof THREE.Material);
+  if (materiais.length === 0) return;
+  const caixa = new THREE.BoxGeometry(5, 5, 5);
+  const grupo = new THREE.Group().add(...materiais.map((m) => new THREE.Mesh(caixa, m)));
+  await compilarComAlvo(renderer, grupo, camera);
+  caixa.dispose();
+}
+
+/**
+ * T084 (DA-9): a montagem é dividida em fatias curtas (texturas, ambiente, materiais, geometria, shaders), cada
+ * uma em sua tarefa, para não bloquear a página por segundos no celular. O resultado é o mesmo da montagem direta.
+ */
+export async function montarCena(o: OpcoesCena): Promise<Cena> {
   const { canvas, gsap, movel, cor } = o;
   const B = o.marcos;
   const doc = canvas.ownerDocument;
   const janela = doc.defaultView ?? window;
   const texturas: THREE.Texture[] = [];
+  let inicioFatia = performance.now();
+  const pausa = async (): Promise<void> => {
+    if (performance.now() - inicioFatia < FATIA_MS) return;
+    await ceder();
+    inicioFatia = performance.now();
+  };
 
   /* ------------------------------ Texturas geradas ------------------------------ */
   const cinza = (v: number, a = 1): string => `rgb(${v} ${v} ${v} / ${a})`;
@@ -232,12 +364,36 @@ export function montarCena(o: OpcoesCena): Cena {
   let semente = 7;
   const srand = (): number => (semente = (semente * 16807) % 2147483647) / 2147483647;
 
-  function textura(w: number, h: number, desenhar: Desenho, { srgb = true, rep = [1, 1] as [number, number] } = {}): THREE.CanvasTexture {
+  type OpcoesTextura = { srgb?: boolean; rep?: [number, number] };
+  // T084: canvas 2D desenhado na CPU (willReadFrequently) e rasterizado na hora (getImageData de 1 px), dentro da
+  // fatia de quem o desenha. Sem isso a rasterização de todas as texturas caía numa tarefa só (ou travava a criação
+  // do contexto WebGL esperando a GPU).
+  function desenharJa(g: CanvasRenderingContext2D | null, desenhar: Desenho, w: number, h: number): void {
+    if (!g) return;
+    desenhar(g, w, h);
+    g.getImageData(0, 0, 1, 1);
+  }
+  function novaTela(w: number, h: number): { c: HTMLCanvasElement; g: CanvasRenderingContext2D | null } {
     const c = doc.createElement('canvas');
     c.width = w;
     c.height = h;
-    const g = c.getContext('2d');
-    if (g) desenhar(g, w, h);
+    return { c, g: c.getContext('2d', { willReadFrequently: true }) };
+  }
+  function textura(w: number, h: number, desenhar: Desenho, opcoes: OpcoesTextura = {}): THREE.CanvasTexture {
+    const { c, g } = novaTela(w, h);
+    desenharJa(g, desenhar, w, h);
+    return texturaDoCanvas(c, opcoes);
+  }
+  /** Textura grande desenhada em partes (na ordem), uma fatia por parte: mesmo resultado de desenhar tudo de uma vez. */
+  async function texturaEmPartes(w: number, h: number, partes: Desenho[], opcoes: OpcoesTextura = {}): Promise<THREE.CanvasTexture> {
+    const { c, g } = novaTela(w, h);
+    for (const parte of partes) {
+      await pausa();
+      desenharJa(g, parte, w, h);
+    }
+    return texturaDoCanvas(c, opcoes);
+  }
+  function texturaDoCanvas(c: HTMLCanvasElement, { srgb = true, rep = [1, 1] }: OpcoesTextura = {}): THREE.CanvasTexture {
     const t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(rep[0], rep[1]);
@@ -263,9 +419,12 @@ export function montarCena(o: OpcoesCena): Cena {
       }
     g.putImageData(img, 0, 0);
   }
+  await pausa();
   const relevoTrama = textura(128, 128, (g, w, h) => trama(g, w, h, 90), { srgb: false, rep: [10, 10] });
+  await pausa();
   const relevoFino = textura(128, 128, (g, w, h) => trama(g, w, h, 70, 1), { srgb: false, rep: [6, 6] });
 
+  await pausa();
   const relevoMatelasse = textura(
     512,
     512,
@@ -274,32 +433,35 @@ export function montarCena(o: OpcoesCena): Cena {
       g.fillRect(0, 0, w, h);
       const n = 9;
       const s = w / n;
+      // T084: as linhas e os botões vão num caminho só cada (um desfoque por grupo, não um por traço): o desfoque
+      // por traço custava ~0,5 s de CPU no celular. Os botões não se tocam (mesma imagem); nas linhas só muda o
+      // halo exatamente onde duas se cruzam.
       g.filter = 'blur(5px)';
       g.strokeStyle = cinza(0);
       g.lineWidth = 7;
+      g.beginPath();
       for (let i = -n; i <= 2 * n; i++) {
-        g.beginPath();
         g.moveTo(i * s, 0);
         g.lineTo(i * s + h, h);
-        g.stroke();
-        g.beginPath();
         g.moveTo(i * s, 0);
         g.lineTo(i * s - h, h);
-        g.stroke();
       }
+      g.stroke();
       g.filter = 'blur(2px)';
       g.fillStyle = cinza(0);
+      g.beginPath();
       for (let i = 0; i <= n; i++)
         for (let j = 0; j <= n; j++) {
-          g.beginPath();
+          g.moveTo(i * s + 4, j * s);
           g.arc(i * s, j * s, 4, 0, 7);
-          g.fill();
         }
+      g.fill();
       g.filter = 'none';
     },
     { srgb: false },
   );
 
+  await pausa();
   const relevoEspuma = textura(
     256,
     256,
@@ -337,17 +499,21 @@ export function montarCena(o: OpcoesCena): Cena {
       g.globalAlpha = 1;
     };
   }
+  await pausa();
   const texNogueira = textura(512, 256, madeira('nogueira', 'nogueira-escura', 'nogueira-clara'));
+  await pausa();
   const texCarvalho = textura(512, 256, madeira('carvalho', 'carvalho-escuro', 'carvalho-claro'));
 
-  const texPiso = textura(1024, 1024, (g, w, h) => {
-    const linhas = 26;
-    const rh = h / linhas;
+  await pausa();
+  // Piso (a maior textura): desenhado em faixas de tábuas, na mesma ordem (o sorteio `srand` segue a mesma sequência).
+  const LINHAS_PISO = 26;
+  const faixaPiso = (r0: number, r1: number): Desenho => (g, w, h) => {
+    const rh = h / LINHAS_PISO;
     const base = cor('piso');
     const veioEscuro = cor('piso-veio-escuro');
     const veioClaro = cor('piso-veio-claro');
     const junta = cor('piso-junta');
-    for (let r = 0; r < linhas; r++) {
+    for (let r = r0; r < r1; r++) {
       let x = -srand() * 300;
       while (x < w) {
         const len = 190 + srand() * 310;
@@ -386,7 +552,13 @@ export function montarCena(o: OpcoesCena): Cena {
       g.fillRect(0, r * rh, w, 2);
       g.globalAlpha = 1;
     }
-  });
+  };
+  const texPiso = await texturaEmPartes(
+    1024,
+    1024,
+    [0, 4, 8, 12, 16, 20, 24].map((r0) => faixaPiso(r0, Math.min(LINHAS_PISO, r0 + 4))),
+  );
+  await pausa();
   const asperezaPiso = textura(
     256,
     256,
@@ -401,6 +573,7 @@ export function montarCena(o: OpcoesCena): Cena {
     { srgb: false, rep: [3, 3] },
   );
 
+  await pausa();
   const texReboco = textura(
     256,
     256,
@@ -419,6 +592,7 @@ export function montarCena(o: OpcoesCena): Cena {
     { rep: [3, 2] },
   );
 
+  await pausa();
   const texTapete = textura(512, 512, (g, w, h) => {
     g.fillStyle = cor('tapete');
     g.fillRect(0, 0, w, h);
@@ -445,6 +619,7 @@ export function montarCena(o: OpcoesCena): Cena {
     }
   });
 
+  await pausa();
   const texQuadro = textura(256, 320, (g, w, h) => {
     g.fillStyle = cor('quadro-fundo');
     g.fillRect(0, 0, w, h);
@@ -462,6 +637,7 @@ export function montarCena(o: OpcoesCena): Cena {
     g.fillRect(w * 0.12, h * 0.22, w * 0.2, h * 0.04);
   });
 
+  await pausa();
   const texSombra = textura(128, 128, (g, w, h) => {
     const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
     gr.addColorStop(0, cinza(0, 1));
@@ -471,6 +647,7 @@ export function montarCena(o: OpcoesCena): Cena {
     g.fillRect(0, 0, w, h);
   });
 
+  await pausa();
   const texHalo = textura(128, 128, (g, w, h) => {
     const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
     gr.addColorStop(0, comAlfa('halo', 1));
@@ -481,22 +658,33 @@ export function montarCena(o: OpcoesCena): Cena {
   });
 
   /* ------------------------------ Renderer, cena, luzes ------------------------------ */
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, context: o.contexto, ...ATRIBUTOS_GL });
   renderer.setPixelRatio(Math.min(janela.devicePixelRatio || 1, movel ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // three 0.187 troca PCFSoft por PCF no primeiro render (PCFSoft foi removido); já começa em PCF (mesma imagem) para os
+  // shaders pré-compilados valerem no primeiro quadro (T084).
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor(0x000000, 0);
+  await pausa();
 
   const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const ambiente = new RoomEnvironment();
+  await pausa();
+  // Shaders do ambiente e dos filtros do PMREM compilados antes, em paralelo (sem travar), no mesmo estado em que o
+  // PMREM os usa (render target ligado). Assim o `fromScene` só desenha.
+  await compilarComAlvo(renderer, ambiente, camera);
+  await preaquecerPmrem(renderer, pmrem, camera);
+  await ceder();
+  inicioFatia = performance.now();
   const envAlvo = pmrem.fromScene(ambiente, 0.04);
   scene.environment = envAlvo.texture;
-
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  await esperarGpu(renderer);
+  inicioFatia = performance.now();
 
   const C = (nome: string): THREE.Color => new THREE.Color(cor(nome));
   const hemi = new THREE.HemisphereLight(C('luz-ceu'), C('luz-chao'), 0.55);
@@ -607,6 +795,7 @@ export function montarCena(o: OpcoesCena): Cena {
   const matSombra = new THREE.MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false, color: C('sombra'), opacity: 0.55 });
   const extras: THREE.Material[] = [matSombra];
 
+  await pausa();
   /* ------------------------------ Geometria ------------------------------ */
   const RB = (w: number, h: number, d: number, r = 0.02, s = 3): RoundedBoxGeometry =>
     new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
@@ -644,6 +833,7 @@ export function montarCena(o: OpcoesCena): Cena {
     return obj;
   }
 
+  await pausa();
   /* ------------------------------ Colchão em camadas ------------------------------ */
   const W = COLCHAO_W;
   const L = COLCHAO_L;
@@ -704,6 +894,7 @@ export function montarCena(o: OpcoesCena): Cena {
   faixa.position.y = 0.136;
   colchao.add(faixa);
 
+  await pausa();
   /* ------------------------------ Quarto ------------------------------ */
   const quarto = new THREE.Group();
   scene.add(quarto);
@@ -786,6 +977,7 @@ export function montarCena(o: OpcoesCena): Cena {
     janelaObj.add(vidro);
   }
 
+  await pausa();
   // Feixe de luz da janela (volume aditivo).
   const feixe = (() => {
     const d = new THREE.Vector3().subVectors(sol.position, sol.target.position).normalize();
@@ -835,6 +1027,7 @@ export function montarCena(o: OpcoesCena): Cena {
     return obj;
   })();
 
+  await pausa();
   // Cama (base + cabeceira).
   const cama = new THREE.Group();
   cama.position.set(camaX, 0, camaZ);
@@ -873,6 +1066,7 @@ export function montarCena(o: OpcoesCena): Cena {
     cama.add(s);
   }
 
+  await pausa();
   // Roupa de cama.
   const roupa = new THREE.Group();
   roupa.position.set(camaX, CASA_COLCHAO.y + ALTURA_COLCHAO, camaZ);
@@ -928,6 +1122,7 @@ export function montarCena(o: OpcoesCena): Cena {
     travesseiros.push(lombar);
   }
 
+  await pausa();
   // Tapete (desenrola).
   const tapeteW = 3.0;
   const tapeteD = 2.3;
@@ -941,6 +1136,7 @@ export function montarCena(o: OpcoesCena): Cena {
   rolo.rotation.x = Math.PI / 2;
   quarto.add(rolo);
 
+  await pausa();
   // Quadro.
   const quadro = new THREE.Group();
   quadro.position.set(camaX, 1.98, -FZ + WT + 0.025);
@@ -952,6 +1148,7 @@ export function montarCena(o: OpcoesCena): Cena {
     quadro.add(tela);
   }
 
+  await pausa();
   // Banco nos pés da cama.
   const banco = new THREE.Group();
   banco.position.set(camaX, 0, camaZ + 1.42);
@@ -974,6 +1171,7 @@ export function montarCena(o: OpcoesCena): Cena {
     banco.add(sombra(1.6, 0.7, 0.5));
   }
 
+  await pausa();
   // Criados-mudos.
   function criadoMudo(x: number): THREE.Group {
     const g = new THREE.Group();
@@ -1008,6 +1206,7 @@ export function montarCena(o: OpcoesCena): Cena {
   const criadoDir = criadoMudo(camaX + 1.19);
   const TOPO_CRIADO = 0.54;
 
+  await pausa();
   // Livros e vaso no criado-mudo esquerdo.
   const enfeites = new THREE.Group();
   enfeites.position.set(camaX - 1.19, TOPO_CRIADO, -1.78);
@@ -1038,6 +1237,7 @@ export function montarCena(o: OpcoesCena): Cena {
     enfeites.add(vaso);
   }
 
+  await pausa();
   // Luminária.
   const luminaria = new THREE.Group();
   luminaria.position.set(camaX + 1.19, TOPO_CRIADO, -1.82);
@@ -1074,6 +1274,7 @@ export function montarCena(o: OpcoesCena): Cena {
   halo.position.set(0, 0.45, 0.05);
   luminaria.add(halo);
 
+  await pausa();
   // Recorte de janela invisível que projeta a luz da janela na abertura.
   const recorte = new THREE.Group();
   scene.add(recorte);
@@ -1102,6 +1303,7 @@ export function montarCena(o: OpcoesCena): Cena {
     recorte.rotateZ(0.12);
   }
 
+  await pausa();
   // Guarda-roupa.
   const guardaRoupa = new THREE.Group();
   guardaRoupa.position.set(1.98, 0, -1.74);
@@ -1130,6 +1332,7 @@ export function montarCena(o: OpcoesCena): Cena {
     guardaRoupa.add(sombra(1.6, 1.0, 0.6));
   }
 
+  await pausa();
   /* ------------------------------ Animação por proxies p (0..1) ------------------------------ */
   type Desvio = { dx?: number; dy?: number; dz?: number; rx?: number; ry?: number; rz?: number; s?: number };
   function chegar(obj: THREE.Object3D, d: Desvio = {}): Progresso {
@@ -1287,7 +1490,6 @@ export function montarCena(o: OpcoesCena): Cena {
   const relogio = new THREE.Clock();
   let giro = 0;
   const intro = { y: 0, ry: 0 };
-  if (o.entrada) gsap.from(intro, { y: 1.2, ry: -1.2, duration: 2.2, ease: 'expo.out' });
 
   function quadro_(): void {
     const dt = Math.min(relogio.getDelta(), 0.05);
@@ -1434,6 +1636,17 @@ export function montarCena(o: OpcoesCena): Cena {
       });
     } else caixa.style.visibility = 'hidden';
   }
+
+  // T084: texturas enviadas à GPU e shaders compilados antes do primeiro quadro, em fatias (o primeiro quadro só
+  // desenha). A entrada do colchão começa depois disso, para ser vista inteira.
+  for (const t of texturas) {
+    await pausa();
+    renderer.initTexture(t);
+  }
+  await esperarGpu(renderer);
+  inicioFatia = performance.now();
+  extras.push(...(await compilarSemTravar(renderer, scene, camera, pausa)));
+  if (o.entrada) gsap.from(intro, { y: 1.2, ry: -1.2, duration: 2.2, ease: 'expo.out' });
 
   let ativa = false;
   const ativar = (sim: boolean): void => {

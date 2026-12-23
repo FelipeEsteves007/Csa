@@ -15,6 +15,8 @@ export type Retangulo = { x0: number; x1: number; y0: number; y1: number };
 
 export type OpcoesFrete = {
   canvas: HTMLCanvasElement;
+  /** Contexto WebGL 2 do canvas já iniciado pela GPU (quarto-3d.ts `prepararContextoGl`, T084). Sem ele, o three cria. */
+  contexto?: WebGL2RenderingContext;
   gsap: Gsap;
   /** Layout de celular (abaixo de 48rem): sombra menor. */
   movel: boolean;
@@ -212,7 +214,7 @@ function construir(o: OpcoesFrete, desfazer: (() => void)[], liberar: () => void
   });
 
   /* ------------------------------ Renderer, cena, luzes ------------------------------ */
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, context: o.contexto, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(janela.devicePixelRatio || 1, movel ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;

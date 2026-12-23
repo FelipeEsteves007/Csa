@@ -9,14 +9,25 @@
 import { Image } from 'astro:assets';
 import { hero, quartoCena, seo } from '../../data/site';
 import WhatsAppButton from '../contact/WhatsAppButton.astro';
+import { TITULO_ELEMENT_TIMING } from '../../scripts/quarto-3d';
 import simbolo from '../../assets/provisorio/provisorio-simbolo.svg';
 import quartoPronto from '../../assets/quarto/quarto-pronto.png';
 
 const total = quartoCena.etapas.length;
+// T084: Element Timing (atributo fora dos tipos HTML do Astro): quarto-3d.ts só começa o 3D com o título na tela.
+const tempoDoTitulo: Record<string, string> = { elementtiming: TITULO_ELEMENT_TIMING };
 const numero = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
 <section id="inicio" data-fundo="pessego" class="hero" data-hero data-quarto-cena aria-labelledby="hero-titulo">
+  {/* T084: o script do <head> já disse se pode haver 3D (data-quarto-3d no <html>, só por sinais baratos). Antes da
+      primeira pintura a seção fica "prevista" no 3D: mesmo layout do modo 3d, sem esperar o teste do WebGL.
+      quarto-3d.ts decide (data-quarto-modo) e tira o "previsto"; se o JS falhar, o <head> volta ao estático no load. */}
+  <script is:inline>
+    if (document.documentElement.hasAttribute('data-quarto-3d')) {
+      document.currentScript.parentElement.setAttribute('data-quarto-previsto', '');
+    }
+  </script>
   <div class="hero__palco" data-quarto-palco>
     {quartoCena.etapas.map((_, i) => <div class="hero__so3d hero__fundo" data-quarto-camada={i} aria-hidden="true" />)}
     <div class="hero__so3d hero__brilho" data-quarto-brilho aria-hidden="true"></div>
@@ -46,7 +57,7 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
           loading="eager"
           fetchpriority="high"
         />
-        <h1 id="hero-titulo" class="hero__titulo" data-anim="reveal-lines">
+        <h1 id="hero-titulo" class="hero__titulo" data-anim="reveal-lines" {...tempoDoTitulo}>
           {hero.titulo} <em class="hero__destaque">{hero.destaque}</em>
         </h1>
         <p class="hero__subtitulo">{hero.subtitulo}</p>
@@ -224,19 +235,19 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   /* No palco 3D a abertura é flex em coluna centralizada: o indicador encosta à esquerda, junto do texto. */
-  [data-quarto-modo='3d'] .hero__rolar {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__rolar {
     align-self: flex-start;
   }
 
-  [data-quarto-modo='3d'] .hero__rolar-progresso {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__rolar-progresso {
     display: block;
   }
 
-  [data-quarto-modo='3d'] .hero__rolar-3d {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__rolar-3d {
     display: inline;
   }
 
-  [data-quarto-modo='3d'] .hero__rolar-estatico {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__rolar-estatico {
     display: none;
   }
 
@@ -336,18 +347,21 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
 
   /* ===================== Modo 3D (quarto-3d.ts) ===================== */
   /* A seção vira o trecho de rolagem; o palco fica preso na tela. Sobe por baixo do header (sticky, por cima). */
-  .hero[data-quarto-modo='3d'] {
+  .hero:is([data-quarto-modo='3d'], [data-quarto-previsto]) {
     height: 900vh;
-    margin-top: calc(-1 * var(--cm-altura-header));
+    /* T084: sobe por baixo do header por transform (+ margem negativa embaixo), não por margem em cima: se o teste do
+       WebGL corrigir o modo para o estático depois da primeira pintura, o resto da página não é empurrado. */
+    margin-bottom: calc(-1 * var(--cm-altura-header));
+    transform: translateY(calc(-1 * var(--cm-altura-header)));
   }
 
-  [data-quarto-modo='3d'] .hero__palco {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__palco {
     --quarto-tinta: var(--cm-quarto-0-tinta);
     --quarto-suave: var(--cm-quarto-0-suave);
     --quarto-palavra: var(--cm-quarto-0-palavra);
 
     position: sticky;
-    top: 0;
+    top: var(--cm-altura-header);
     height: 100vh;
     height: 100svh;
     overflow: hidden;
@@ -355,37 +369,37 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
     background-color: var(--cm-quarto-0-fundo);
   }
 
-  [data-quarto-modo='3d'] .hero__palco[data-quarto-paleta='1'] {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__palco[data-quarto-paleta='1'] {
     --quarto-tinta: var(--cm-quarto-1-tinta);
     --quarto-suave: var(--cm-quarto-1-suave);
     --quarto-palavra: var(--cm-quarto-1-palavra);
   }
 
-  [data-quarto-modo='3d'] .hero__palco[data-quarto-paleta='2'] {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__palco[data-quarto-paleta='2'] {
     --quarto-tinta: var(--cm-quarto-2-tinta);
     --quarto-suave: var(--cm-quarto-2-suave);
     --quarto-palavra: var(--cm-quarto-2-palavra);
   }
 
-  [data-quarto-modo='3d'] .hero__palco[data-quarto-paleta='3'] {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__palco[data-quarto-paleta='3'] {
     --quarto-tinta: var(--cm-quarto-3-tinta);
     --quarto-suave: var(--cm-quarto-3-suave);
     --quarto-palavra: var(--cm-quarto-3-palavra);
   }
 
-  [data-quarto-modo='3d'] .hero__palco[data-quarto-paleta='4'] {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__palco[data-quarto-paleta='4'] {
     --quarto-tinta: var(--cm-quarto-4-tinta);
     --quarto-suave: var(--cm-quarto-4-suave);
     --quarto-palavra: var(--cm-quarto-4-palavra);
   }
 
-  [data-quarto-modo='3d'] .hero__palco[data-quarto-paleta='5'] {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__palco[data-quarto-paleta='5'] {
     --quarto-tinta: var(--cm-quarto-5-tinta);
     --quarto-suave: var(--cm-quarto-5-suave);
     --quarto-palavra: var(--cm-quarto-5-palavra);
   }
 
-  [data-quarto-modo='3d'] .hero__so3d {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__so3d {
     display: block;
   }
 
@@ -440,7 +454,7 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
     visibility: hidden;
   }
 
-  [data-quarto-modo='3d'] .hero__palavra-caixa {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__palavra-caixa {
     display: flex;
     align-items: flex-start;
     justify-content: flex-start;
@@ -528,7 +542,7 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   /* Texto do Hero no palco: embaixo à esquerda, acima do botão flutuante do WhatsApp. */
-  [data-quarto-modo='3d'] .hero__abertura {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__abertura {
     position: absolute;
     right: clamp(1rem, 4vw, 3.5rem);
     bottom: var(--cm-reserva-fab);
@@ -544,11 +558,11 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
     padding: 0;
   }
 
-  [data-quarto-modo='3d'] .hero__quarto {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__quarto {
     display: none;
   }
 
-  [data-quarto-modo='3d'] .hero__titulo {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__titulo {
     color: var(--quarto-tinta);
     font-size: clamp(2.25rem, 1rem + 3.6vw, 5rem);
     line-height: 0.95;
@@ -556,23 +570,23 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   /* Laranja sobre café: 5,97:1 (tokens.css). */
-  [data-quarto-modo='3d'] .hero__destaque {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__destaque {
     color: var(--cm-laranja);
   }
 
-  [data-quarto-modo='3d'] .hero__subtitulo,
-  [data-quarto-modo='3d'] .hero__rolar {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__subtitulo,
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__rolar {
     color: var(--quarto-suave);
   }
 
-  [data-quarto-modo='3d'] .hero__botao--secundario {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__botao--secundario {
     background-color: transparent;
     color: var(--quarto-tinta);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--quarto-tinta) 45%, transparent);
   }
 
   /* Etapas: empilhadas no mesmo lugar (grid 1×1); o script mostra só a atual (opacidade/visibility). */
-  [data-quarto-modo='3d'] .hero__etapas {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__etapas {
     position: absolute;
     right: clamp(1rem, 4vw, 3.5rem);
     bottom: var(--cm-reserva-fab);
@@ -587,29 +601,29 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
   }
 
 
-  [data-quarto-modo='3d'] .etapa {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .etapa {
     grid-area: 1 / 1;
     align-self: end;
     opacity: 0;
     visibility: hidden;
   }
 
-  [data-quarto-modo='3d'] .etapa__palavra {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .etapa__palavra {
     display: none;
   }
 
-  [data-quarto-modo='3d'] .etapa__titulo {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .etapa__titulo {
     color: var(--quarto-tinta);
     font-size: 1.75rem;
     line-height: 1.05;
   }
 
-  [data-quarto-modo='3d'] .etapa__texto {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .etapa__texto {
     color: var(--quarto-suave);
     font-size: 0.9375rem;
   }
 
-  [data-quarto-modo='3d'] .hero__contador {
+  :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__contador {
     position: absolute;
     top: calc(var(--cm-altura-header) + var(--cm-espaco-1));
     right: clamp(1rem, 4vw, 3.5rem);
@@ -660,7 +674,7 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   @media (min-width: 48rem) {
-    .hero[data-quarto-modo='3d'] {
+    .hero:is([data-quarto-modo='3d'], [data-quarto-previsto]) {
       height: 1000vh;
     }
 
@@ -668,7 +682,7 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
       background-image: var(--cm-quarto-brilho);
     }
 
-    [data-quarto-modo='3d'] .hero__palavra-caixa {
+    :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__palavra-caixa {
       justify-content: center;
       padding-top: calc(var(--cm-altura-header) + clamp(0.75rem, 1.8vh, 1.5rem));
     }
@@ -697,13 +711,13 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
       display: inline;
     }
 
-    [data-quarto-modo='3d'] .hero__abertura {
+    :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__abertura {
       right: auto;
       bottom: clamp(1.75rem, 7vh, 5rem);
       max-width: min(44rem, 46vw);
     }
 
-    [data-quarto-modo='3d'] .hero__etapas {
+    :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__etapas {
       top: 50%;
       right: auto;
       bottom: auto;
@@ -712,20 +726,20 @@ const numero = (i: number) => String(i + 1).padStart(2, '0');
     }
 
 
-    [data-quarto-modo='3d'] .etapa {
+    :is([data-quarto-modo='3d'], [data-quarto-previsto]) .etapa {
       align-self: start;
     }
 
-    [data-quarto-modo='3d'] .etapa__titulo {
+    :is([data-quarto-modo='3d'], [data-quarto-previsto]) .etapa__titulo {
       font-size: clamp(2rem, 3.4vw, 3.25rem);
     }
 
-    [data-quarto-modo='3d'] .etapa__texto {
+    :is([data-quarto-modo='3d'], [data-quarto-previsto]) .etapa__texto {
       font-size: 1rem;
     }
 
     /* Contador embaixo à direita, acima do botão flutuante do WhatsApp. */
-    [data-quarto-modo='3d'] .hero__contador {
+    :is([data-quarto-modo='3d'], [data-quarto-previsto]) .hero__contador {
       top: auto;
       bottom: calc(var(--cm-reserva-fab) + var(--cm-espaco-2));
     }

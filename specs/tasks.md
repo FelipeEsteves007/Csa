@@ -277,7 +277,7 @@
   - Pronto quando: em desktop com GPU real (1366–1920 px), em todas as etapas das duas cenas, o texto fica inteiro dentro da tela, com margem, e legível (contraste AA; sobre laranja texto marrom — DA-15); a cena 3D não passa por cima do texto; usuário vê e aprova; `npm run verify` verde.
   - CA: CA14, DA-15
 
-- [ ] **T084 Desempenho e celular de verdade**
+- [x] **T084 Desempenho e celular de verdade**
   - Dep.: T081–T083
   - Pronto quando: Lighthouse mobile ≥ 90 (DA-9) com a cena 3D; testado com emulação de celular fraco e reduced-motion no Playwright; nenhum corte da maquete em 360 px nem em 1440 px.
 

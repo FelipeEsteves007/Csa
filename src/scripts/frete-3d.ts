@@ -8,7 +8,17 @@
 // O módulo não toca em DOM no topo (roda em Node nos testes).
 import type { Gsap, ModoMotion, ScrollTriggerTipo } from './motion';
 import type { CenaFrete, Retangulo } from './frete-3d-cena';
-import { celularFraco, decidirModo, sinaisDoNavegador, temWebGLAcelerado } from './quarto-3d';
+import {
+  aguardarSondagemGl,
+  celularFraco,
+  decidirModo,
+  esperarGpuComFolga,
+  liberarContextoGl,
+  prepararContextoGl,
+  respostaDaSondaGl,
+  sinaisDoNavegador,
+  temWebGL2,
+} from './quarto-3d';
 
 export type FasesFrete = { van: number; montagem: number; luminaria: number };
 
@@ -39,7 +49,8 @@ export function iniciarFrete3d(secao: HTMLElement, modoMotion: ModoMotion, gsap:
   if (!janela) return nada;
   const reduz = modoMotion === 'reduzido';
   const fraco = celularFraco(sinaisDoNavegador(janela.navigator));
-  const modo = decidirModo({ temWebGL: !reduz && !fraco && temWebGLAcelerado(doc), reduzMovimento: reduz, celularFraco: fraco });
+  // T084: só sinais baratos aqui; o contexto WebGL de verdade é criado na carga (sem ele, volta ao estático).
+  const modo = decidirModo({ temWebGL: !reduz && !fraco && temWebGL2(janela), reduzMovimento: reduz, celularFraco: fraco });
   secao.dataset.freteModo = modo;
   if (modo === 'estatico') return nada;
   return montar3d(secao, janela, modoMotion === 'movel', gsap, ScrollTrigger);
@@ -96,19 +107,38 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
   let perto = false;
   let liberado = false;
   let carregando = false;
+  let gl: WebGL2RenderingContext | null = null;
   const canvas = doc.createElement('canvas');
   canvas.className = 'frete__canvas';
   canvas.setAttribute('aria-hidden', 'true');
 
   const voltarEstatico = (): void => {
-    limpar();
-    secao.dataset.freteModo = 'estatico';
-    ScrollTrigger.refresh();
+    // T084: com a tela de carregamento por cima, a troca de layout acontece escondida (como na abertura).
+    const coberta = doc.documentElement.hasAttribute('data-carregando');
+    if (coberta) secao.style.visibility = 'hidden';
+    try {
+      limpar();
+      secao.dataset.freteModo = 'estatico';
+      ScrollTrigger.refresh();
+    } finally {
+      // Aconteça o que for na troca, a seção nunca fica escondida.
+      if (coberta) janela.requestAnimationFrame(() => janela.requestAnimationFrame(() => secao.style.removeProperty('visibility')));
+    }
   };
 
   const lerCor = (nome: string): string => janela.getComputedStyle(doc.documentElement).getPropertyValue(`--cm-3d-${nome}`).trim();
 
   const carregar = async (): Promise<void> => {
+    // T084: contexto WebGL criado com a GPU folgada e usado só depois que ela o iniciou (sem travar a página).
+    await esperarGpuComFolga(janela);
+    if (cancelado) return;
+    const contexto = await prepararContextoGl(canvas, janela);
+    if (cancelado) {
+      liberarContextoGl(contexto);
+      return;
+    }
+    gl = contexto;
+    if (!gl) throw new Error('sem WebGL acelerado');
     // Mesmo especificador da abertura: o Three vem do mesmo chunk (já baixado, se a abertura carregou antes).
     const [, modulo] = await Promise.all([import('three'), import('./frete-3d-cena')]);
     if (cancelado) return;
@@ -116,6 +146,7 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
     palco.insertBefore(canvas, palco.firstChild);
     cena = modulo.montarCenaFrete({
       canvas,
+      contexto: gl ?? undefined,
       gsap,
       movel,
       cor: lerCor,
@@ -153,15 +184,28 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
   let idle: number | null = null;
   let espera: number | null = null;
   const agendar = (): void => {
+    // T084: sem WebGL acelerado (resposta do contexto que a abertura prepara), estático sem baixar o Three e sem
+    // criar outro contexto. Sem resposta (abertura sem 3D), a própria carga verifica.
     const liberar = (): void => {
-      liberado = true;
-      tentarCarregar();
+      void aguardarSondagemGl(janela, 6000).then((acelerado) => {
+        if (cancelado) return;
+        if (acelerado === false) {
+          voltarEstatico();
+          return;
+        }
+        liberado = true;
+        tentarCarregar();
+      });
     };
     if (typeof janela.requestIdleCallback === 'function') idle = janela.requestIdleCallback(liberar, { timeout: 2500 });
     else espera = janela.setTimeout(liberar, 300);
   };
   if (doc.readyState === 'complete') agendar();
   else janela.addEventListener('load', agendar, { once: true });
+  // T084: sem placa de vídeo (resposta do Worker do <head>), volta ao estático já (junto com a abertura).
+  void respostaDaSondaGl(janela).then((acelerado) => {
+    if (acelerado === false && !cancelado) voltarEstatico();
+  });
 
   function limpar(): void {
     cancelado = true;
@@ -172,8 +216,11 @@ function montar3d(secao: HTMLElement, janela: Window, movel: boolean, gsap: Gsap
     observaVisivel.disconnect();
     gatilho.kill();
     linha.kill();
-    cena?.destruir();
+    // Contexto criado sem cena (montagem falhou): libera a GPU.
+    if (cena) cena.destruir();
+    else liberarContextoGl(gl);
     cena = null;
+    gl = null;
     gsap.killTweensOf(canvas);
     canvas.remove();
     for (const li of passos) li.removeAttribute('data-frete-ativo');

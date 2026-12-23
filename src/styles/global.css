@@ -128,8 +128,9 @@ a {
 }
 
 /* T041: só o Hero, só enquanto o script do <head> marca o atributo (com JS, sem reduced-motion);
-   motion.ts remove ao aplicar o estado inicial das animações, ou o próprio script em 2,5s. */
-html[data-motion-carregando] #inicio [data-anim] {
+   motion.ts remove ao aplicar o estado inicial das animações, ou o próprio script em 3s. O título (h1) fica de fora
+   (T084): é o maior texto da primeira tela e aparece sem esperar o JS. */
+html[data-motion-carregando] #inicio [data-anim]:not(h1) {
   opacity: 0;
 }
 

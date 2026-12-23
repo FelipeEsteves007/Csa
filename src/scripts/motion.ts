@@ -22,7 +22,13 @@ export type Gsap = typeof gsap;
 /** Idem para o ScrollTrigger. */
 export type ScrollTriggerTipo = typeof ScrollTrigger;
 export type RecursosMotion = { lenis: boolean; pin: boolean; horizontal: boolean; entradas: boolean };
-export type ContextoMotion = { modo: ModoMotion; recursos: RecursosMotion; doc: Document };
+export type ContextoMotion = {
+  modo: ModoMotion;
+  recursos: RecursosMotion;
+  doc: Document;
+  /** Roda `fn` mais tarde dentro do contexto do modo atual (o que ela criar é desfeito ao trocar de modo). */
+  depois?: (fn: () => void) => void;
+};
 /** Monta animações para o modo atual; pode devolver uma limpeza. Tweens/ScrollTriggers criados aqui são revertidos ao trocar de modo. */
 export type Animacao = (contexto: ContextoMotion) => void | (() => void);
 
@@ -214,8 +220,8 @@ export function iniciarMotion(doc: Document = document): void {
   } finally {
     // Estado inicial já aplicado (ou reduzido/erro): libera o Hero escondido pelo script do <head>.
     doc.documentElement.removeAttribute('data-motion-carregando');
-    // Se não entrou no modo 3D do quarto, libera a tela de loading na hora.
-    if (!doc.querySelector('[data-quarto-cena][data-quarto-modo="3d"]')) {
+    // Se não entrou no modo 3D do quarto (nem está previsto nele, T084), libera a tela de loading na hora.
+    if (!doc.querySelector('[data-quarto-cena]:is([data-quarto-modo="3d"], [data-quarto-previsto])')) {
       doc.documentElement.removeAttribute('data-carregando');
     }
   }
@@ -249,8 +255,11 @@ function montarMotion(doc: Document): void {
 
       const limpezas: Array<() => void> = [];
       if (recursos.lenis) limpezas.push(criarLenis(doc));
+      const depois = (fn: () => void): void => {
+        contexto.add(fn);
+      };
       for (const animacao of [animarQuarto3d, animarFrete3d, animarEntradas, animarFundo, ...animacoes]) {
-        const limpeza = animacao({ modo, recursos, doc });
+        const limpeza = animacao({ modo, recursos, doc, depois });
         if (limpeza) limpezas.push(limpeza);
       }
 
@@ -269,8 +278,11 @@ function montarMotion(doc: Document): void {
 /** Começa quando o topo do alvo passa de 85% da tela; o que já está visível (Hero) anima na hora. */
 const INICIO_ENTRADA = 'top 85%';
 
-/** Título/parágrafo revelado por linha: cada linha sobe de dentro de uma máscara (overflow clip). */
-function revelarLinhas(el: HTMLElement): void {
+/**
+ * Título/parágrafo revelado por linha: cada linha sobe de dentro de uma máscara (overflow clip). Padrão: com
+ * esmaecer e quando o elemento entra na tela. `naHora` (título da abertura, T084): só transform, começa já.
+ */
+function revelarLinhas(el: HTMLElement, naHora = false): void {
   const ehTitulo = /^H[1-6]$/.test(el.tagName);
   let concluida = false;
   const split = SplitText.create(el, {
@@ -286,11 +298,10 @@ function revelarLinhas(el: HTMLElement): void {
       if (concluida) return;
       return gsap.from(self.lines, {
         yPercent: 110,
-        opacity: 0,
+        ...(naHora ? {} : { opacity: 0, scrollTrigger: { trigger: el, start: INICIO_ENTRADA, once: true } }),
         duration: 0.9,
         ease: 'power3.out',
         stagger: 0.1,
-        scrollTrigger: { trigger: el, start: INICIO_ENTRADA, once: true },
         onComplete: () => {
           concluida = true;
           // Terminou: devolve o HTML original (sem linhas, sem aria-label extra, sem redivisão).
@@ -385,14 +396,39 @@ function cascataDentroDeFaixa(modo: ModoMotion, el: HTMLElement): boolean {
   return animacaoAtiva(modo, 'horizontal') && el.closest('[data-anim="horizontal"]') !== null;
 }
 
-function animarEntradas({ modo, doc }: ContextoMotion): void {
+/**
+ * T084 — título da abertura (o maior texto da primeira tela, o LCP): fica visível desde o HTML, sem esperar o JS.
+ * A entrada por linhas (só transform) acontece quando a tela de carregamento sai, que é quando ela pode ser vista;
+ * sem tela de carregamento (celular fraco, ou ela já saiu) o título fica parado.
+ */
+function revelarNaAbertura(el: HTMLElement, doc: Document, depois: (fn: () => void) => void): () => void {
+  const raiz = doc.documentElement;
+  if (!raiz.hasAttribute('data-carregando')) return () => {};
+  const observador = new MutationObserver(() => {
+    if (raiz.hasAttribute('data-carregando')) return;
+    observador.disconnect();
+    depois(() => revelarLinhas(el, true));
+  });
+  observador.observe(raiz, { attributes: true, attributeFilter: ['data-carregando'] });
+  return () => observador.disconnect();
+}
+
+function animarEntradas({ modo, doc, depois }: ContextoMotion): () => void {
+  const limpezas: Array<() => void> = [];
   // Ordem do documento: o pin dos Destaques nasce antes dos gatilhos das seções abaixo dele.
   doc.querySelectorAll<HTMLElement>('[data-anim]').forEach((el) => {
     const tipo = el.dataset.anim ?? '';
     if (!ehTipoAnimacao(tipo) || tipo === 'fundo' || !animacaoAtiva(modo, tipo)) return;
     if (tipo === 'stagger' && cascataDentroDeFaixa(modo, el)) return;
+    if (tipo === 'reveal-lines' && el.closest('[data-hero]')) {
+      if (depois) limpezas.push(revelarNaAbertura(el, doc, depois));
+      return;
+    }
     EXECUTORES[tipo](el);
   });
+  return () => {
+    for (const limpar of limpezas) limpar();
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
